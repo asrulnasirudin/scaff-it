@@ -32,4 +32,20 @@ jobs:
       - name: Readiness
         run: python .agent/check.py
       - name: Whitespace
-        run: git diff --check
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A fresh checkout has no working-tree changes, so compare committed changes.
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="origin/$BASE_REF"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            # New branch or unknown history: check every tracked file.
+            base="$(git hash-object -t tree /dev/null)"
+          fi
+          echo "Checking whitespace in changes from $base to HEAD"
+          git diff --check "$base" HEAD

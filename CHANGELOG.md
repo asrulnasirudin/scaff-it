@@ -19,6 +19,10 @@ All notable changes are documented here. The format follows
 - Introduce Scaff It in plain language around organised project folders and shared information for AI assistants.
 - Update the selected logo tab, brand board, and handoff exports from teal to gold using the shared interface palette.
 
+### Fixed
+
+- Make the GitHub whitespace check compare pull requests and pushes with their base commit, instead of a fresh checkout that never has changes to check.
+
 ### Security
 
 - Exclude temporary AI notes, transcripts, checkpoint snapshots, machine-specific assistant settings, and test reports from version control while retaining shared project guidance and product templates.
