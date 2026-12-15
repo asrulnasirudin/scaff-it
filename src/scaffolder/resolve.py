@@ -136,7 +136,7 @@ def merge(layers, choices):
         "roles": {r: None for r in ROLES}, "dirs": {}, "files": {}, "remove": [],
         "ignore": [], "qa": [], "questions": [], "commands": [], "conventions": [], "donts": [],
         "warnings": [], "recommendations": [], "must_fill": [], "protected_paths": [],
-        "secret": [], "local_only": [], "generated": [], "watch": [], "large_file_warn_mb": 5,
+        "secret": [], "local_only": [], "private": [], "generated": [], "watch": [], "large_file_warn_mb": 5,
         "toolchain": {}, "distribution": {"enabled": False}, "json_merge": {},
     }
 
@@ -161,7 +161,7 @@ def merge(layers, choices):
                     "recommendations", "must_fill", "protected_paths"):
             union(key, d.get(key, []))
         sec = d.get("security", {})
-        for key in ("secret", "local_only", "generated", "watch"):
+        for key in ("secret", "local_only", "private", "generated", "watch"):
             union(key, sec.get(key, []))
         if "large_file_warn_mb" in sec:
             cfg["large_file_warn_mb"] = sec["large_file_warn_mb"]
@@ -193,7 +193,7 @@ def _check_paths(cfg, templates_dir):
     for path, roles in role_paths.items():
         if len(roles) > 1:
             problems.append(f"Roles {', '.join(roles)} are mapped to the same folder '{path}'.")
-    for p in list(cfg["dirs"]) + list(cfg["files"]) + list(cfg["json_merge"]) + cfg["protected_paths"]:
+    for p in list(cfg["dirs"]) + list(cfg["files"]) + list(cfg["json_merge"]) + cfg["protected_paths"] + cfg["private"]:
         problems += [f"{m}" for m in pathsafe.check_rel_path(p)]
     for p in cfg["json_merge"]:
         if p in (".gitignore", ".project.json") or p in cfg["dirs"]:
@@ -345,7 +345,8 @@ def _tokens(choices, layers, cfg, implied, templates_dir):
         "CHECK_STEP": (", then `python .agent/check.py`, and `python .agent/safety_check.py` before any commit "
                        "(`python .agent/verify.py` runs all of them and prints one summary)"
                        if has_agent else ""),
-        "SECRET_IGNORE": "\n".join(cfg["secret"]),
+        "SECRET_IGNORE": "\n".join(cfg["secret"] + ["/" + p.strip("/") + "/" for p in cfg["private"]]),
+        "PRIVATE": ", ".join(f"`{p.rstrip('/')}/`" for p in cfg["private"]) or "none declared",
         "VERIFY_COMMANDS": repr([c for c in cfg["commands"] if not c.lstrip().startswith("#")]),
         "QA_PATH": ".agent/QA_CHECKLIST.md" if has_agent else "the checklist in PROJECT_SPEC.md",
         "QUESTIONS": "\n".join(f"- {fill(q, local)}" for q in cfg["questions"]),
@@ -397,7 +398,8 @@ def _descriptor(choices, layers, implied, cfg, hashes, feature_ids):
                      "secret_exceptions": [x[1:] for x in cfg["secret"] if x.startswith("!")],
                      "generated": [f"{s['path']}/" for s in cfg["roles"].values() if s and s["origin"] == "tool_created"]
                                   + list(cfg["generated"]),
-                     "large_file_warn_mb": cfg["large_file_warn_mb"], "watch_patterns": list(cfg["watch"])},
+                     "large_file_warn_mb": cfg["large_file_warn_mb"], "watch_patterns": list(cfg["watch"]),
+                     "private_paths": [p.rstrip("/") + "/" for p in cfg["private"]]},
         "features": {fid: any(l.ref == f"feature:{fid}" for l in layers) for fid in feature_ids},
         "references": [],
         "development": {"ai": [l.id for l in pick("ai")]},

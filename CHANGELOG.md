@@ -22,6 +22,12 @@ All notable changes are documented here. The format follows
 - Optional **AI features in the product** extra with prompt and eval folders and an AI features guide.
 - `--update` and a menu option to bring created projects up to date, refreshing only files nobody has edited.
 - Acceptance criteria in the generated specification, a first-slice plan item, and task claiming for parallel agents.
+- Private data folders in profiles (user testing recordings, notes, participant data and consent); the AI guard blocks reading them and Cursor hides them.
+- The AI guard blocks commands that download code and run it straight away, and protects MCP server settings and `CODEOWNERS`.
+- Generated `AGENTS.md` rules against prompt injection, unverified packages and unapproved MCP servers.
+- Claude Code and Codex ask before deleting files or uncommitted work and before installing packages.
+- An inactive `.github/CODEOWNERS` template for the safety files in the GitHub checks extra.
+- An AI threat model, starter security evals and a security section for the AI features extra.
 
 ### Changed
 

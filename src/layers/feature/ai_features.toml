@@ -3,23 +3,28 @@ kind = "feature"
 label = "AI features in the product"
 version = "1"
 profile_format = 1
-description = "For products that use an AI model themselves, such as a chat assistant or text summaries. Adds folders for prompts and quality tests (evals), and a guide for model choice, costs, private data and access keys. Also adds the private settings files for keys."
+description = "For products that use an AI model themselves, such as a chat assistant or text summaries. Adds folders for prompts and quality tests (evals), a guide for model choice, costs, private data and access keys, and a security threat model with starter attack tests. Also adds the private settings files for keys."
 implies = ["feature:sensitive_config"]
-must_fill = ["docs/developer/ai-features.md"]
+must_fill = ["docs/developer/ai-features.md", "docs/developer/ai-threat-model.md"]
 questions = [
   "Which AI model provider(s) and models will the product use, and what is the monthly cost limit?",
   "How will you check that the AI output is good enough (example inputs, expected results, who reviews them)?",
   "What user data is sent to the AI model, and what do the provider's data terms allow?",
+  "What can the AI feature do on its own (tools, actions), and which actions need a person to approve them?",
 ]
 conventions = [
   "Prompts are code: keep them in `prompts/`, versioned and reviewed. Change a prompt or model setting only with a matching eval run, and record model changes in @@DECISIONS_PATH@@.",
 ]
 donts = [
   "Never hard-code AI provider keys; never log full prompts or responses that contain personal data.",
+  "Never run, render as HTML, or pass to a database, shell or file path any model output without validating or escaping it first; treat it like user input.",
+  "Never let the AI take an action with real consequences (payments, deletions, sending messages) without a person's approval.",
+  "Never rely on the system prompt for secrets or security rules; assume users can read it and enforce rules in code.",
 ]
 qa = [
   "Evals in `evals/` pass for every changed prompt or model setting",
   "AI costs and rate limits are within the limits in `docs/developer/ai-features.md`",
+  "Security evals in `evals/security/` pass, and `docs/developer/ai-threat-model.md` matches what the AI can see and do",
 ]
 
 [dirs]
@@ -30,3 +35,5 @@ qa = [
 "prompts/README.md" = "v2/ai-prompts-readme.md"
 "evals/README.md" = "v2/ai-evals-readme.md"
 "docs/developer/ai-features.md" = "v2/ai-features-guide.md"
+"docs/developer/ai-threat-model.md" = "v2/ai-threat-model.md"
+"evals/security/README.md" = "v2/ai-evals-security.md"

@@ -1,9 +1,19 @@
 # Command rules for Codex (loaded for trusted projects). "prompt" asks the owner first.
-# Mirrors the Git rules in AGENTS.md: never push, add remotes, rewrite history,
-# delete branches or skip the commit check without being asked.
+# Mirrors AGENTS.md: never push, add remotes, rewrite history, delete branches, files or
+# uncommitted work, skip the commit check, or install packages without being asked.
 prefix_rule(pattern = ["git", "push"], decision = "prompt", justification = "Push only when the owner asks.")
 prefix_rule(pattern = ["git", "remote", "add"], decision = "prompt", justification = "Add remotes only when the owner asks.")
 prefix_rule(pattern = ["git", "reset", "--hard"], decision = "prompt", justification = "Discarding work needs the owner's approval.")
 prefix_rule(pattern = ["git", "rebase"], decision = "prompt", justification = "Rewriting history needs the owner's approval.")
 prefix_rule(pattern = ["git", "branch", "-D"], decision = "prompt", justification = "Deleting branches needs the owner's approval.")
 prefix_rule(pattern = ["git", "commit", "--no-verify"], decision = "prompt", justification = "Skipping the commit check is the owner's decision.")
+prefix_rule(pattern = ["git", "clean"], decision = "prompt", justification = "Deleting untracked files needs the owner's approval.")
+prefix_rule(pattern = ["git", "checkout", "--"], decision = "prompt", justification = "Discarding changes needs the owner's approval.")
+prefix_rule(pattern = ["git", "restore"], decision = "prompt", justification = "Discarding changes needs the owner's approval.")
+prefix_rule(pattern = ["rm", "-rf"], decision = "prompt", justification = "Deleting folders needs the owner's approval.")
+prefix_rule(pattern = ["pip", "install"], decision = "prompt", justification = "Installing packages needs the owner's approval; confirm the package is the intended one.")
+prefix_rule(pattern = ["python", "-m", "pip", "install"], decision = "prompt", justification = "Installing packages needs the owner's approval; confirm the package is the intended one.")
+prefix_rule(pattern = ["npm", "install"], decision = "prompt", justification = "Installing packages needs the owner's approval; confirm the package is the intended one.")
+prefix_rule(pattern = ["npm", "i"], decision = "prompt", justification = "Installing packages needs the owner's approval; confirm the package is the intended one.")
+prefix_rule(pattern = ["yarn", "add"], decision = "prompt", justification = "Installing packages needs the owner's approval; confirm the package is the intended one.")
+prefix_rule(pattern = ["pnpm", "add"], decision = "prompt", justification = "Installing packages needs the owner's approval; confirm the package is the intended one.")

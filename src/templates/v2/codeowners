@@ -1,0 +1,16 @@
+# Code owners for the files that keep AI assistants and checks safe.
+# Changes to these paths need an owner's review once branch protection on GitHub
+# requires review from code owners (Settings > Branches).
+#
+# To turn this on: replace @OWNER with your GitHub user name or team (for example
+# @your-name), then remove the "# " at the start of each line below.
+#
+# /AGENTS.md          @OWNER
+# /.agent/guard.py    @OWNER
+# /.agent/safety_check.py @OWNER
+# /.githooks/         @OWNER
+# /.claude/           @OWNER
+# /.codex/            @OWNER
+# /.cursorignore      @OWNER
+# /.mcp.json          @OWNER
+# /.github/           @OWNER

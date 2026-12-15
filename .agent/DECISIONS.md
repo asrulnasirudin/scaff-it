@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-15: AI project security
+
+- Treat private data about people like secrets for AI tools: profiles declare private folders, the guard blocks reading them, and Cursor hides them. Research summaries stay readable.
+- Block download-and-run commands outright rather than asking, because Codex hooks cannot ask; owners run them by hand after review. Keep the pattern narrow so `curl ... | python -m json.tool` still works.
+- Ask (not deny) before deleting files or work and installing packages, so owners can still approve them.
+- Prompt injection cannot be prevented by rules alone: state the rule in AGENTS.md, limit what agents can run, and for products, require a threat model and security evals before building AI features.
+- Never invent a GitHub owner: CODEOWNERS ships commented out with a QA item to activate it.
+
 ## 2026-12-15: AI workflow kit and project updates
 
 - Write each workflow once as an Agent Skills `SKILL.md` (name and description frontmatter) in `.agents/skills/`, which Codex and Antigravity read directly. Copy the same file to Claude Code skills, Copilot prompt files, Cursor commands, and Windsurf workflows, so there is one template per workflow.

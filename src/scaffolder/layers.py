@@ -19,7 +19,7 @@ ALLOWED_KEYS = {
     "donts", "warnings", "recommendations", "must_fill", "protected_paths",
     "security", "toolchain", "distribution", "json_merge",
 }
-SECURITY_KEYS = {"secret", "local_only", "generated", "watch", "large_file_warn_mb"}
+SECURITY_KEYS = {"secret", "local_only", "private", "generated", "watch", "large_file_warn_mb"}
 
 
 class LayerError(Exception):

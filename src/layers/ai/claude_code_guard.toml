@@ -6,7 +6,7 @@ profile_format = 1
 hidden = true
 auto_when = ["feature:agent_guardrails", "ai:claude_code"]
 conventions = [
-  "Claude Code runs `.agent/guard.py` before reading or editing files and before shell commands (`.claude/settings.json`); it asks before pushes and history rewrites.",
+  "Claude Code runs `.agent/guard.py` before reading or editing files and before shell commands (`.claude/settings.json`); it asks before pushes, history rewrites, deleting files or work, and installing packages.",
 ]
 
 [json_merge.".claude/settings.json".permissions]
@@ -18,6 +18,16 @@ ask = [
   "Bash(git rebase:*)",
   "Bash(git branch -D:*)",
   "Bash(git commit --no-verify:*)",
+  "Bash(git clean:*)",
+  "Bash(git checkout -- :*)",
+  "Bash(git restore:*)",
+  "Bash(rm -rf:*)",
+  "Bash(pip install:*)",
+  "Bash(python -m pip install:*)",
+  "Bash(npm install:*)",
+  "Bash(npm i:*)",
+  "Bash(yarn add:*)",
+  "Bash(pnpm add:*)",
 ]
 
 [[json_merge.".claude/settings.json".hooks.PreToolUse]]

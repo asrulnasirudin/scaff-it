@@ -19,3 +19,12 @@ How this product uses AI models. Fill in the TO CONFIRM entries before building 
 ## Quality
 - Prompts live in `prompts/`; evals live in `evals/`.
 - What "good enough" means, and who reviews the results: TO CONFIRM
+
+## Security
+The threat model is in `ai-threat-model.md`; security test cases are in `evals/security/`.
+- Treat everything the model reads as possibly hostile: documents, web pages and messages can hide instructions (prompt injection). No prompt wording fully prevents this; limit what the model can see and do instead.
+- Treat model output like user input: escape it before showing it, and never run it as code, commands, queries or file paths without strict validation.
+- Give the model the fewest tools and the narrowest permissions it needs; a person approves anything with real consequences (payments, deletions, sending messages).
+- Assume users can read the system prompt: keep keys, private data and security rules out of it; enforce rules in code.
+- Keep one user's data out of another user's context, and do not log full prompts or responses containing personal data.
+- Set input-size, rate and spending limits so a mistake or an attacker cannot run up the bill.

@@ -35,6 +35,7 @@ Never install dependencies or run installers without approval.
 - Local-only (git-ignored): @@LOCAL_ONLY@@
 - Watch for files named: @@WATCH@@. Warn the user; don't delete or move them.
 - Protected paths (no edits without approval): @@PROTECTED@@
+- Private data (people's personal details; AI tools never read, quote or copy it): @@PRIVATE@@
 - Large files over @@LARGE_MB@@ MB: ask before adding.
 
 ## Git

@@ -6,9 +6,11 @@ Try a path yourself:                     python .agent/guard.py check PATH [--wr
 
 It denies:
   - reading or changing files that match the secret patterns in .project.json ("security")
-  - shell commands that name such a file
+  - reading or changing private data folders (people's personal details, "security.private_paths")
+  - shell commands that name such a file or folder
+  - shell commands that download code and run it straight away (curl ... | sh and similar)
   - changes under protected paths (.project.json "layout.protected_paths")
-  - changes to the guard itself and to AI tool hook settings (the owner makes those changes)
+  - changes to the guard itself, AI tool hook settings and MCP server settings (the owner makes those)
 
 A denial exits with code 2 and gives the reason on stderr; AI tools show it to the agent.
 Anything else exits 0. Input it cannot understand is allowed (with a note on stderr), so a tool
@@ -24,7 +26,18 @@ import sys
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-GUARDED = [".agent/guard.py", ".githooks", ".claude/settings.json", ".codex", ".cursorignore"]
+GUARDED = [".agent/guard.py", ".githooks", ".claude/settings.json", ".codex", ".cursorignore",
+           ".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", ".github/CODEOWNERS"]
+DOWNLOAD = r"\b(?:curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b"
+# Shells run whatever they receive; python/node only when reading a script from stdin
+# (no arguments, or "-"), so "curl URL | python -m json.tool" stays allowed.
+RUNNER = (r"(?:(?:sh|bash|zsh|dash|pwsh|powershell|iex|invoke-expression)\b"
+          r"|(?:python3?|py|node)(?=\s*(?:$|-(?:\s|$)|[|;&)\"'])))")
+DOWNLOAD_AND_RUN = re.compile(
+    DOWNLOAD + r"[^|;&]*\|\s*(?:sudo\s+)?" + RUNNER + "|"  # curl URL | sh
+    + r"\b" + RUNNER + r"\s+(?:-c\s+)?[\"']?\$\(\s*" + DOWNLOAD  # sh -c "$(curl URL)"
+    + r"|\biex\b[^|;&]*" + DOWNLOAD,  # iex (irm URL)
+    re.IGNORECASE)
 READ_TOOLS = {"read", "read_file", "read_many_files", "notebookread", "view"}
 WRITE_TOOLS = {"write", "edit", "multiedit", "notebookedit", "write_file", "replace", "create", "str_replace"}
 SHELL_TOOLS = {"bash", "shell", "run_shell_command", "powershell", "terminal"}
@@ -40,7 +53,8 @@ def load_policy(root=ROOT):
     security, layout = data.get("security", {}), data.get("layout", {})
     return {"secret": list(security.get("secret_patterns", [".env", ".env.*", "*.pem", "*.key"])),
             "allowed": list(security.get("secret_exceptions", [".env.example"])),
-            "protected": [p.rstrip("/") for p in layout.get("protected_paths", [])]}
+            "protected": [p.rstrip("/") for p in layout.get("protected_paths", [])],
+            "private": [p.rstrip("/") for p in security.get("private_paths", [])]}
 
 
 def relative(path, root=ROOT):
@@ -93,6 +107,8 @@ def check_path(path, write, policy, root=ROOT):
     if is_secret(path, policy):
         return f"'{path}' matches a secret pattern; agents never read or change secret files."
     rel = relative(path, root)
+    if rel is not None and _under(rel, policy.get("private", [])):
+        return f"'{rel}' is private data about people; agents never read, quote or change it."
     if rel is None or not write:
         return None
     hit = _under(rel, GUARDED)
@@ -113,13 +129,21 @@ def _shell_words(command):
         return str(command).split()
 
 
-def check_command(command, policy):
-    """Reason to deny a shell command that names a secret file, or None."""
+def check_command(command, policy, root=ROOT):
+    """Reason to deny a shell command that names a secret file or private folder, or runs downloaded code."""
+    text = " ".join(command) if isinstance(command, list) else str(command)
+    if DOWNLOAD_AND_RUN.search(text):
+        return "the command downloads code and runs it straight away; ask the owner to review and run it."
     for word in _shell_words(command):
         for token in re.split(r"[;&|<>()=,\s]+", word):
             token = token.strip("\"'`")
-            if token and not token.startswith("-") and is_secret(token, policy):
+            if not token or token.startswith("-"):
+                continue
+            if is_secret(token, policy):
                 return f"the command names '{token}', which matches a secret pattern."
+            rel = relative(token, root) if ("/" in token or "\\" in token) else None
+            if rel is not None and _under(rel, policy.get("private", [])):
+                return f"the command names '{token}', which is private data about people."
     return None
 
 
@@ -152,7 +176,7 @@ def decide(event, policy, root=ROOT):
             if reason:
                 return reason
     if command is not None and (key in SHELL_TOOLS or not paths):
-        return check_command(command, policy)
+        return check_command(command, policy, root)
     return None
 
 
