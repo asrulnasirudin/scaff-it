@@ -54,7 +54,8 @@ class VerifyCommand(Tmp):
 
     def test_stack_check_commands_are_rendered(self):
         res = resolve(choices(stack=["python"]), CATALOG, self.tmp)
-        self.assertIn("COMMANDS = ['python -m ruff check .']", res.files[".agent/verify.py"])
+        self.assertIn("COMMANDS = ['python -m ruff check .', 'python -m unittest discover -s tests']",
+                      res.files[".agent/verify.py"])
         self.assertIn("python .agent/verify.py", res.files["AGENTS.md"])
         res = resolve(choices(stack=[]), CATALOG, self.tmp)
         self.assertIn("COMMANDS = []", res.files[".agent/verify.py"])
@@ -65,6 +66,8 @@ class VerifyCommand(Tmp):
         self.assertEqual(verify.run("python -c exit(3)")[0], "FAIL")
         self.assertEqual(verify.run("python -m no_such_module_for_scaff_it")[0], "SKIP")
         self.assertEqual(verify.run("no-such-command-for-scaff-it --version")[0], "SKIP")
+        # An empty test folder runs nothing; that must not count as a pass.
+        self.assertEqual(verify.run("python -m unittest discover -s tests")[0], "SKIP")
 
     def test_new_project_reports_the_unfinished_spec(self):
         project = self.create()

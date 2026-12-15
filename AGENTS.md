@@ -34,7 +34,7 @@ Precedence if they disagree: `PROJECT_SPEC.md` > `.agent/DECISIONS.md` > `.agent
 python -m ruff check .
 python -m unittest discover -s tests -v
 ```
-Verify: run the checks above, then `python .agent/check.py`, and `python .agent/safety_check.py` before any commit, then walk `.agent/QA_CHECKLIST.md`.
+Verify: run the checks above, then `python .agent/check.py`, and `python .agent/safety_check.py` before any commit (`python .agent/verify.py` runs all of them and prints one summary), then walk `.agent/QA_CHECKLIST.md`.
 Never install dependencies or run installers without approval.
 
 ## Conventions
@@ -48,6 +48,7 @@ Never install dependencies or run installers without approval.
 - Update `.agent/CHECKPOINT.md` at every clean checkpoint, not mid-task.
 - Record why a significant decision was made in `.agent/DECISIONS.md`.
 - Put detail in `.agent/context/` and link to it from here.
+- Ready-made workflows live in `.agents/skills/` (start-session, checkpoint, handoff, spec-interview); use them instead of improvising these steps.
 - Heavy production files live in `local/production-assets/`; track only small, required assets in `assets/`.
 
 ## Don'ts
@@ -61,7 +62,7 @@ Never install dependencies or run installers without approval.
 
 ## Safety
 - Assume every tracked file may be published. Secrets never enter the repository, public or private.
-- Local-only (git-ignored): `local/`
+- Local-only (git-ignored): `local/`, `.aws/`, `.ssh/`
 - Watch for files named: `credentials.*`, `secrets.*`, `*.aep`, `*.prproj`, `*.psb`, `*.mov`, `*.mp4`, `*.mxf`, `*.wav`, `*.exr`. Warn the user; don't delete or move them.
 - Protected paths (no edits without approval): none declared
 - Large files over 5 MB: ask before adding.

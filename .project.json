@@ -103,9 +103,15 @@
       "*.mxf",
       "*.wav",
       "*.exr"
+    ],
+    "secret_exceptions": [
+      ".env.example"
     ]
   },
   "features": {
+    "agent_guardrails": false,
+    "ai_features": false,
+    "ci_checks": false,
     "local_assets": true,
     "sensitive_config": false,
     "user_testing": false
@@ -140,7 +146,7 @@
       {
         "kind": "stack",
         "id": "python",
-        "version": "1"
+        "version": "2"
       },
       {
         "kind": "state",
@@ -224,7 +230,7 @@
       {
         "path": ".agent/check.py",
         "template": "v2/agent-check.py.tpl",
-        "sha256": "b6ed89a6a528ee55b078347f309f6bebbf1706f387ecf8959fc97a2efa7b280e"
+        "sha256": "a42ba3bd66eb42d392b9c7b67668ae18fc5f84a933f5890dcebc7d7f7c62dc47"
       },
       {
         "path": ".agent/context/README.md",
@@ -245,6 +251,31 @@
         "path": ".agent/safety_check.py",
         "template": "v2/agent-safety-check.py",
         "sha256": "62b192f14b90fd577fd8115418d8688169530aa68de63dd047db87714364a34a"
+      },
+      {
+        "path": ".agent/verify.py",
+        "template": "v2/agent-verify.py.tpl",
+        "sha256": "3d8c95ffc69aea06d0a7db56565be29bc649775b0d6db50f2240f75ce73e5ca9"
+      },
+      {
+        "path": ".agents/skills/checkpoint/SKILL.md",
+        "template": "v2/skill-checkpoint.md",
+        "sha256": "7cb27ee162ece765c4fcd38360889989b98059b6d5e0b570e9e0a81fa5e58ba7"
+      },
+      {
+        "path": ".agents/skills/handoff/SKILL.md",
+        "template": "v2/skill-handoff.md",
+        "sha256": "39b6c641622154836a918d9bde02a9ce222f58c7b44e9c112e2e9c8b1844c074"
+      },
+      {
+        "path": ".agents/skills/spec-interview/SKILL.md",
+        "template": "v2/skill-spec-interview.md",
+        "sha256": "3cc8cbcbc8351756a70ab59ccaa7e291e5c6a1dce7eae306d40af001648dc55e"
+      },
+      {
+        "path": ".agents/skills/start-session/SKILL.md",
+        "template": "v2/skill-start-session.md",
+        "sha256": "c5ecefcf5a88e44993a3aee086ba8f8c09ef3090d3d4af07925996ad548926f8"
       },
       {
         "path": ".env.example",
@@ -287,6 +318,11 @@
         "sha256": "b58b7cae48366dc3c00da069d8c0047d8d5b75e93eb29c62b019248a2bc46753"
       },
       {
+        "path": "requirements-dev.txt",
+        "template": "v2/lint-python-requirements.txt",
+        "sha256": "6e564a064186fa0ba3bef3ca9d117edb8ec9a6e5c47aaf759e448f790a0a0e26"
+      },
+      {
         "path": "src/.gitkeep",
         "template": "(generated)",
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -297,6 +333,7 @@
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
     ],
-    "managed_blocks": []
+    "managed_blocks": [],
+    "updated": "2026-12-15"
   }
 }

@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COMMANDS = @@VERIFY_COMMANDS@@
 MISSING = ("No module named", "is not recognized as", "command not found")
+NO_TESTS = ("Ran 0 tests", "NO TESTS RAN", "no tests ran")
 
 
 def run(command):
@@ -27,6 +28,8 @@ def run(command):
     except OSError as exc:
         return "SKIP", str(exc)
     output = (result.stdout + result.stderr).strip()
+    if any(m in output[-400:] for m in NO_TESTS):
+        return "SKIP", "no tests yet; a check with nothing to run has not passed"
     if result.returncode == 0:
         return "PASS", output
     if result.returncode in (127, 9009) or any(m in output[-400:] for m in MISSING):
