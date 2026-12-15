@@ -8,3 +8,7 @@ implies = ["ai:agent_workspace"]
 
 [files]
 "CLAUDE.md" = "v2/pointer-claude.md"
+".claude/skills/start-session/SKILL.md" = "v2/skill-start-session.md"
+".claude/skills/checkpoint/SKILL.md" = "v2/skill-checkpoint.md"
+".claude/skills/handoff/SKILL.md" = "v2/skill-handoff.md"
+".claude/skills/spec-interview/SKILL.md" = "v2/skill-spec-interview.md"

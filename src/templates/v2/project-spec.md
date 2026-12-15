@@ -50,6 +50,7 @@ TO CONFIRM: any additional requirements (authentication, data privacy, licences)
 ## 14. Testing requirements
 Checklist: `@@QA_PATH@@`.
 TO CONFIRM: what must be tested automatically and what by hand.
+Acceptance criteria for the first usable version, as testable statements ("Given ..., when ..., then ..."): TO CONFIRM
 
 ## 15. Distribution requirements
 @@DISTRIBUTION_BLOCK@@

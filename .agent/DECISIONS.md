@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-15: AI workflow kit and project updates
+
+- Write each workflow once as an Agent Skills `SKILL.md` (name and description frontmatter) in `.agents/skills/`, which Codex and Antigravity read directly. Copy the same file to Claude Code skills, Copilot prompt files, Cursor commands, and Windsurf workflows, so there is one template per workflow.
+- Add Copilot, Cursor, and Windsurf as thin layers: each reads `AGENTS.md` natively, so they only add workflow files (Copilot also gets a pointer in `copilot-instructions.md`, which its code review reads). Enforce only where a project file is reliable: `.cursorignore` for Cursor; Copilot and Windsurf are advisory.
+- `verify.py` runs the uncommented `commands` from the stack profiles, so no new profile key is needed. Missing tools are SKIP, never PASS.
+- `--update` replaces a file only while it still matches its recorded hash, compares text with LF line endings, re-renders with the original creation date, keeps the owner's descriptor settings, and never deletes. Edited files are listed rather than merged.
+- The CI extra fails until `PROJECT_SPEC.md` is complete, by design. MCP configuration was left out: there is no safe default worth generating.
+
 ## 2026-12-15: enforced AI safety rules
 
 - Offer enforcement as an optional extra, only when an AI tool is chosen, because hooks run local commands.

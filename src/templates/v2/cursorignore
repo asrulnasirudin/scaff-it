@@ -1,0 +1,2 @@
+# Files Cursor's AI features must not read (secret patterns from the project profile).
+@@SECRET_IGNORE@@

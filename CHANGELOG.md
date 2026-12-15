@@ -15,7 +15,17 @@ All notable changes are documented here. The format follows
 - Optional **Enforced AI safety rules** extra: a shared `.agent/guard.py` that blocks AI tools from reading or changing secret files, editing protected paths, or changing the guard rails, with hook settings for Claude Code and Codex, advisory guidance for Antigravity, and a Git pre-commit check that runs the repository safety check.
 - Profile layers can join automatically with `auto_when` once all listed layers are selected.
 
+- Ready-made AI workflows (start-session, checkpoint, handoff, spec-interview) in `.agents/skills/`, copied to each selected tool's own location.
+- GitHub Copilot, Cursor, and Windsurf as AI tool choices; Cursor gets a `.cursorignore` for secret files when the safety rules extra is chosen.
+- `.agent/verify.py`: one command that runs the project's code checks, readiness, and safety checks with a single summary, reporting missing tools as skipped.
+- Optional **GitHub checks on every change** extra that runs `verify.py` on pull requests.
+- Optional **AI features in the product** extra with prompt and eval folders and an AI features guide.
+- `--update` and a menu option to bring created projects up to date, refreshing only files nobody has edited.
+- Acceptance criteria in the generated specification, a first-slice plan item, and task claiming for parallel agents.
+
 ### Changed
+
+- The readiness check warns when `AGENTS.md` grows past 32 KiB.
 
 - Vertically centre the Scaff It wordmark with the folder symbol in both public logo variants.
 - Restructure the GitHub README to match FrameShelf's product-first format, with user/developer quick starts, feature and documentation tables, feedback, and release status.

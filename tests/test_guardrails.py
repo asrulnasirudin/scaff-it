@@ -58,7 +58,8 @@ class AdapterSelection(Tmp):
 
     def test_no_feature_means_no_guard_files(self):
         res = resolve(choices(["claude_code", "codex"], features=()), CATALOG, self.tmp)
-        self.assertFalse([p for p in res.files if p.startswith((".claude/", ".codex/", ".githooks/"))])
+        self.assertFalse([p for p in res.files if p.startswith((".codex/", ".githooks/"))])
+        self.assertNotIn(".claude/settings.json", res.files)
         self.assertNotIn(".agent/guard.py", res.files)
 
     def test_feature_requires_an_ai_tool(self):

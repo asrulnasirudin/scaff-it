@@ -24,7 +24,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-GUARDED = [".agent/guard.py", ".githooks", ".claude/settings.json", ".codex"]
+GUARDED = [".agent/guard.py", ".githooks", ".claude/settings.json", ".codex", ".cursorignore"]
 READ_TOOLS = {"read", "read_file", "read_many_files", "notebookread", "view"}
 WRITE_TOOLS = {"write", "edit", "multiedit", "notebookedit", "write_file", "replace", "create", "str_replace"}
 SHELL_TOOLS = {"bash", "shell", "run_shell_command", "powershell", "terminal"}

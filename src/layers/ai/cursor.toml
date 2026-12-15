@@ -1,0 +1,13 @@
+id = "cursor"
+kind = "ai"
+label = "Cursor"
+version = "1"
+profile_format = 1
+description = "For projects you plan to work on with the Cursor editor. Adds ready-made commands for it; Cursor reads the shared AGENTS.md instructions itself. Does not install or connect it."
+implies = ["ai:agent_workspace"]
+
+[files]
+".cursor/commands/start-session.md" = "v2/skill-start-session.md"
+".cursor/commands/checkpoint.md" = "v2/skill-checkpoint.md"
+".cursor/commands/handoff.md" = "v2/skill-handoff.md"
+".cursor/commands/spec-interview.md" = "v2/skill-spec-interview.md"

@@ -2,9 +2,9 @@
 
 ## Current source - 2026-12-15
 
-- Branch feat/enforced-agent-rules (not yet committed): optional Enforced AI safety rules extra. Shared .agent/guard.py, Claude Code and Codex hook adapters joined through the new auto_when layer key, advisory Antigravity guidance, and a .githooks/pre-commit safety check. See DECISIONS.md (2026-12-15).
-- Validation: 165 tests passed with the existing Windows link-permission skip; readiness, safety and whitespace checks passed. A generated project blocked .env reads through the real Claude and Codex hook commands and blocked a commit containing a test key. Ruff was not run locally. Hooks were not exercised inside live Claude Code or Codex sessions.
-- The CI whitespace fix is on its own pushed branch, fix/ci-whitespace-check; its pull request has not been opened yet.
+- Three pushed or pending branches, merge in this order: fix/ci-whitespace-check (CI whitespace check), feat/enforced-agent-rules (optional Enforced AI safety rules: .agent/guard.py, Claude Code and Codex hooks, .githooks/pre-commit, auto_when layers), and feat/ai-workflow-kit, stacked on the guard branch.
+- feat/ai-workflow-kit adds the shared workflows in .agents/skills/, GitHub Copilot, Cursor and Windsurf, .agent/verify.py, the GitHub checks and AI features extras, acceptance criteria and task claiming, and --update with a menu option. See DECISIONS.md (2026-12-15).
+- Validation: the full test suite passed with the existing Windows link-permission skip; readiness, safety and whitespace checks passed. A generated project blocked .env reads through the real Claude and Codex hook commands and blocked a commit containing a test key; --update refreshed an older generated project, kept an edited file, preserved CRLF and was idempotent. Ruff was not run locally. Hooks and workflows were not exercised inside live AI tool sessions.
 
 - Public baseline: Scaff It 0.1.0. The existing Windows download remains unchanged by source updates.
 - Selected identity: folder with flowing S and a small square rounded only at bottom-right. Gold tab; cream #F0E8D0, gold #B09050, garnet #A02838, burgundy #6A1828, ink #200808. See docs/developer/BRANDING.md.

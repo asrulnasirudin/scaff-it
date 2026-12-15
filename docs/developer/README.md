@@ -16,6 +16,13 @@ A layer with `auto_when = ["kind:id", ...]` joins automatically, as an implied l
 every listed layer is selected. The AI guard adapters use it to combine the optional
 guard extra with each selected AI tool without technology names in the core.
 
+`--update` (src/scaffolder/update.py) re-renders a project from its descriptor with the
+original creation date, then compares LF-normalised hashes with the recorded
+managed files: missing files are added, files matching their record are refreshed,
+and edited or deleted files are kept. It never deletes files or changes Git settings.
+Keep generated output deterministic apart from the creation date, or every update
+will report changes.
+
 Resource lookup is relative to modules. Keep layers and templates alongside the
 package. Keep technology-specific rules in profile data. Existing-project setup
 preserves files, descriptors, and Git history. Existing ignore rules need owner
