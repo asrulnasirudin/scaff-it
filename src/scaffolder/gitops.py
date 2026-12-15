@@ -66,3 +66,11 @@ def first_commit(root, message="Scaffold project structure"):
     if r.returncode != 0:
         return False, f"`git commit` failed: {r.stderr.strip() or r.stdout.strip()}"
     return True, "First commit created."
+
+
+def use_hooks_dir(root, folder):
+    """Point this repository's hooks at a tracked folder (local config only). Returns (ok, message)."""
+    r = _git(root, "config", "core.hooksPath", folder)
+    if r.returncode != 0:
+        return False, f"Could not turn on the commit check: {r.stderr.strip()}"
+    return True, f"Commit check turned on: Git runs the hooks in {folder}/."

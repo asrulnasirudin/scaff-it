@@ -1,0 +1,13 @@
+id = "antigravity_guard"
+kind = "ai"
+label = "Antigravity guard rails"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:agent_guardrails", "ai:antigravity"]
+conventions = [
+  "Antigravity keeps its permission lists in your user settings, so this project cannot enforce its rules there; follow the Don'ts in this file and rely on the Git commit check.",
+]
+recommendations = [
+  "Antigravity: add Deny entries for secret files and Ask entries for `git push` in its permission settings; project files cannot set them.",
+]

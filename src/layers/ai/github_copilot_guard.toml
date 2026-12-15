@@ -1,0 +1,9 @@
+id = "github_copilot_guard"
+kind = "ai"
+label = "GitHub Copilot guard rails"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:agent_guardrails", "ai:github_copilot"]
+conventions = ["GitHub Copilot cannot be blocked from secret files by a project file; follow the Don'ts in this file and rely on the Git commit check."]
+recommendations = ["GitHub Copilot: to hide secret files from Copilot, set content exclusion in the repository's GitHub settings."]

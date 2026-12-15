@@ -1,5 +1,30 @@
 # Decisions
 
+## 2026-12-15: AI project security
+
+- Treat private data about people like secrets for AI tools: profiles declare private folders, the guard blocks reading them, and Cursor hides them. Research summaries stay readable.
+- Block download-and-run commands outright rather than asking, because Codex hooks cannot ask; owners run them by hand after review. Keep the pattern narrow so `curl ... | python -m json.tool` still works.
+- Ask (not deny) before deleting files or work and installing packages, so owners can still approve them.
+- Prompt injection cannot be prevented by rules alone: state the rule in AGENTS.md, limit what agents can run, and for products, require a threat model and security evals before building AI features.
+- Never invent a GitHub owner: CODEOWNERS ships commented out with a QA item to activate it.
+
+## 2026-12-15: AI workflow kit and project updates
+
+- Write each workflow once as an Agent Skills `SKILL.md` (name and description frontmatter) in `.agents/skills/`, which Codex and Antigravity read directly. Copy the same file to Claude Code skills, Copilot prompt files, Cursor commands, and Windsurf workflows, so there is one template per workflow.
+- Add Copilot, Cursor, and Windsurf as thin layers: each reads `AGENTS.md` natively, so they only add workflow files (Copilot also gets a pointer in `copilot-instructions.md`, which its code review reads). Enforce only where a project file is reliable: `.cursorignore` for Cursor; Copilot and Windsurf are advisory.
+- `verify.py` runs the uncommented `commands` from the stack profiles, so no new profile key is needed. Missing tools are SKIP, never PASS.
+- `--update` replaces a file only while it still matches its recorded hash, compares text with LF line endings, re-renders with the original creation date, keeps the owner's descriptor settings, and never deletes. Edited files are listed rather than merged.
+- The CI extra fails until `PROJECT_SPEC.md` is complete, by design. MCP configuration was left out: there is no safe default worth generating.
+
+## 2026-12-15: enforced AI safety rules
+
+- Offer enforcement as an optional extra, only when an AI tool is chosen, because hooks run local commands.
+- Keep one standard-library rule checker (`.agent/guard.py`) that reads `.project.json`; each AI tool gets a thin adapter layer joined through `auto_when`, so technology names stay in profile data.
+- Enforce where a tool supports project files: Claude Code (settings hooks and ask rules) and Codex (hooks and command rules, trusted projects only). Antigravity keeps permissions in user settings, so it gets advisory guidance. Gemini CLI was replaced by Antigravity CLI in June 2026 and gets no adapter.
+- Deny secret-file access and edits to the guard rails themselves; ask (not deny) before pushes and history rewrites, so the owner can still request them.
+- Make Git the universal backstop: a tracked `.githooks/pre-commit` runs the safety check. New repositories set `core.hooksPath` after any first commit; existing projects are told the command, preserving their Git settings.
+- Allow input the guard cannot parse, so AI tool updates cannot lock users out; document that it is a guard rail, not a sandbox.
+
 ## 2026-11-04: FrameShelf-style public README
 
 - Follow FrameShelf's README presentation: centered logo and message, navigation, product preview, feature table, user/developer quick starts, development commands, layout, documentation, feedback, and status/terms. Keep Scaff It-specific claims and download instructions accurate.

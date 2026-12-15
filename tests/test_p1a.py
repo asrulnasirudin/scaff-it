@@ -241,9 +241,10 @@ class ExampleProjects(Tmp):
 
     def test_interactive_session(self):
         # name, location, description, category, platform, stack, ai, distribution,
-        # 3 extras (n), git (y), workflow (Enter), first commit (n), then Create
+        # every optional extra (n), git (y), workflow (Enter), first commit (n), then Create
+        extras = "n\n" * len([l for l in CATALOG.values() if l.kind == "feature" and not l.hidden])
         stdin = (f"SampleApp\n{self.tmp}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\n"
-                 "n\nn\nn\ny\n\nn\nc\n")
+                 + extras + "y\n\nn\nc\n")
         r = cli([], stdin)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertTrue((self.tmp / "SampleApp" / ".project.json").exists())
@@ -499,7 +500,7 @@ class ArchitectureRules(unittest.TestCase):
         used = set()
         for l in CATALOG.values():
             used.update(l.data.get("files", {}).values())
-            for key in ("requires", "conflicts", "implies", "recommends"):
+            for key in ("requires", "conflicts", "implies", "recommends", "auto_when"):
                 for entry in l.data.get(key, []):
                     for alt in entry.split("|"):
                         kind, _, ident = alt.partition(":")

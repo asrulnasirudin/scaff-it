@@ -1,0 +1,8 @@
+id = "windsurf_guard"
+kind = "ai"
+label = "Windsurf guard rails"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:agent_guardrails", "ai:windsurf"]
+conventions = ["Windsurf cannot be blocked from secret files by a project file; follow the Don'ts in this file and rely on the Git commit check."]

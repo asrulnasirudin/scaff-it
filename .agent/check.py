@@ -27,6 +27,9 @@ for rel in MUST_FILL:
         for marker in ("TODO", "TO CONFIRM"):
             if marker in text:
                 fails.append(f"'{marker}' left in {rel}")
+agents = ROOT / "AGENTS.md"
+if agents.exists() and agents.stat().st_size > 32 * 1024:
+    warns.append("AGENTS.md is over 32 KiB; some AI tools stop reading instructions there, so move detail into linked files")
 for rel, limit in LIMITS.items():
     p = ROOT / rel
     if p.exists() and len(p.read_text(encoding="utf-8", errors="replace").splitlines()) > limit:

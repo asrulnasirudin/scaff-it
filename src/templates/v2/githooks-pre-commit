@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blocks a commit when the repository safety check fails (secrets, local-only files).
+# Turned on by: git config core.hooksPath .githooks
+# Skipping it (git commit --no-verify) is the owner's decision, never an AI assistant's.
+root="$(git rev-parse --show-toplevel)" || exit 1
+for py in python3 python py; do
+  if "$py" -c "" >/dev/null 2>&1; then
+    exec "$py" "$root/.agent/safety_check.py"
+  fi
+done
+echo "pre-commit: Python was not found, so .agent/safety_check.py could not run." >&2
+echo "Install Python, or review the staged files yourself before committing." >&2
+exit 1

@@ -1,6 +1,11 @@
 # Checkpoint
 
-## Current source - 2026-11-04
+## Current source - 2026-12-15
+
+- Three pushed or pending branches, merge in this order: fix/ci-whitespace-check (CI whitespace check), feat/enforced-agent-rules (optional Enforced AI safety rules: .agent/guard.py, Claude Code and Codex hooks, .githooks/pre-commit, auto_when layers), and feat/ai-workflow-kit, stacked on the guard branch.
+- feat/ai-workflow-kit adds the shared workflows in .agents/skills/, GitHub Copilot, Cursor and Windsurf, .agent/verify.py, the GitHub checks and AI features extras, acceptance criteria and task claiming, and --update with a menu option. See DECISIONS.md (2026-12-15).
+- chore/dogfood-update, stacked on feat/ai-workflow-kit: Scaff It ran --update on its own repository (added .agent/verify.py and .agents/skills/, refreshed .agent/check.py; edited files kept, with the useful new lines copied into AGENTS.md, .gitignore and ruff.toml by hand). Dogfooding found that Python verify runs skipped tests; the Python profile (version 2) now runs unittest, and empty test runs report SKIP.
+- Validation: the full test suite passed with the existing Windows link-permission skip; readiness, safety and whitespace checks passed. A generated project blocked .env reads through the real Claude and Codex hook commands and blocked a commit containing a test key; --update refreshed an older generated project, kept an edited file, preserved CRLF and was idempotent. Ruff was not run locally. Hooks and workflows were not exercised inside live AI tool sessions.
 
 - Public baseline: Scaff It 0.1.0. The existing Windows download remains unchanged by source updates.
 - Selected identity: folder with flowing S and a small square rounded only at bottom-right. Gold tab; cream #F0E8D0, gold #B09050, garnet #A02838, burgundy #6A1828, ink #200808. See docs/developer/BRANDING.md.
