@@ -36,6 +36,7 @@ class Choices:
     git_workflow: str = "simple"
     first_commit: bool = False
     description: str = ""
+    created: str = ""                              # original creation date when re-rendering (YYYY-MM-DD)
 
 
 @dataclass
@@ -95,6 +96,16 @@ def expand(choices, catalog):
     for kind in KIND_ORDER[1:]:
         for ident in choices.picks.get(kind, []):
             add(_ref(kind, ident))
+    # Layers with auto_when join automatically once every listed layer is selected.
+    pending = [l for l in catalog.values() if l.data.get("auto_when")]
+    while True:
+        ready = [l for l in pending if l.ref not in seen
+                 and all(requirement_met(r, seen) for r in l.data["auto_when"])]
+        if not ready:
+            break
+        for l in ready:
+            implied.add(l.ref)
+            add(l.ref)
     return ordered, implied, problems
 
 
@@ -125,7 +136,7 @@ def merge(layers, choices):
         "roles": {r: None for r in ROLES}, "dirs": {}, "files": {}, "remove": [],
         "ignore": [], "qa": [], "questions": [], "commands": [], "conventions": [], "donts": [],
         "warnings": [], "recommendations": [], "must_fill": [], "protected_paths": [],
-        "secret": [], "local_only": [], "generated": [], "watch": [], "large_file_warn_mb": 5,
+        "secret": [], "local_only": [], "private": [], "generated": [], "watch": [], "large_file_warn_mb": 5,
         "toolchain": {}, "distribution": {"enabled": False}, "json_merge": {},
     }
 
@@ -150,7 +161,7 @@ def merge(layers, choices):
                     "recommendations", "must_fill", "protected_paths"):
             union(key, d.get(key, []))
         sec = d.get("security", {})
-        for key in ("secret", "local_only", "generated", "watch"):
+        for key in ("secret", "local_only", "private", "generated", "watch"):
             union(key, sec.get(key, []))
         if "large_file_warn_mb" in sec:
             cfg["large_file_warn_mb"] = sec["large_file_warn_mb"]
@@ -182,7 +193,7 @@ def _check_paths(cfg, templates_dir):
     for path, roles in role_paths.items():
         if len(roles) > 1:
             problems.append(f"Roles {', '.join(roles)} are mapped to the same folder '{path}'.")
-    for p in list(cfg["dirs"]) + list(cfg["files"]) + list(cfg["json_merge"]) + cfg["protected_paths"]:
+    for p in list(cfg["dirs"]) + list(cfg["files"]) + list(cfg["json_merge"]) + cfg["protected_paths"] + cfg["private"]:
         problems += [f"{m}" for m in pathsafe.check_rel_path(p)]
     for p in cfg["json_merge"]:
         if p in (".gitignore", ".project.json") or p in cfg["dirs"]:
@@ -304,7 +315,7 @@ def _tokens(choices, layers, cfg, implied, templates_dir):
              f"- AI tools: {', '.join(ai_tools) or 'none'}",
              f"- Git workflow: {choices.git_workflow if choices.git else 'Git not used'}"]
     return {
-        "NAME": choices.name, "SLUG": slugify(choices.name), "DATE": date.today().isoformat(),
+        "NAME": choices.name, "SLUG": slugify(choices.name), "DATE": choices.created or date.today().isoformat(),
         "CATEGORY": ", ".join(by_kind("category")), "PLATFORMS": ", ".join(by_kind("platform")),
         "TARGETS": ", ".join(targets) or "no host application",
         "STACK": ", ".join(stack_labels) or "undecided", "STATE": ", ".join(by_kind("state")),
@@ -331,8 +342,12 @@ def _tokens(choices, layers, cfg, implied, templates_dir):
         "DONTS": bullet(cfg["donts"], "- (none)"),
         "QA_ITEMS": "\n".join(f"- [ ] {fill(q, local)}" for q in cfg["qa"]),
         "PRECEDENCE": precedence,
-        "CHECK_STEP": (", then `python .agent/check.py`, and `python .agent/safety_check.py` before any commit"
+        "CHECK_STEP": (", then `python .agent/check.py`, and `python .agent/safety_check.py` before any commit "
+                       "(`python .agent/verify.py` runs all of them and prints one summary)"
                        if has_agent else ""),
+        "SECRET_IGNORE": "\n".join(cfg["secret"] + ["/" + p.strip("/") + "/" for p in cfg["private"]]),
+        "PRIVATE": ", ".join(f"`{p.rstrip('/')}/`" for p in cfg["private"]) or "none declared",
+        "VERIFY_COMMANDS": repr([c for c in cfg["commands"] if not c.lstrip().startswith("#")]),
         "QA_PATH": ".agent/QA_CHECKLIST.md" if has_agent else "the checklist in PROJECT_SPEC.md",
         "QUESTIONS": "\n".join(f"- {fill(q, local)}" for q in cfg["questions"]),
         "LOCAL_ONLY": ", ".join(f"`{x}`" for x in local_all) or "none declared",
@@ -380,9 +395,11 @@ def _descriptor(choices, layers, implied, cfg, hashes, feature_ids):
         "security": {"secrets": "never_commit",
                      "local_only": [p + "/" for p in cfg["local_paths"]] + list(cfg["local_only"]),
                      "secret_patterns": [x for x in cfg["secret"] if not x.startswith("!")],
+                     "secret_exceptions": [x[1:] for x in cfg["secret"] if x.startswith("!")],
                      "generated": [f"{s['path']}/" for s in cfg["roles"].values() if s and s["origin"] == "tool_created"]
                                   + list(cfg["generated"]),
-                     "large_file_warn_mb": cfg["large_file_warn_mb"], "watch_patterns": list(cfg["watch"])},
+                     "large_file_warn_mb": cfg["large_file_warn_mb"], "watch_patterns": list(cfg["watch"]),
+                     "private_paths": [p.rstrip("/") + "/" for p in cfg["private"]]},
         "features": {fid: any(l.ref == f"feature:{fid}" for l in layers) for fid in feature_ids},
         "references": [],
         "development": {"ai": [l.id for l in pick("ai")]},
@@ -391,7 +408,7 @@ def _descriptor(choices, layers, implied, cfg, hashes, feature_ids):
                      "layers": [dict({"kind": l.kind, "id": l.id, "version": l.version},
                                      **({"implied": True} if l.ref in implied else {})) for l in layers]},
         "answer_source": dict(choices.sources),
-        "scaffold": {"tool_version": TOOL_VERSION, "created": date.today().isoformat(),
+        "scaffold": {"tool_version": TOOL_VERSION, "created": choices.created or date.today().isoformat(),
                      "managed_files": hashes, "managed_blocks": []},
     }
 

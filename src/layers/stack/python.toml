@@ -1,11 +1,11 @@
 id = "python"
 kind = "stack"
 label = "Python"
-version = "1"
+version = "2"
 profile_format = 1
 description = "Build scripts, automation, or other programs using the Python programming language."
 ignore = ["__pycache__/", "*.pyc", ".venv/", ".venv-lint/", ".pytest_cache/", ".ruff_cache/"]
-commands = ["# python -m pip install -r requirements-dev.txt   (ask before running)", "python -m ruff check .", "# python -m pytest"]
+commands = ["# python -m pip install -r requirements-dev.txt   (ask before running)", "python -m ruff check .", "python -m unittest discover -s tests", "# python -m pytest   (if you choose pytest instead)"]
 conventions = ["Type-hint public functions; keep modules small and importable without side effects."]
 qa = ["Test suite passes", "Ruff lint check passes"]
 

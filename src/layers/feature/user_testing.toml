@@ -22,6 +22,10 @@ local = { path = "local", origin = "scaffolded", purpose = "Local-only working m
 "local/user-testing/participant-data" = "Participant data (local only)."
 "local/user-testing/consent" = "Consent records (local only)."
 
+[security]
+private = ["local/user-testing/recordings", "local/user-testing/raw-notes",
+           "local/user-testing/participant-data", "local/user-testing/consent"]
+
 [files]
 "research/user-testing/README.md" = "v2/research-user-testing.md"
 "local/README.md" = "v2/local-readme.md"

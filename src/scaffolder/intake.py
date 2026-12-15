@@ -323,7 +323,7 @@ class Intake:
 
     # ---- features and git ---------------------------------------------
     def _step_features(self, use_flags):
-        options = layers_of(self.cat, "feature")
+        options = [o for o in layers_of(self.cat, "feature") if self._plausible(o)]
         if not options:
             self.picks["feature"], self.sources["features"] = [], "default"
             return

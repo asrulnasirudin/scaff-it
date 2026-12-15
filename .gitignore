@@ -14,6 +14,8 @@ _netrc
 .npmrc
 .aws/
 .ssh/
+.aws/
+.ssh/
 
 # Local-only material (never committed)
 /local/*

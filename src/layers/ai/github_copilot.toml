@@ -1,0 +1,14 @@
+id = "github_copilot"
+kind = "ai"
+label = "GitHub Copilot"
+version = "1"
+profile_format = 1
+description = "For projects you plan to work on with GitHub Copilot in your editor, on the command line or on GitHub. Adds instructions and ready-made prompts for it; does not install or connect it."
+implies = ["ai:agent_workspace"]
+
+[files]
+".github/copilot-instructions.md" = "v2/pointer-copilot.md"
+".github/prompts/start-session.prompt.md" = "v2/skill-start-session.md"
+".github/prompts/checkpoint.prompt.md" = "v2/skill-checkpoint.md"
+".github/prompts/handoff.prompt.md" = "v2/skill-handoff.md"
+".github/prompts/spec-interview.prompt.md" = "v2/skill-spec-interview.md"

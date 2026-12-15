@@ -1,0 +1,16 @@
+id = "ci_checks"
+kind = "feature"
+label = "GitHub checks on every change"
+version = "1"
+profile_format = 1
+description = "Adds a GitHub Actions workflow that runs the project's checks (code checks, tests, readiness and secret scan) on every pull request, so changes made by AI assistants are checked before they reach the main version. Also adds a code-owners file so changes to the safety settings need your review. Runs only on GitHub, after you publish the repository there."
+requires = ["ai:*"]
+conventions = ["`.github/workflows/checks.yml` runs `python .agent/verify.py` on every pull request; keep it passing and make it a required check on GitHub. It fails until `PROJECT_SPEC.md` is complete, by design."]
+qa = [
+  "The GitHub `Project checks` workflow passes on the pull request",
+  "`.github/CODEOWNERS` names a real owner, and branch protection requires code-owner review and the `Project checks` workflow",
+]
+
+[files]
+".github/workflows/checks.yml" = "v2/ci-github-checks.yml"
+".github/CODEOWNERS" = "v2/codeowners"

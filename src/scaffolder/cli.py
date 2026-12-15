@@ -36,6 +36,9 @@ def build_parser():
     existing.add_argument("--setup-lint", metavar="PROJECT", help="add or reuse lint configuration in one existing project")
     existing.add_argument("--scaffold-existing", metavar="PROJECT", help="add missing scaffold files to an existing project; preserve existing files")
     existing.add_argument("--changelog", metavar="PROJECT", help="create CHANGELOG.md, or release its Unreleased entries")
+    existing.add_argument("--update", metavar="PROJECT",
+                          help="update a project this tool created: add new scaffold files and refresh unedited ones "
+                               "(--ai and --features replace the recorded choices)")
     ap.add_argument("--release", metavar="VERSION", help="with --changelog: move pending changes to a new Semantic Version")
     ap.add_argument("--release-date", metavar="YYYY-MM-DD", help="release date (default: today's local date)")
     install = ap.add_mutually_exclusive_group()
@@ -77,6 +80,25 @@ def _report_safety(root):
     return not fails
 
 
+HOOKS_DIR = ".githooks"
+
+
+def _hook_files(files):
+    return sorted(p for p in files if p.startswith(HOOKS_DIR + "/") and not p.rsplit("/", 1)[-1].startswith("."))
+
+
+def _enable_hooks(root, files):
+    """Make tracked hook scripts executable and point Git at them. Only for repositories this run created."""
+    import stat
+    hooks = _hook_files(files)
+    if not hooks:
+        return
+    for rel in hooks:
+        path = root / rel
+        path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    print(gitops.use_hooks_dir(root, HOOKS_DIR)[1])
+
+
 def _scaffold_existing(a, parser):
     """Run full intake for an existing destination using additive writes only."""
     from pathlib import Path
@@ -107,6 +129,9 @@ def _scaffold_existing(a, parser):
         print(f"\nAdded {len(journal.files)} file(s) to {root}; existing files preserved.")
         print("Review the generated guidance against your existing layout, commands, requirements, and ignore rules.")
         print("No packages were installed or Git settings changed.")
+        if _hook_files(additions.files):
+            print(f"To turn on the commit check in {HOOKS_DIR}/, run in the project folder: "
+                  f"git config core.hooksPath {HOOKS_DIR}")
     except ApplyError as exc:
         print(f"Setup stopped: {exc.cause}", file=sys.stderr)
         print(f"Partial state: {len(exc.journal.files)} file(s) and {len(exc.journal.dirs)} folder(s) created. "
@@ -116,12 +141,48 @@ def _scaffold_existing(a, parser):
         sys.exit(f"Existing project setup error: {exc}")
 
 
+def _update(a, parser):
+    """Refresh a scaffolded project from the current profiles; never touches edited files or Git."""
+    from . import update
+
+    if a.git or a.no_git or a.first_commit or a.install_tools or a.release or a.release_date:
+        parser.error("--update keeps Git settings and installs nothing; only --ai, --features, --dry-run and --yes apply")
+    try:
+        result = update.plan(a.update, a.ai, a.features)
+        update.preview(result)
+        if a.dry_run:
+            print("Dry run: nothing was written.")
+            return
+        if not result.changes and not result.descriptor:
+            return
+        if not a.yes and not linting.consent("Apply this update?"):
+            print("Cancelled. Nothing changed.")
+            return
+        journal = update.apply(result)
+        print(f"\nUpdated {result.root}: {len(result.add)} added, {len(result.refresh)} refreshed; "
+              "edited files kept.")
+        if _hook_files(result.add):
+            print(f"To turn on the commit check in {HOOKS_DIR}/, run in the project folder: "
+                  f"git config core.hooksPath {HOOKS_DIR}")
+        print("Review the changes (for example with `git diff`) before committing. Nothing was installed or pushed.")
+        return journal
+    except ApplyError as exc:
+        print(f"Update stopped: {exc.cause}", file=sys.stderr)
+        print(f"Partial state: {len(exc.journal.files)} file(s) written. Review them, then run the update again.",
+              file=sys.stderr)
+        sys.exit(1)
+    except (update.UpdateError, LayerError, ResolveError, OSError, ValueError) as exc:
+        sys.exit(f"Update error: {exc}")
+
+
 @themed
 def main(argv=None):
     parser = build_parser()
     a = parser.parse_args(argv)
     if a.scaffold_existing:
         return _scaffold_existing(a, parser)
+    if a.update:
+        return _update(a, parser)
     if (a.release is not None or a.release_date is not None) and not a.changelog:
         parser.error("--release and --release-date require --changelog PROJECT")
     if a.changelog:
@@ -260,6 +321,8 @@ def main(argv=None):
             else:
                 print("Before your first commit run: " +
                       ("`python .agent/safety_check.py`." if has_agent else "a check for secrets in the files to be staged."))
+            # After any first commit, so it never depends on Python being on PATH for that commit.
+            _enable_hooks(res.root, res.files)
     print("\nNext steps:")
     print("  1. Open the folder in your AI tool.")
     print("  2. Open PROJECT_SPEC.md and answer every TO CONFIRM.")

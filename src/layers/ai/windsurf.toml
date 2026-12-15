@@ -1,0 +1,13 @@
+id = "windsurf"
+kind = "ai"
+label = "Windsurf"
+version = "1"
+profile_format = 1
+description = "For projects you plan to work on with the Windsurf editor. Adds ready-made workflows for it; Windsurf reads the shared AGENTS.md instructions itself. Does not install or connect it."
+implies = ["ai:agent_workspace"]
+
+[files]
+".windsurf/workflows/start-session.md" = "v2/skill-start-session.md"
+".windsurf/workflows/checkpoint.md" = "v2/skill-checkpoint.md"
+".windsurf/workflows/handoff.md" = "v2/skill-handoff.md"
+".windsurf/workflows/spec-interview.md" = "v2/skill-spec-interview.md"

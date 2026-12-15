@@ -1,0 +1,12 @@
+id = "cursor_guard"
+kind = "ai"
+label = "Cursor guard rails"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:agent_guardrails", "ai:cursor"]
+conventions = ["Cursor hides the secret files listed in `.cursorignore` from its AI features."]
+recommendations = ["Cursor hooks are not generated: users report that their deny answers do not always block, so this project relies on `.cursorignore` and the Git commit check."]
+
+[files]
+".cursorignore" = "v2/cursorignore"

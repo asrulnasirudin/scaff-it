@@ -36,9 +36,10 @@ def main() -> None:
     print("\n2) Create a new project\n   Choose project settings and preview a new project folder.")
     print("\n3) Set up code checks only\n   Configure Ruff or ESLint, with optional installation.")
     print("\n4) Add a changelog only\n   Keep an existing changelog or create a missing one.")
+    print("\n5) Update a Scaff It project\n   Add newer scaffold files and refresh ones you have not edited.")
     print("\n0) Exit\n")
     try:
-        action = _choice("Choose [1]: ", ("0", "1", "2", "3", "4"), "1")
+        action = _choice("Choose [1]: ", ("0", "1", "2", "3", "4", "5"), "1")
         if action == "0":
             print("Cancelled. Nothing changed.")
             return
@@ -62,6 +63,9 @@ def main() -> None:
             print("\nFull existing-project setup: choose category, platform, technology, AI tools, and optional extras.")
             print("Existing files will be kept. Nothing is installed and Git history is preserved.")
             cli.main(["--scaffold-existing", str(folder)])
+        elif action == "5":
+            print("\nEdited files are kept. Nothing is deleted, installed or committed.")
+            cli.main(["--update", str(folder)])
         else:
             cli.main(["--changelog", str(folder)])
     except (EOFError, KeyboardInterrupt):

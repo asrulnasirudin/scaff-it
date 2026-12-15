@@ -21,6 +21,16 @@ installed environments, caches, and previous Git databases are excluded.
 
 ## Limits
 
+The optional AI guard (`.agent/guard.py`) is a guard rail, not a sandbox. Shell
+commands are matched by the file names they mention, input it cannot parse is
+allowed so a tool update cannot lock users out, and each AI tool decides whether
+to run project hooks (Codex needs a trusted project; Antigravity permissions are
+user settings). Hook formats follow each tool's documentation as of 2026-12-15.
+Download-and-run detection covers common forms (`curl ... | sh`, `sh -c "$(curl ...)"`,
+`iex (irm ...)`); other ways to fetch and execute code are not recognised. Private-data
+paths are matched by folder, so copies outside those folders are not protected. Prompt-
+injection guidance in generated projects is written policy; no tool can enforce it fully.
+
 Heuristic scanning cannot prove the absence of every encoded, split, unknown-format,
 or semantically private value. Review future diffs before publishing. Existing
 ESLint configuration executes code; run tooling only in projects you trust.

@@ -49,16 +49,8 @@ def _inspect(root: Path, relative: str) -> tuple:
     return ("directory",) if current.is_dir() else ("file",)
 
 
-def plan(resolved: Resolved) -> AdditionPlan:
-    """Classify additions and preserve existing files, including existing descriptors."""
-    root = resolved.root
-    if not root.is_dir():
-        raise ValueError("Choose an existing project folder.")
-    errors, _ = pathsafe.check_target_root(root)
-    if errors:
-        raise ValueError("; ".join(errors))
-    observed, files, preserved = {}, {}, []
-    candidates = dict(resolved.files)
+def adapt_for_existing(candidates: dict) -> dict:
+    """Reword generated documents for a project that existed before setup (in place)."""
     # Never claim an existing application has not been implemented or tested.
     if ".agent/CHECKPOINT.md" in candidates:
         candidates[".agent/CHECKPOINT.md"] = (
@@ -89,6 +81,19 @@ def plan(resolved: Resolved) -> AdditionPlan:
             "\n## Existing project setup\n"
             "Setup answers describe selected scaffolding, not a code audit. "
             "Existing layout, commands, requirements, and Git conventions require review.\n")
+    return candidates
+
+
+def plan(resolved: Resolved) -> AdditionPlan:
+    """Classify additions and preserve existing files, including existing descriptors."""
+    root = resolved.root
+    if not root.is_dir():
+        raise ValueError("Choose an existing project folder.")
+    errors, _ = pathsafe.check_target_root(root)
+    if errors:
+        raise ValueError("; ".join(errors))
+    observed, files, preserved = {}, {}, []
+    candidates = adapt_for_existing(dict(resolved.files))
     for rel, text in candidates.items():
         pathsafe_errors = pathsafe.check_rel_path(rel)
         if pathsafe_errors:

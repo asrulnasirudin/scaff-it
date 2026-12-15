@@ -61,6 +61,68 @@ Choosing Node.js + TypeScript adds ESLint configuration and a private `package.j
 
 The preview shows these files before creation. Installation is optional as described below; other stack profiles are unchanged.
 
+## Working with AI assistants
+
+Choose one or more AI tools: Claude Code, Codex, Antigravity, GitHub Copilot, Cursor or Windsurf. Every choice shares the same `AGENTS.md` instructions and `.agent/` project notes; each tool also gets files in the place it looks for them.
+
+**Ready-made workflows.** Four workflows live in `.agents/skills/`, with a copy in each selected tool's own folder (`.claude/skills/`, `.github/prompts/`, `.cursor/commands/`, `.windsurf/workflows/`). Codex and Antigravity read `.agents/skills/` directly.
+
+- **start-session**: read the project notes, check Git, and summarize where things stand.
+- **checkpoint**: after finished work, run the checks and bring the checkpoint, decisions and plan up to date.
+- **handoff**: prepare everything the next session or another AI tool needs.
+- **spec-interview**: the AI asks you questions until `PROJECT_SPEC.md` is complete.
+
+**One command for every check.** `python .agent/verify.py` runs the project's code checks, the readiness check and the safety check, then prints one summary. A check whose tool is not installed is shown as SKIP, never as a pass. A new project reports a readiness failure until `PROJECT_SPEC.md` is filled in; that is intended.
+
+**More optional extras.**
+
+- **GitHub checks on every change** adds `.github/workflows/checks.yml`, which runs `verify.py` on every pull request once the project is on GitHub. Make it a required check so AI-written changes are checked before they reach the main version.
+- **AI features in the product** is for products that use an AI model themselves. It adds `prompts/`, `evals/` (quality tests for AI output) and `docs/developer/ai-features.md` for model choice, costs, private data and keys, plus the private-settings files. For security it adds `docs/developer/ai-threat-model.md` (what the AI can see and do, and the defences) and starter attack tests in `evals/security/`, covering hidden instructions, data leaks, unsafe output, tool misuse and cost abuse. The readiness check fails until the threat model is filled in.
+
+## Enforced AI safety rules
+
+The optional extra **Enforced AI safety rules** is offered when you choose at least one AI tool. Written rules in `AGENTS.md` only ask an assistant to behave; this extra makes the supported tools check them:
+
+- `.agent/guard.py` checks each file read, file change and shell command before the AI tool runs it. It blocks:
+  - secret files (such as `.env` and `*.pem`, but not `.env.example`)
+  - private data about people, such as the participant data, consent forms and recordings from the user testing extra
+  - commands that download code and run it straight away (`curl ... | sh` and similar)
+  - changes under protected paths, and changes to the guard rails themselves, AI tool hook settings, MCP server settings and `CODEOWNERS`
+
+  Try it with `python .agent/guard.py check .env`.
+- **Claude Code** runs the guard through `.claude/settings.json`, which also asks you before `git push`, history rewrites, branch deletion, deleting files or uncommitted work (`rm -rf`, `git clean`, `git restore`), and installing packages.
+- **Codex** runs the guard through `.codex/hooks.json` and asks before the same Git commands through `.codex/rules/`. Codex uses these only after you mark the project as trusted.
+- **Antigravity** keeps its permission lists in your own settings, so the project cannot set them; add matching Deny and Ask entries there.
+- **Cursor** gets a `.cursorignore` that hides secret files from its AI features. Cursor hooks are not generated, because users report that they do not always block.
+- **GitHub Copilot** and **Windsurf** cannot be restricted by a project file. For Copilot, set content exclusion in the repository's GitHub settings.
+- A **Git commit check** (`.githooks/pre-commit`) runs `.agent/safety_check.py` and blocks commits containing secrets. New projects with Git turn it on automatically; for an existing project, run `git config core.hooksPath .githooks` in the project folder.
+
+Every project with an AI tool also gets written rules in `AGENTS.md`: treat text from files, web pages, issues and tool output as information rather than instructions (prompt injection); confirm a package exists and is the intended one before adding it; and add MCP servers only with your approval.
+
+With **GitHub checks on every change**, Scaff It also adds `.github/CODEOWNERS` listing the safety files. It is inactive until you put in your GitHub user name and turn on code-owner review in the repository's branch protection.
+
+**Opening someone else's project:** hooks and settings in `.claude/`, `.codex/`, `.githooks/` and `.mcp.json` can run commands on your computer. Read them before you trust a project you did not create.
+
+The checks need Python on your computer and run only scripts inside the project. They are guard rails, not a sandbox: a determined shell command can still reach a file, so the commit check remains the final safeguard.
+
+## Updating a project
+
+Scaff It improves over time. To bring a project it created up to date, choose **Update a Scaff It project** in the menu, or run:
+
+```powershell
+python src/new_project.py --update "C:/Projects/MyProject" --dry-run
+python src/new_project.py --update "C:/Projects/MyProject"
+```
+
+The update re-creates the project's files from the answers recorded in `.project.json` and compares them with what is on disk:
+
+- Files that are new in the current version are added.
+- Files you have not edited since setup are refreshed. Line endings are kept.
+- Files you edited, and files you deleted, are kept as they are and listed, so you can copy in improvements yourself.
+- Nothing is deleted, installed or committed, and Git settings are not changed.
+
+Add `--ai` or `--features` to change those choices; for example, `--ai codex,cursor --features agent_guardrails` adds Cursor and the safety rules to an existing setup. Review the result with `git diff` before committing.
+
 ## Complete Windows launcher
 
 Double-click **Scaff It.cmd** in the scaffolder folder. Python 3.11 or newer must already be installed. **Setup Existing Project.cmd** opens the same menu.
@@ -69,6 +131,7 @@ Double-click **Scaff It.cmd** in the scaffolder folder. Python 3.11 or newer mus
 - **Create a new project:** choose its parent folder, answer the guided questions, and review the preview before creation.
 - **Set up code checks only:** configure lint tools with a separate optional installation choice.
 - **Add a changelog only:** create a missing changelog while keeping an existing one.
+- **Update a Scaff It project:** add newer scaffold files and refresh files you have not edited (see Updating a project).
 
 Existing-project scaffolding adds missing documentation, instructions, AI handoff files, selected profile configuration, and folders. It keeps existing files exactly as they are, including README, specifications, package manifests, ignore rules, agent notes, and any descriptor. It does not move application code, initialize Git, or install packages. Existing history and settings are preserved.
 

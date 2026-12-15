@@ -62,6 +62,10 @@ You and your AI assistants keep the project notes up to date and use them as you
 | Continue an existing project | Add missing folders and guidance files while keeping existing files and history. |
 | Review before creating | Preview the proposed files, change your answers, or cancel before anything is written. |
 | Add code checks by choice | Set up Python or JavaScript code checks, with separate approval before downloading tools. |
+| Use ready-made AI workflows | Start a session, record a checkpoint, hand over to another AI, or complete the specification with one command in Claude Code, Codex, Antigravity, GitHub Copilot, Cursor, or Windsurf. |
+| Run every check at once | Use one command for code checks, tests, readiness, and the secret scan, with optional GitHub checks on every change. |
+| Enforce AI safety rules | Optionally make supported AI tools check the project's rules before reading files, changing files, or running commands, and block commits containing secrets. |
+| Keep projects current | Update a project Scaff It created: add newer files and refresh the ones you have not edited. |
 | Keep local change history | Optionally start Git for a new project. Saving a first commit is a separate choice. |
 
 Scaff It prepares the project structure; it does not generate a finished application
