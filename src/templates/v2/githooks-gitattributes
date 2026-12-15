@@ -1,0 +1,2 @@
+# Git hooks must keep Unix line endings to run on every platform.
+* text eol=lf

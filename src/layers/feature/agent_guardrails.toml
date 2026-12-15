@@ -1,0 +1,25 @@
+id = "agent_guardrails"
+kind = "feature"
+label = "Enforced AI safety rules"
+version = "1"
+profile_format = 1
+description = "Makes your AI coding tools check the project's rules before they read files, change files or run commands, so secret files and protected folders stay off-limits. Also adds a Git check that blocks commits containing secrets. Uses Python on this computer; the checks run only scripts inside this project."
+requires = ["ai:*"]
+conventions = [
+  "`.agent/guard.py` enforces the secret-file and protected-path rules for supported AI tools; `.githooks/pre-commit` runs `.agent/safety_check.py` before every commit.",
+]
+donts = [
+  "Never bypass or weaken the guard rails (`--no-verify`, or changes to `.agent/guard.py`, `.githooks/`, or AI tool hook settings) without the owner's approval.",
+]
+qa = [
+  "`python .agent/guard.py check .env` reports DENY (the AI guard is active)",
+  "`git config core.hooksPath` prints `.githooks` (the commit check is active)",
+]
+recommendations = [
+  "The AI guard is a guard rail, not a sandbox. The Git commit check and `.agent/safety_check.py` remain the final safeguard.",
+]
+
+[files]
+".agent/guard.py" = "v2/agent-guard.py"
+".githooks/pre-commit" = "v2/githooks-pre-commit"
+".githooks/.gitattributes" = "v2/githooks-gitattributes"

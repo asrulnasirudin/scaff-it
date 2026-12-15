@@ -12,6 +12,10 @@ See [publication guidance](PUBLICATION.md) for shared project documents and loca
 - src/layers/ contains TOML profiles; src/templates/v2/ contains document templates.
 - tests/ contains standard-library unittest cases. .agent/ holds concise maintenance context.
 
+A layer with `auto_when = ["kind:id", ...]` joins automatically, as an implied layer, once
+every listed layer is selected. The AI guard adapters use it to combine the optional
+guard extra with each selected AI tool without technology names in the core.
+
 Resource lookup is relative to modules. Keep layers and templates alongside the
 package. Keep technology-specific rules in profile data. Existing-project setup
 preserves files, descriptors, and Git history. Existing ignore rules need owner

@@ -77,6 +77,25 @@ def _report_safety(root):
     return not fails
 
 
+HOOKS_DIR = ".githooks"
+
+
+def _hook_files(files):
+    return sorted(p for p in files if p.startswith(HOOKS_DIR + "/") and not p.rsplit("/", 1)[-1].startswith("."))
+
+
+def _enable_hooks(root, files):
+    """Make tracked hook scripts executable and point Git at them. Only for repositories this run created."""
+    import stat
+    hooks = _hook_files(files)
+    if not hooks:
+        return
+    for rel in hooks:
+        path = root / rel
+        path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    print(gitops.use_hooks_dir(root, HOOKS_DIR)[1])
+
+
 def _scaffold_existing(a, parser):
     """Run full intake for an existing destination using additive writes only."""
     from pathlib import Path
@@ -107,6 +126,9 @@ def _scaffold_existing(a, parser):
         print(f"\nAdded {len(journal.files)} file(s) to {root}; existing files preserved.")
         print("Review the generated guidance against your existing layout, commands, requirements, and ignore rules.")
         print("No packages were installed or Git settings changed.")
+        if _hook_files(additions.files):
+            print(f"To turn on the commit check in {HOOKS_DIR}/, run in the project folder: "
+                  f"git config core.hooksPath {HOOKS_DIR}")
     except ApplyError as exc:
         print(f"Setup stopped: {exc.cause}", file=sys.stderr)
         print(f"Partial state: {len(exc.journal.files)} file(s) and {len(exc.journal.dirs)} folder(s) created. "
@@ -260,6 +282,8 @@ def main(argv=None):
             else:
                 print("Before your first commit run: " +
                       ("`python .agent/safety_check.py`." if has_agent else "a check for secrets in the files to be staged."))
+            # After any first commit, so it never depends on Python being on PATH for that commit.
+            _enable_hooks(res.root, res.files)
     print("\nNext steps:")
     print("  1. Open the folder in your AI tool.")
     print("  2. Open PROJECT_SPEC.md and answer every TO CONFIRM.")

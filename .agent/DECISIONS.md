@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-15: enforced AI safety rules
+
+- Offer enforcement as an optional extra, only when an AI tool is chosen, because hooks run local commands.
+- Keep one standard-library rule checker (`.agent/guard.py`) that reads `.project.json`; each AI tool gets a thin adapter layer joined through `auto_when`, so technology names stay in profile data.
+- Enforce where a tool supports project files: Claude Code (settings hooks and ask rules) and Codex (hooks and command rules, trusted projects only). Antigravity keeps permissions in user settings, so it gets advisory guidance. Gemini CLI was replaced by Antigravity CLI in June 2026 and gets no adapter.
+- Deny secret-file access and edits to the guard rails themselves; ask (not deny) before pushes and history rewrites, so the owner can still request them.
+- Make Git the universal backstop: a tracked `.githooks/pre-commit` runs the safety check. New repositories set `core.hooksPath` after any first commit; existing projects are told the command, preserving their Git settings.
+- Allow input the guard cannot parse, so AI tool updates cannot lock users out; document that it is a guard rail, not a sandbox.
+
 ## 2026-11-04: FrameShelf-style public README
 
 - Follow FrameShelf's README presentation: centered logo and message, navigation, product preview, feature table, user/developer quick starts, development commands, layout, documentation, feedback, and status/terms. Keep Scaff It-specific claims and download instructions accurate.

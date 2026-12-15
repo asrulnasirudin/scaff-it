@@ -1,0 +1,21 @@
+id = "codex_guard"
+kind = "ai"
+label = "Codex guard rails"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:agent_guardrails", "ai:codex"]
+conventions = [
+  "Codex runs `.agent/guard.py` before shell commands and patches (`.codex/hooks.json`) and asks before pushes and history rewrites (`.codex/rules/`).",
+]
+recommendations = [
+  "Codex loads this project's hooks and rules only after you mark the project as trusted in Codex, and asks you to review new or changed hooks.",
+]
+
+[files]
+".codex/config.toml" = "v2/codex-config.toml"
+".codex/rules/default.rules" = "v2/codex-rules.rules"
+
+[[json_merge.".codex/hooks.json".hooks.PreToolUse]]
+matcher = "^(Bash|apply_patch)$"
+hooks = [{ type = "command", command = 'python "$(git rev-parse --show-toplevel)/.agent/guard.py" hook', timeout = 30, statusMessage = "Checking project guard rules" }]

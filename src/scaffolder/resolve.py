@@ -95,6 +95,16 @@ def expand(choices, catalog):
     for kind in KIND_ORDER[1:]:
         for ident in choices.picks.get(kind, []):
             add(_ref(kind, ident))
+    # Layers with auto_when join automatically once every listed layer is selected.
+    pending = [l for l in catalog.values() if l.data.get("auto_when")]
+    while True:
+        ready = [l for l in pending if l.ref not in seen
+                 and all(requirement_met(r, seen) for r in l.data["auto_when"])]
+        if not ready:
+            break
+        for l in ready:
+            implied.add(l.ref)
+            add(l.ref)
     return ordered, implied, problems
 
 
@@ -380,6 +390,7 @@ def _descriptor(choices, layers, implied, cfg, hashes, feature_ids):
         "security": {"secrets": "never_commit",
                      "local_only": [p + "/" for p in cfg["local_paths"]] + list(cfg["local_only"]),
                      "secret_patterns": [x for x in cfg["secret"] if not x.startswith("!")],
+                     "secret_exceptions": [x[1:] for x in cfg["secret"] if x.startswith("!")],
                      "generated": [f"{s['path']}/" for s in cfg["roles"].values() if s and s["origin"] == "tool_created"]
                                   + list(cfg["generated"]),
                      "large_file_warn_mb": cfg["large_file_warn_mb"], "watch_patterns": list(cfg["watch"])},

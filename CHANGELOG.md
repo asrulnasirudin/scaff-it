@@ -12,6 +12,9 @@ All notable changes are documented here. The format follows
 - Brand guide for the selected folder logo, flowing S ribbon, gold tab, and small square with a rounded bottom-right corner.
 - Shared cream, gold, garnet, burgundy, and ink palette for interactive menu styling, with plain output for logs, unsupported consoles, and NO_COLOR.
 
+- Optional **Enforced AI safety rules** extra: a shared `.agent/guard.py` that blocks AI tools from reading or changing secret files, editing protected paths, or changing the guard rails, with hook settings for Claude Code and Codex, advisory guidance for Antigravity, and a Git pre-commit check that runs the repository safety check.
+- Profile layers can join automatically with `auto_when` once all listed layers are selected.
+
 ### Changed
 
 - Vertically centre the Scaff It wordmark with the folder symbol in both public logo variants.

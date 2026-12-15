@@ -256,7 +256,7 @@ class MoreProfiles(unittest.TestCase):
 
 
 class PreviewMenu(Tmp):
-    ANSWERS = "SampleApp\n{out}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\nn\nn\nn\ny\n\nn\n"
+    ANSWERS = "SampleApp\n{out}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\nn\nn\nn\nn\ny\n\nn\n"
 
     def run_menu(self, tail):
         return cli_run([], self.ANSWERS.format(out=self.tmp) + tail)

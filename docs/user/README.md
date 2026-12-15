@@ -61,6 +61,18 @@ Choosing Node.js + TypeScript adds ESLint configuration and a private `package.j
 
 The preview shows these files before creation. Installation is optional as described below; other stack profiles are unchanged.
 
+## Enforced AI safety rules
+
+The optional extra **Enforced AI safety rules** is offered when you choose at least one AI tool. Written rules in `AGENTS.md` only ask an assistant to behave; this extra makes the supported tools check them:
+
+- `.agent/guard.py` checks each file read, file change and shell command before the AI tool runs it. It blocks secret files (such as `.env` and `*.pem`, but not `.env.example`), changes under protected paths, and changes to the guard rails themselves. Try it with `python .agent/guard.py check .env`.
+- **Claude Code** runs the guard through `.claude/settings.json`, which also asks you before `git push`, history rewrites and branch deletion.
+- **Codex** runs the guard through `.codex/hooks.json` and asks before the same Git commands through `.codex/rules/`. Codex uses these only after you mark the project as trusted.
+- **Antigravity** keeps its permission lists in your own settings, so the project cannot set them; add matching Deny and Ask entries there.
+- A **Git commit check** (`.githooks/pre-commit`) runs `.agent/safety_check.py` and blocks commits containing secrets. New projects with Git turn it on automatically; for an existing project, run `git config core.hooksPath .githooks` in the project folder.
+
+The checks need Python on your computer and run only scripts inside the project. They are guard rails, not a sandbox: a determined shell command can still reach a file, so the commit check remains the final safeguard.
+
 ## Complete Windows launcher
 
 Double-click **Scaff It.cmd** in the scaffolder folder. Python 3.11 or newer must already be installed. **Setup Existing Project.cmd** opens the same menu.

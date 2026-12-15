@@ -1,0 +1,25 @@
+id = "claude_code_guard"
+kind = "ai"
+label = "Claude Code guard rails"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:agent_guardrails", "ai:claude_code"]
+conventions = [
+  "Claude Code runs `.agent/guard.py` before reading or editing files and before shell commands (`.claude/settings.json`); it asks before pushes and history rewrites.",
+]
+
+[json_merge.".claude/settings.json".permissions]
+deny = ["Read(./.env)", "Edit(./.env)"]
+ask = [
+  "Bash(git push:*)",
+  "Bash(git remote add:*)",
+  "Bash(git reset --hard:*)",
+  "Bash(git rebase:*)",
+  "Bash(git branch -D:*)",
+  "Bash(git commit --no-verify:*)",
+]
+
+[[json_merge.".claude/settings.json".hooks.PreToolUse]]
+matcher = "Read|Edit|MultiEdit|Write|NotebookEdit|Grep|Bash"
+hooks = [{ type = "command", command = 'for py in python3 python py; do "$py" -c "" 2>/dev/null && exec "$py" "$CLAUDE_PROJECT_DIR/.agent/guard.py" hook; done; exit 0' }]

@@ -1,0 +1,3 @@
+# Project settings for Codex. Codex reads this folder, its hooks.json and rules/
+# only after you mark the project as trusted.
+# The guard hook is defined in .codex/hooks.json; command rules are in .codex/rules/.
