@@ -6,10 +6,28 @@ The matching Python license HTML must be downloaded into build/ before running.
 import importlib.metadata
 import json
 import platform
+import re
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
+
+
+def build_version(root: Path) -> str:
+    """Latest released version in CHANGELOG.md, marked as a development build when changes are unreleased."""
+    text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    released = re.search(r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d{2}-\d{2}", text, re.MULTILINE)
+    version = released.group(1) if released else "0.0.0"
+    unreleased = re.search(r"^## \[Unreleased\]\n(.*?)(?=^## \[)", text, re.MULTILINE | re.DOTALL)
+    if unreleased and re.search(r"^- ", unreleased.group(1), re.MULTILINE):
+        try:
+            commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True,
+                                    text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            commit = ""
+        version += f"+dev.{commit}" if commit else "+dev"
+    return version
 
 
 def main() -> None:
@@ -95,7 +113,7 @@ def main() -> None:
     components = {name: importlib.metadata.version(name) for name in (
         "pyinstaller", "ruff", "pyinstaller-hooks-contrib", "altgraph", "packaging", "pefile", "pywin32-ctypes")}
     (output / "BUILD-INFO.json").write_text(json.dumps({
-        "name": "Scaff It", "version": "0.1.0",
+        "name": "Scaff It", "version": build_version(root),
         "python": platform.python_version(), "platform": "Windows x64", "components": components,
         "python_license_source": f"https://docs.python.org/release/{platform.python_version()}/license.html",
         "format": "portable directory", "entry": "Scaff It.exe"}, indent=2) + "\n", encoding="utf-8")
