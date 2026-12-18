@@ -4,6 +4,7 @@ label = "Local production assets"
 version = "1"
 profile_format = 1
 description = "Adds a local folder for large working files, such as raw footage and design originals. Git leaves these files out of its saved history."
+chosen = "`local/` holds large working files such as raw footage and design originals; Git leaves them out of its history."
 conventions = ["Heavy production files live in `local/production-assets/`; track only small, required assets in `assets/`."]
 recommendations = ["Heavy production formats are flagged for review, not ignored everywhere. Keep them in `local/`, or decide on Git LFS or external storage."]
 

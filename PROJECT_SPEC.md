@@ -4,8 +4,12 @@ Current public baseline: 2026-11-04. Release: 0.1.0.
 
 ## Identity and purpose
 
-Scaff It is a Windows project scaffolding tool with a guided menu, a command-line
-interface, and importable Python logic. Its tagline is: Set up your project. Start building.
+Scaff It is a Windows project scaffolding tool with a guided setup window, a text
+menu, a command-line interface, and importable Python logic. The window is the default
+for the portable app and is written for people new to AI coding assistants: every option
+explains what it is and what it does to the project, and the last page shows how to start
+the first AI session. Every new project gets START-HERE.md recording each choice and its
+meaning. Its tagline is: Set up your project. Start building.
 Prepare consistent project folders for individual developers and project owners,
 including source/tests, requirements, documentation, and AI instructions.
 

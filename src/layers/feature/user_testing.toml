@@ -4,6 +4,7 @@ label = "External user testing"
 version = "1"
 profile_format = 1
 description = "Adds folders for feedback you can safely share, plus a separate local folder for private participant details and raw recordings excluded from Git."
+chosen = "`research/user-testing/` holds shareable test plans and findings, and private participant details stay in `local/user-testing/`, which AI tools and Git leave alone."
 conventions = ["Never put identifiable participant information (names, faces, voices, contact details) in tracked files; raw testing material stays in `local/user-testing/`."]
 donts = ["Never copy raw recordings, notes, participant data or consent forms out of `local/`."]
 qa = ["Findings in `research/` are sanitized: no participant identifiers"]

@@ -4,6 +4,7 @@ label = "Creative project"
 version = "1"
 profile_format = 1
 description = "Work such as a video, book, music, artwork, or design. Choose this when the main result is creative work rather than an app."
+chosen = "The specification asks about concept, tone, audience and final format, and `docs/developer/style-guide.md` holds the look and voice to keep consistent."
 conflicts = ["target:*"]
 must_fill = ["docs/developer/style-guide.md"]
 questions = ["What is the concept, tone and audience?", "What is the final format and length?", "What references define the look and feel?"]

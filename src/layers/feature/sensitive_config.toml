@@ -4,6 +4,7 @@ label = "Sensitive configuration"
 version = "1"
 profile_format = 1
 description = "Adds a guide and an example settings file for private connection details. Put real passwords and access keys only in files excluded from Git."
+chosen = "`docs/developer/configuration.md` and `.env.example` show how to keep passwords and access keys in private files Git never saves."
 donts = ["Never hard-code a secret setting; read it from the environment (see `docs/developer/configuration.md`)."]
 qa = ["No secret values in source, documents or tests"]
 

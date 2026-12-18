@@ -4,6 +4,7 @@ label = "Game"
 version = "1"
 profile_format = 1
 description = "A game people play, such as a computer game or board-style game."
+chosen = "The specification asks about the core loop, platform and controls, and `design/` holds the game design document, mechanics and levels."
 must_fill = ["design/gdd.md"]
 questions = ["What is the core loop?", "What is the target platform and input?", "What is the smallest playable version?"]
 conventions = [

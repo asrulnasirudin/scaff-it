@@ -4,6 +4,7 @@ label = "Godot (GDScript)"
 version = "1"
 profile_format = 1
 description = "Build a game using the Godot game editor and its GDScript language, which controls what happens in the game."
+chosen = "`AGENTS.md` tells the AI assistant to build in Godot with GDScript and how to check the game runs."
 requires = ["category:game"]
 ignore = [".godot/"]
 commands = ["# godot --headless --path game --quit"]

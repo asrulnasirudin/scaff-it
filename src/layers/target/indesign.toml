@@ -4,6 +4,7 @@ label = "Adobe InDesign"
 version = "1"
 profile_format = 1
 description = "Choose this when your project runs inside Adobe InDesign, a program for page layouts such as books and magazines."
+chosen = "InDesign is recorded as the host program, with its version if you gave one, so the AI assistant builds for it."
 requires = ["category:extension"]
 ask_version = true
 conventions = ["Use only the plugin APIs documented for the version recorded in `.project.json`."]

@@ -4,6 +4,7 @@ label = "Python"
 version = "2"
 profile_format = 1
 description = "Build scripts, automation, or other programs using the Python programming language."
+chosen = "`AGENTS.md` tells the AI assistant to use Python and to run the code checks and tests listed there; a Ruff code-check setup is included."
 ignore = ["__pycache__/", "*.pyc", ".venv/", ".venv-lint/", ".pytest_cache/", ".ruff_cache/"]
 commands = ["# python -m pip install -r requirements-dev.txt   (ask before running)", "python -m ruff check .", "python -m unittest discover -s tests", "# python -m pytest   (if you choose pytest instead)"]
 conventions = ["Type-hint public functions; keep modules small and importable without side effects."]

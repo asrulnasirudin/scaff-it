@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from . import gitops, pathsafe
+from . import gitops, guide, pathsafe
 from .render import fill
 from .layers import (KIND_ORDER, ROLES, SUPPORTED_FORMAT, TEMPLATES_DIR, requirement_met)
 
@@ -266,7 +266,7 @@ def _gitignore(cfg):
     return "\n".join(out) + "\n"
 
 
-def _tokens(choices, layers, cfg, implied, templates_dir):
+def _tokens(choices, layers, cfg, implied, templates_dir, catalog_extras=()):
     by_kind = lambda k: [l.label for l in layers if l.kind == k and l.ref not in implied]
     targets = []
     for l in layers:
@@ -356,7 +356,30 @@ def _tokens(choices, layers, cfg, implied, templates_dir):
         "LARGE_MB": str(cfg["large_file_warn_mb"]),
         "TOOLCHAIN": "\n".join(f"- {k}: {v}" for k, v in tool.items()) or "- none declared",
         "MUSTFILL": repr(must_fill), "MUSTFILL_MD": ", ".join(f"`{m}`" for m in must_fill),
+        "START_CHOICES": guide.summary_markdown(guide.choice_summary(
+            layers, implied, choices.git, choices.git_workflow)),
+        "START_RECOMMENDED": _recommended_missing(layers, catalog_extras),
+        "START_FIRST_SESSION": guide.first_session_markdown(layers),
+        "STARTER_PROMPT": guide.STARTER_PROMPT,
+        "START_VERIFY": " (`python .agent/verify.py` runs them all)" if has_agent else "",
+        "START_READ_CHECKPOINT": (" and `.agent/CHECKPOINT.md` (or run its start-session workflow)"
+                                  if has_agent else " and `PROJECT_SPEC.md`"),
+        "START_SAVE": ("Ask for its checkpoint workflow, or for an update to `.agent/CHECKPOINT.md`,"
+                       if has_agent else "Ask it to write a short note on progress and next steps in `PROJECT_SPEC.md`,"),
+        "START_GLOSSARY": guide.glossary_markdown(),
     }
+
+
+def _recommended_missing(layers, extras):
+    """Recommended extras that were offered but not chosen, so beginners know they exist."""
+    chosen = {l.ref for l in layers}
+    missing = [l for l in extras if l.data.get("recommended") and l.ref not in chosen
+               and all(requirement_met(r, chosen) for r in l.data.get("requires", []))]
+    if not missing:
+        return ""
+    lines = ["", "Recommended, but not chosen (add any of them later with Scaff It's update option):", ""]
+    lines += [f"- **{l.label}:** {l.data.get('description', '')}" for l in missing]
+    return "\n".join(lines) + "\n"
 
 
 def _descriptor(choices, layers, implied, cfg, hashes, feature_ids):
@@ -463,7 +486,8 @@ def resolve(choices, catalog, parent, templates_dir=TEMPLATES_DIR):
     if problems:
         raise ResolveError(dict.fromkeys(problems))
 
-    tokens = _tokens(choices, layers, cfg, implied, templates_dir)
+    extras = [l for l in catalog.values() if l.kind == "feature" and not l.hidden]
+    tokens = _tokens(choices, layers, cfg, implied, templates_dir, extras)
     contents, template_of, hashes = {}, {}, []
     for path, tpl in files_tpl.items():
         text = "" if tpl is None else fill((Path(templates_dir) / tpl).read_text(encoding="utf-8"), tokens)

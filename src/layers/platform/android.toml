@@ -4,4 +4,5 @@ label = "Android"
 version = "1"
 profile_format = 1
 description = "For people using Android phones or tablets."
+chosen = "Android phones and tablets are recorded as a place people will use the project, so plans and checks keep them in mind."
 qa = ["Tested on a real device and an emulator at the minimum supported Android version"]

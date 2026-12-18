@@ -4,6 +4,8 @@ label = "Enforced AI safety rules"
 version = "1"
 profile_format = 1
 description = "Makes your AI coding tools check the project's rules before they read files, change files or run commands, so secret files and protected folders stay off-limits. Also adds a Git check that blocks commits containing secrets. Uses Python on this computer; the checks run only scripts inside this project."
+chosen = "Your AI tools run `.agent/guard.py` before reading files, changing files or running commands, so secret and private files stay off-limits, and a Git check blocks commits that contain secrets."
+recommended = true
 requires = ["ai:*"]
 conventions = [
   "`.agent/guard.py` enforces the secret-file and protected-path rules for supported AI tools; `.githooks/pre-commit` runs `.agent/safety_check.py` before every commit.",

@@ -4,6 +4,8 @@ label = "Cursor"
 version = "1"
 profile_format = 1
 description = "For projects you plan to work on with the Cursor editor. Adds ready-made commands for it; Cursor reads the shared AGENTS.md instructions itself. Does not install or connect it."
+chosen = "Cursor reads the shared instructions in `AGENTS.md`, and `.cursor/commands/` holds ready-made workflows you can run from its chat."
+first_session = "Open the project folder in Cursor (File, then Open Folder) and open the chat panel."
 implies = ["ai:agent_workspace"]
 
 [files]

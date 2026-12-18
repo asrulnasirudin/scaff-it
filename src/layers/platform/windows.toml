@@ -4,5 +4,6 @@ label = "Windows"
 version = "1"
 profile_format = 1
 description = "For people using Windows computers."
+chosen = "Windows computers are recorded as a place people will use the project, so plans and checks keep them in mind."
 conventions = ["No hard-coded drive letters or backslash paths; build paths with the language's path API."]
 qa = ["Tested on a clean Windows user profile"]

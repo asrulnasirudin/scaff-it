@@ -4,6 +4,7 @@ label = "Teaching module"
 version = "1"
 profile_format = 1
 description = "Lessons, a course, or training materials that help someone learn a subject."
+chosen = "The specification asks about learners and outcomes, and `modules/` holds learning objectives plus a template module with outline, notes, exercises and quiz."
 conflicts = ["target:*"]
 must_fill = ["modules/learning-objectives.md"]
 questions = ["Who are the learners and what do they already know?", "What can they do after the course that they cannot do now?", "How long is each session?"]

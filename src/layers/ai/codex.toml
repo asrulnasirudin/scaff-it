@@ -4,6 +4,8 @@ label = "Codex"
 version = "1"
 profile_format = 1
 description = "For projects you plan to work on with Codex. Adds instructions for that coding assistant; does not install or connect it."
+chosen = "Codex reads the shared instructions in `AGENTS.md` and the workflows in `.agents/skills/`; `.agent/CODEX.md` adds notes for it."
+first_session = "Open a terminal in the project folder and run `codex`, or open the folder in the Codex app or your editor's Codex extension."
 implies = ["ai:agent_workspace"]
 
 [files]

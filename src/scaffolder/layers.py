@@ -14,6 +14,7 @@ ORIGINS = ("scaffolded", "tool_created", "committed")
 
 ALLOWED_KEYS = {
     "id", "kind", "label", "version", "profile_format", "description", "hidden", "ask_version", "default",
+    "chosen", "first_session", "recommended",
     "requires", "conflicts", "implies", "recommends", "auto_when",
     "roles", "dirs", "files", "remove", "ignore", "qa", "questions", "commands", "conventions",
     "donts", "warnings", "recommendations", "must_fill", "protected_paths",
@@ -68,6 +69,11 @@ def _load_one(path, kind_dir):
     bad = sorted(set(data.get("security", {})) - SECURITY_KEYS)
     if bad:
         raise LayerError(f"{where}: unknown security key(s) {', '.join(bad)}")
+    for key in ("description", "chosen", "first_session"):
+        if not isinstance(data.get(key, ""), str):
+            raise LayerError(f"{where}: {key} must be text")
+    if not isinstance(data.get("recommended", False), bool):
+        raise LayerError(f"{where}: recommended must be true or false")
     auto = data.get("auto_when", [])
     if not isinstance(auto, list) or not all(isinstance(r, str) and ":" in r for r in auto):
         raise LayerError(f"{where}: auto_when must be a list of 'kind:id' entries")

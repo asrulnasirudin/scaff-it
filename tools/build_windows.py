@@ -77,7 +77,7 @@ def main() -> None:
         "Scaff It - Kriio Works\nSet up your project. Start building.\n\n"
         "1. Extract the complete ZIP to a folder you can write to.\n"
         "2. Double-click Scaff It.exe. No Python installation is needed.\n"
-        "3. Choose a menu action, browse for a folder, and review changes before approval.\n\n"
+        "3. Follow the setup window. Each choice is explained, and nothing is written until you confirm.\n\n"
         "Keep the entire folder together, including _internal. Do not run from inside the ZIP.\n"
         "Windows 64-bit is required. No administrator installation is needed.\n\n"
         "Included: full new/existing-project setup, templates, folder browser, changelog tools, "
