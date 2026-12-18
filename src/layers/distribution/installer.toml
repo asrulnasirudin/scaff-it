@@ -4,6 +4,7 @@ label = "Installer"
 version = "1"
 profile_format = 1
 description = "Plan to give users a setup program that installs the app. Adds release guidance; does not create an installer."
+chosen = "Release guidance for a setup program is added; no installer is built yet."
 requires = ["platform:windows|platform:macos|platform:linux"]
 qa = ["Installer installs, launches and uninstalls cleanly on a clean machine"]
 

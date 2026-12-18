@@ -57,6 +57,7 @@ You and your AI assistants keep the project notes up to date and use them as you
 | Workflow | What you can do |
 | --- | --- |
 | Start organised | Create a project folder with places for your code, checks, guides, and requirements. |
+| Guided for beginners | A setup window explains every choice in plain words, shows what it does to your project, and ends with how to start your first AI session. Each project gets a `START-HERE.md`. |
 | Keep a shared plan | Give your AI assistants a common place to read the plan, decisions, progress, and next steps. |
 | Choose your tools | Answer guided questions about your project and AI assistants, or leave supported choices undecided. |
 | Continue an existing project | Add missing folders and guidance files while keeping existing files and history. |

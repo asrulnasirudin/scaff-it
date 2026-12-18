@@ -4,6 +4,7 @@ label = "GitHub checks on every change"
 version = "1"
 profile_format = 1
 description = "Adds a GitHub Actions workflow that runs the project's checks (code checks, tests, readiness and secret scan) on every pull request, so changes made by AI assistants are checked before they reach the main version. Also adds a code-owners file so changes to the safety settings need your review. Runs only on GitHub, after you publish the repository there."
+chosen = "`.github/workflows/checks.yml` runs the project's checks on GitHub for every pull request, and `.github/CODEOWNERS` is ready to require your review of the safety files."
 requires = ["ai:*"]
 conventions = ["`.github/workflows/checks.yml` runs `python .agent/verify.py` on every pull request; keep it passing and make it a required check on GitHub. It fails until `PROJECT_SPEC.md` is complete, by design."]
 qa = [

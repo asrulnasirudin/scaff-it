@@ -50,6 +50,7 @@ research = false
 "PROJECT_SPEC.md" = "v2/project-spec.md"
 "AGENTS.md" = "v2/agents.md"
 "README.md" = "v2/readme.md"
+"START-HERE.md" = "v2/start-here.md"
 "CHANGELOG.md" = "v2/changelog.md"
 "docs/user/README.md" = "v2/docs-user.md"
 "docs/developer/README.md" = "v2/docs-developer.md"

@@ -8,6 +8,9 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- A guided setup window, now the default for the portable app, that explains every option in plain words, shows what each choice does to the project, defines terms on request, and ends with how to start the first AI session and a ready-to-copy first message. It can also add Scaff It to existing projects and update them.
+- `START-HERE.md` in every new project, recording each choice and its meaning, how to open the project in each AI tool, the first message to send, everyday habits, the safety rules and a glossary.
+- Profile keys `chosen`, `first_session` and `recommended`, and a plain-language glossary.
 - Selected public light/dark logos and an illustrated project-folder preview for the GitHub README.
 - Brand guide for the selected folder logo, flowing S ribbon, gold tab, and small square with a rounded bottom-right corner.
 - Shared cream, gold, garnet, burgundy, and ink palette for interactive menu styling, with plain output for logs, unsupported consoles, and NO_COLOR.

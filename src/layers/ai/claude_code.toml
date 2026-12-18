@@ -4,6 +4,8 @@ label = "Claude Code"
 version = "1"
 profile_format = 1
 description = "For projects you plan to work on with Claude Code. Adds instructions for that coding assistant; does not install or connect it."
+chosen = "`CLAUDE.md` points Claude Code to the shared instructions in `AGENTS.md`, and `.claude/skills/` holds ready-made workflows it can run."
+first_session = "Open a terminal in the project folder and run `claude`, or open the folder in the Code tab of the Claude desktop app."
 implies = ["ai:agent_workspace"]
 
 [files]

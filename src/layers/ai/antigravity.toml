@@ -4,6 +4,8 @@ label = "Antigravity (Gemini)"
 version = "1"
 profile_format = 1
 description = "For projects you plan to work on with Antigravity using Gemini. Adds instructions for that coding assistant; does not install or connect it."
+chosen = "`GEMINI.md` points Antigravity to the shared instructions in `AGENTS.md` and the shared workflows in `.agents/skills/`."
+first_session = "Open the project folder in Antigravity (File, then Open Folder) and start a conversation with the agent."
 implies = ["ai:agent_workspace"]
 
 [files]

@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-18: Guided setup window for beginners
+
+- Build the window with the bundled tkinter toolkit: offline, no new dependencies, already in the portable build. A browser page or web view was rejected (local server or extra runtime, and a confusing browser tab for beginners).
+- Keep explanations in profile data (`chosen`, `first_session`, `recommended`, glossary.toml) so a new option cannot ship without them; tests enforce it.
+- Write START-HERE.md into every project so the explanations outlive the window and AI assistants can read them.
+- The window only collects answers; planning and writing reuse the text-menu code, so previews, refusals of occupied folders and kept edited files behave the same.
+- The portable app opens the window when double-clicked and falls back to the text menu if no window can be shown; source runs keep the text menu unless setup_window.py is used.
+
 ## 2026-12-15: AI project security
 
 - Treat private data about people like secrets for AI tools: profiles declare private folders, the guard blocks reading them, and Cursor hides them. Research summaries stay readable.

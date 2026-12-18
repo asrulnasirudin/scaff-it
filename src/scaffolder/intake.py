@@ -8,6 +8,7 @@ import sys
 import shutil
 import textwrap
 
+from .guide import WORKFLOW_GUIDANCE
 from .layers import layers_of, requirement_met
 from .resolve import Choices, default_folder, git_workflows
 from .theme import paint
@@ -40,11 +41,6 @@ NONE_GUIDANCE = {
     "target": "This project does not run inside another program.",
     "ai": "Do not add instructions for a particular coding assistant.",
     "platform": "Leave the intended devices or operating systems unspecified for now.",
-}
-WORKFLOW_GUIDANCE = {
-    "simple": "Work in one main copy and save small, checked changes. A straightforward choice when working on your own.",
-    "feature_branches": "Give each task its own line of changes (a branch), then combine it with the main version after checking it.",
-    "parallel_agents": "Give each coding assistant its own line of changes and preferably its own working folder, so they can work at the same time.",
 }
 
 
@@ -336,7 +332,8 @@ class Intake:
         self._heading("Optional extras", "features")
         self._paragraph("Each extra is optional. Yes adds it; No leaves it out. Press Enter for No.")
         for number, o in enumerate(options, 1):
-            self._heading(f"OPTIONAL EXTRA {number} OF {len(options)}: {o.label}")
+            mark = " (recommended)" if o.data.get("recommended") else ""
+            self._heading(f"OPTIONAL EXTRA {number} OF {len(options)}: {o.label}{mark}")
             self._paragraph(o.data.get("description", ""))
             ans, how = _yes_no("\nInclude this extra?", False, self.out)
             if ans:

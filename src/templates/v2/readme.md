@@ -2,6 +2,8 @@
 
 TODO: one-sentence description.
 
+New to this project or to working with AI assistants? Read `START-HERE.md` first.
+
 - What it is and why: `PROJECT_SPEC.md`
 - For users: `docs/user/`
 - For maintainers: `docs/developer/`

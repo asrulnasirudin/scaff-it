@@ -1,0 +1,82 @@
+# Plain-language meanings of terms people meet while setting up and working on a project.
+# Used by the setup window ("What's this?") and by START-HERE.md in every new project.
+
+[terms.ai_assistant]
+label = "AI coding assistant"
+text = "A program that reads your project, answers questions and writes or changes files when you ask, such as Claude Code, Codex or Cursor. It works best when the project tells it the rules, which is what Scaff It sets up."
+
+[terms.agents_md]
+label = "AGENTS.md"
+text = "The instruction file AI coding assistants read first: what the project is, where things go, which commands check the work, and what they must never do."
+
+[terms.project_spec]
+label = "PROJECT_SPEC.md"
+text = "The description of what you are building. Each TO CONFIRM in it is a question to answer, with your AI assistant's help, before building starts."
+
+[terms.workflow]
+label = "Ready-made workflow"
+text = "A saved set of steps the AI assistant can follow, such as starting a session, saving a checkpoint or interviewing you about the specification, so you do not have to explain them each time."
+
+[terms.platform]
+label = "Platform"
+text = "The kind of device or system people use to run the finished project, such as Windows computers, phones or a web browser."
+
+[terms.host_application]
+label = "Host application"
+text = "Another program your project runs inside, such as a plugin for Photoshop or an add-on for Blender. Most projects have none."
+
+[terms.stack]
+label = "Technology stack"
+text = "The programming languages and tools used to build the project. If you are not sure yet, choose undecided; you can decide later with your AI assistant."
+
+[terms.git]
+label = "Git"
+text = "A free tool that keeps a history of your project's changes on your computer, so you can see what changed and go back if something breaks. It does not upload anything by itself."
+
+[terms.commit]
+label = "Commit"
+text = "A saved snapshot of the project in Git history, with a short note about what changed."
+
+[terms.branch]
+label = "Branch"
+text = "A separate line of changes in Git. Work on a branch stays apart from the main version until you choose to combine them."
+
+[terms.github]
+label = "GitHub"
+text = "A website that stores Git projects online so you can back them up, share them or work with others. Scaff It never uploads anything there for you."
+
+[terms.pull_request]
+label = "Pull request"
+text = "On GitHub, a proposal to combine a branch's changes into the main version. Checks and reviews can run on it first."
+
+[terms.code_checks]
+label = "Code checks (lint)"
+text = "A tool that reads code and points out mistakes and untidy patterns before you run it."
+
+[terms.tests]
+label = "Tests"
+text = "Small programs that check the project still does what it should. Your AI assistant can write and run them for you."
+
+[terms.secret]
+label = "Secret"
+text = "A password, access key or token that gives access to an account or service. Secrets go only in private files such as `.env`, never in documents, chat messages or Git."
+
+[terms.private_data]
+label = "Private data"
+text = "Personal details about real people, such as names, emails, recordings or consent forms. AI tools must not read or copy it."
+
+[terms.prompt_injection]
+label = "Prompt injection"
+text = "Hidden instructions in a web page, file or message that try to make an AI assistant do something you did not ask for. Assistants are told to treat such text as information, not orders."
+
+[terms.mcp_server]
+label = "MCP server"
+text = "An add-on that connects an AI tool to other programs or services. It can read files and run commands, so only add ones you trust."
+
+[terms.evals]
+label = "Evals"
+text = "Test cases that check whether an AI feature in your product gives good, safe answers."
+
+[terms.distribution]
+label = "Distribution"
+text = "How people will receive the finished project, such as an installer, a website or a plugin file. Choosing one only adds guidance; nothing is built or published."

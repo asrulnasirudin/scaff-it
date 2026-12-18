@@ -4,6 +4,7 @@ label = "Tauri (web UI + Rust)"
 version = "1"
 profile_format = 1
 description = "Build a desktop app with web-style screens and Rust code behind them. Choose this if you plan to use both web tools and Rust."
+chosen = "`AGENTS.md` tells the AI assistant to build a Tauri app with web screens and Rust, and lists its commands; installing anything needs your approval."
 requires = ["category:app"]
 ignore = ["node_modules/", "src-tauri/target/"]
 commands = ["# npm install   (ask before running)", "# npm run tauri dev"]

@@ -4,6 +4,7 @@ label = "Blender"
 version = "1"
 profile_format = 1
 description = "Choose this when your project runs inside Blender, a program for 3D modelling, animation, and rendering."
+chosen = "Blender is recorded as the host program, with its version if you gave one, so the AI assistant builds for it."
 requires = ["category:extension"]
 recommends = ["stack:python"]
 ask_version = true

@@ -4,6 +4,7 @@ label = "Adobe UXP package (.ccx)"
 version = "1"
 profile_format = 1
 description = "Plan to share an Adobe plugin as a .ccx file that users can install. Adds guidance; does not create the finished package."
+chosen = "Release guidance for sharing the plugin as a `.ccx` file is added; nothing is packaged yet."
 requires = ["stack:adobe_uxp"]
 qa = ["The packaged .ccx installs and the plugin runs"]
 

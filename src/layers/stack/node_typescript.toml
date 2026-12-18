@@ -4,6 +4,7 @@ label = "Node.js + TypeScript"
 version = "1"
 profile_format = 1
 description = "Build software with JavaScript-style code using TypeScript to catch some coding mistakes. Node.js runs that code outside a browser."
+chosen = "`AGENTS.md` tells the AI assistant to use Node.js and TypeScript; `package.json` and a code-check setup are included, and installing packages needs your approval."
 ignore = ["node_modules/"]
 commands = ["# npm install   (ask before running)", "npm run lint", "# npm test", "# npm run build"]
 conventions = ["TypeScript strict mode; no `any` without a comment explaining why."]

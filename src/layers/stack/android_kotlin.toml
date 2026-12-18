@@ -4,6 +4,7 @@ label = "Android (Kotlin)"
 version = "1"
 profile_format = 1
 description = "Build an Android phone or tablet app using the Kotlin programming language and Android development tools."
+chosen = "`AGENTS.md` tells the AI assistant to build with Kotlin and the Android tools, and lists the test command to run once they are installed."
 requires = ["category:app", "platform:android"]
 ignore = [".gradle/", "local.properties", "*.apk", "*.aab", "captures/"]
 commands = ["# ./gradlew test   (ask before running)"]

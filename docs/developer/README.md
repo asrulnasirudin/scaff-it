@@ -6,11 +6,22 @@ See [publication guidance](PUBLICATION.md) for shared project documents and loca
 ## Layout
 
 - Scaff It.cmd and src/project_scaffolder.py open the complete Windows menu.
+- src/setup_window.py opens the guided setup window; the portable Scaff It.exe opens it when
+  double-clicked (`--menu` for the text menu, any other flag for the command line).
 - Setup Existing Project.cmd is an alternate entry point.
 - src/new_project.py exposes the direct command-line interface.
 - src/scaffolder/ contains intake, profile loading, resolution, rendering, path safety, creation/recovery, existing-project adoption, Git, and lint adapters.
 - src/layers/ contains TOML profiles; src/templates/v2/ contains document templates.
 - tests/ contains standard-library unittest cases. .agent/ holds concise maintenance context.
+
+Beginner guidance is profile data. Every visible layer has `description` (what it is,
+when to choose it) and `chosen` (what it does to the project); AI layers add
+`first_session` (how to open the project in that tool); `recommended = true` pre-selects
+an extra in the window and lists it in START-HERE.md when skipped. Plain-language terms
+live in src/layers/glossary.toml. src/scaffolder/guide.py turns these into the review
+summary and START-HERE.md. The window is src/scaffolder/tooling/window.py (widgets only)
+over wizard.py (page logic, tested without a display), which reuses resolve, apply,
+adoption and update, so the preview-before-write and keep-edited-files rules are shared.
 
 A layer with `auto_when = ["kind:id", ...]` joins automatically, as an implied layer, once
 every listed layer is selected. The AI guard adapters use it to combine the optional

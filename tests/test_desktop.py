@@ -23,8 +23,31 @@ class PortableRuntime(unittest.TestCase):
         with patch.object(sys, "frozen", True, create=True), \
                 patch.object(sys.stdin, "isatty", return_value=True), \
                 patch.object(launcher, "main"), patch("builtins.input") as prompt:
-            desktop.main([])
+            desktop.main(["--menu"])
             prompt.assert_called_once()
+
+    def test_double_click_opens_the_setup_window(self):
+        with patch.object(sys, "frozen", True, create=True), \
+                patch.object(desktop, "open_window", return_value=True) as window, \
+                patch.object(launcher, "main") as menu, patch("builtins.input") as prompt:
+            desktop.main([])
+            window.assert_called_once()
+            menu.assert_not_called()
+            prompt.assert_not_called()
+
+    def test_text_menu_is_the_fallback_when_no_window_can_open(self):
+        with patch.object(sys, "frozen", True, create=True), \
+                patch.object(sys.stdin, "isatty", return_value=True), \
+                patch.object(desktop, "open_window", return_value=False), \
+                patch.object(launcher, "main") as menu, patch("builtins.input"):
+            desktop.main([])
+            menu.assert_called_once()
+
+    def test_source_run_without_flags_keeps_the_text_menu(self):
+        with patch.object(desktop, "open_window") as window, patch.object(launcher, "main") as menu:
+            desktop.main([])
+            window.assert_not_called()
+            menu.assert_called_once()
 
     def test_bundled_python_check_uses_native_ruff_without_venv_or_download(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -59,5 +82,5 @@ class PortableRuntime(unittest.TestCase):
                 patch.object(launcher, "main", side_effect=SystemExit("Useful error")), \
                 patch("builtins.input", side_effect=lambda _: self.assertIn("Useful error", output.getvalue())), \
                 redirect_stdout(output), self.assertRaises(SystemExit) as error:
-            desktop.main([])
+            desktop.main(["--menu"])
         self.assertEqual(error.exception.code, 1)

@@ -4,4 +4,5 @@ label = "Linux"
 version = "1"
 profile_format = 1
 description = "For people using computers running Linux."
+chosen = "Linux computers are recorded as a place people will use the project, so plans and checks keep them in mind."
 qa = ["Tested on a clean Linux user account"]

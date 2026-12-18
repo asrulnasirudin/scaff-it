@@ -4,6 +4,7 @@ label = "No packaged release yet"
 version = "1"
 profile_format = 1
 description = "Work on the project locally for now. Choose this if you have not decided how other people will receive it."
+chosen = "No release plan yet: you work on the project on your own computer and decide later how to share it."
 default = true
 
 [distribution]

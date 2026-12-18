@@ -4,6 +4,7 @@ label = "Web deployment"
 version = "1"
 profile_format = 1
 description = "Plan to put the project online so people can use it through a browser. Adds publishing guidance; does not upload or publish anything."
+chosen = "Release guidance for putting the project online is added; nothing is uploaded or published."
 requires = ["platform:web"]
 qa = ["Deployed site matches the tested build"]
 

@@ -4,6 +4,7 @@ label = "Adobe UXP plugin"
 version = "1"
 profile_format = 1
 description = "Build an add-on inside a supported Adobe program using web-style code. Choose this if you already plan to use Adobe UXP."
+chosen = "`AGENTS.md` tells the AI assistant to build an Adobe UXP plugin and how to test it; nothing is installed."
 requires = ["category:extension", "target:photoshop|target:premiere_pro|target:indesign"]
 recommends = ["distribution:ccx_package"]
 ignore = ["node_modules/"]

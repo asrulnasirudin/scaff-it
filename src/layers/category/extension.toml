@@ -4,6 +4,7 @@ label = "Extension / plugin for a host application"
 version = "1"
 profile_format = 1
 description = "An extra feature that runs inside another program, such as an editing tool. You will choose which program it belongs to next."
+chosen = "The specification asks what the extension adds to its host program and which versions it must support; `docs/developer/architecture.md` is ready for how it fits in."
 requires = ["target:*"]
 must_fill = ["docs/developer/architecture.md"]
 questions = ["What does the extension add to the host application?", "Which host versions must it support?", "How will users install and update it?"]

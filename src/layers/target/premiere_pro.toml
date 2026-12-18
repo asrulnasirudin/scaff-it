@@ -4,6 +4,7 @@ label = "Adobe Premiere Pro"
 version = "1"
 profile_format = 1
 description = "Choose this when your project runs inside Adobe Premiere Pro, a program for editing videos."
+chosen = "Premiere Pro is recorded as the host program, with its version if you gave one, so the AI assistant builds for it."
 requires = ["category:extension"]
 ask_version = true
 conventions = ["Use only the plugin APIs documented for the version recorded in `.project.json`."]

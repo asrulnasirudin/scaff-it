@@ -2,11 +2,23 @@
 
 ## Portable Windows app (no Python installation)
 
-Extract the complete **Scaff-It-Windows.zip**, then double-click **Scaff It.exe**. Keep the **_internal** folder next to the executable. Windows x64 is required; no administrator installation is needed. The app is unsigned, so Windows may show a publisher confirmation.
+Extract the complete **Scaff-It-Windows.zip**, then double-click **Scaff It.exe**. It opens the setup window described below. Keep the **_internal** folder next to the executable. Windows x64 is required; no administrator installation is needed. The app is unsigned, so Windows may show a publisher confirmation.
 
 The full menu, profiles, templates, native folder browser, and Ruff checker are included. Python code checks can use bundled Ruff without downloads or a separate Python installation, after you choose to run the check. Git is optional. JavaScript/TypeScript lint installation still needs Node.js/npm; other application development tools are separate from the scaffolder.
 
 For advanced commands below, replace **python src/new_project.py** with **Scaff It.exe** when using the portable build. The source scripts and CMD launchers described below require Python; the EXE does not.
+
+## The setup window
+
+The setup window walks you through a new project one page at a time: your project, what you are making, how it will be built, your AI coding tools, and extras. Every option has a short description; point at it and the panel on the right explains what it will do to your project. Links under **What's this?** explain terms such as Git, commit or prompt injection. Recommended choices are marked, and *Undecided* is always safe when you are not sure.
+
+Nothing is written until the review page, which lists each choice in plain words and every file to be created. After creating the project, the window shows how to open it in your AI tool and a first message to send (with a Copy button), which asks the assistant to interview you and fill in `PROJECT_SPEC.md`.
+
+The window can also add Scaff It to an existing project or update a project made with Scaff It. **Open the text menu** on the first page starts the full text menu for code checks and changelogs. From Python source, open the window with `python src/setup_window.py`. With the portable app, `Scaff It.exe --menu` opens the text menu directly.
+
+## START-HERE.md
+
+Every new project includes `START-HERE.md`. It records each choice you made and what it means, how to open the project in your AI tools, the first message to send, habits for working with an assistant day to day, what the safety rules protect, and a glossary. Recommended extras you skipped are listed with how to add them later. AI assistants read it too.
 
 ## Run from Python source
 

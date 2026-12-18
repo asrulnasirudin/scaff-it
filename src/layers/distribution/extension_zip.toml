@@ -4,6 +4,7 @@ label = "Installable extension zip"
 version = "1"
 profile_format = 1
 description = "Plan to share your add-on as a ZIP file that users install in its host program. Adds packaging guidance; does not build the ZIP."
+chosen = "Release guidance for sharing the add-on as an installable ZIP is added; nothing is packaged yet."
 requires = ["category:extension"]
 qa = ["The zip installs from disk in the target host and the manifest validates"]
 

@@ -4,6 +4,7 @@ label = "AI features in the product"
 version = "1"
 profile_format = 1
 description = "For products that use an AI model themselves, such as a chat assistant or text summaries. Adds folders for prompts and quality tests (evals), a guide for model choice, costs, private data and access keys, and a security threat model with starter attack tests. Also adds the private settings files for keys."
+chosen = "`prompts/` and `evals/` hold the product's AI instructions and quality tests, `docs/developer/ai-features.md` covers model choice, costs and keys, and `docs/developer/ai-threat-model.md` must be filled in before building AI features."
 implies = ["feature:sensitive_config"]
 must_fill = ["docs/developer/ai-features.md", "docs/developer/ai-threat-model.md"]
 questions = [

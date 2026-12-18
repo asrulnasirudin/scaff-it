@@ -4,6 +4,8 @@ label = "Windsurf"
 version = "1"
 profile_format = 1
 description = "For projects you plan to work on with the Windsurf editor. Adds ready-made workflows for it; Windsurf reads the shared AGENTS.md instructions itself. Does not install or connect it."
+chosen = "Windsurf reads the shared instructions in `AGENTS.md`, and `.windsurf/workflows/` holds ready-made workflows you can run from its chat."
+first_session = "Open the project folder in Windsurf (File, then Open Folder) and open the Cascade panel."
 implies = ["ai:agent_workspace"]
 
 [files]

@@ -4,6 +4,7 @@ label = "Website"
 version = "1"
 profile_format = 1
 description = "Pages people visit in a web browser, such as a portfolio, information site, or interactive website."
+chosen = "The specification asks about the audience and what visitors should do, and `docs/developer/sitemap.md` is ready for the list of pages."
 conflicts = ["target:*"]
 must_fill = ["docs/developer/sitemap.md"]
 questions = ["Who is the audience and what should a visitor do?", "Which pages are needed?", "Where will it be hosted?"]
