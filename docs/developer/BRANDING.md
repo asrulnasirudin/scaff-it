@@ -71,6 +71,8 @@ The selected light/dark logos are published in `assets/` as editable SVGs and
 transparent PNGs. The README uses PNGs to preserve the intended lettering across
 systems. `assets/scaff-it-project-preview.svg` and `.png` show an illustrative
 excerpt of the generated folder layout, not a screenshot of the app.
+`assets/scaff-it-setup-window.png` is a real screenshot of the setup window's first
+screen. Retake it when that screen changes, and keep personal paths out of it.
 
 The full brand board, icon handoff exports, and working bundles remain in ignored
 `local/`. Older logo concepts and unused variants stay local. The previously
