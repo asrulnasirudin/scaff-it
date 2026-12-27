@@ -1,6 +1,6 @@
 # Scaff It: project specification
 
-Current public baseline: 2026-11-04. Release: 0.1.0.
+Current public baseline: 2026-12-27. Release: 0.2.0.
 
 ## Identity and purpose
 
@@ -19,7 +19,7 @@ to explain organised project folders and shared plans, decisions, and progress.
 The selected visual identity is a folder with a gold tab, a flowing S-shaped ribbon,
 and a small square with only its bottom-right corner rounded. See
 `docs/developer/BRANDING.md` for the brand guide. Asset export work does not change
-the published 0.1.0 release. The shared palette is cream #F0E8D0, gold #B09050,
+published releases. The shared palette is cream #F0E8D0, gold #B09050,
 garnet #A02838, burgundy #6A1828, and ink #200808. The current text-menu interface
 uses this palette in supported interactive terminals and preserves plain output
 for redirected streams, NO_COLOR, and unsupported consoles. The setup window uses its own
@@ -86,4 +86,4 @@ Scaffolder code, profiles, templates, tests, and documentation use MIT, copyrigh
 2026 Kriio Works. Retain third-party notices in distributions. Generated applications
 need their own licensing decisions. Maintain notable changes under Unreleased and
 use dated Semantic Version entries for actual releases. Normal commit/push policy
-remains ask; the owner authorized the initial public repository and 0.1.0 download.
+remains ask; the owner authorized the initial public repository and the 0.1.0 and 0.2.0 downloads.

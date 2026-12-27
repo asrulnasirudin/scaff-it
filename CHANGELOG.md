@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - A guided setup window, now the default for the portable app, that explains every option in plain words, shows what each choice does to the project, defines terms on request, and ends with how to start the first AI session and a ready-to-copy first message. It can also add Scaff It to existing projects and update them. Questions are on the left and answers are cards on the right; Next turns green once a question is answered, answers can be changed from the review, and About says why Scaff It was built.
@@ -82,12 +84,12 @@ All notable changes are documented here. The format follows
 
 - The readiness check no longer keeps failing on a finished specification, AI features guide or AI threat model because their introductions contained the marker it looks for.
 - Make the GitHub whitespace check compare pull requests and pushes with their base commit, instead of a fresh checkout that never has changes to check.
+- Setup no longer says that no commit was made when it goes on to save a first snapshot.
+- In the setup window's review, **Cancel** is always available and puts every answer back, suggested answers are marked when you change them, long answers are shown in full, the guide's language is listed, and clicking a link no longer scrolls the page.
 
 ### Security
 
 - Exclude temporary AI notes, transcripts, checkpoint snapshots, machine-specific assistant settings, and test reports from version control while retaining shared project guidance and product templates.
-- Setup no longer says that no commit was made when it goes on to save a first snapshot.
-- In the setup window's review, **Cancel** is always available and puts every answer back, suggested answers are marked when you change them, long answers are shown in full, the guide's language is listed, and clicking a link no longer scrolls the page.
 
 ## [0.1.0] - 2026-11-04
 
