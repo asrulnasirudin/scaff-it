@@ -360,11 +360,79 @@ class SetupWindowRun(Tmp):
         self.assertEqual((app.page, app.draft), ("category", ["tool"]), "the type is asked again, with the old answer")
         self.pick("Extension / plugin for a host application")
         self.assertEqual(app.page, "target", "a new question that applies is asked first")
-        self.assertIsNone(app.back_button)
+        self.assertEqual(app.back_button.cget("text"), "Cancel")
         self.pick("Blender")
         self.assertEqual(app.page, "privacy", "tools are not asked about people, extensions are")
         self.pick("No")
         self.assertEqual(app.page, "review")
+
+    def test_cancel_puts_every_answer_back_even_halfway_through_a_change(self):
+        app = self.app
+        self.to_review()
+        before = app.wizard.remember()
+        app.change("stack")
+        self.pick("Other technology")
+        self.assertEqual((app.page, app.back_button.cget("text")), ("technology", "Cancel"))
+        app.go_back()
+        self.assertEqual((app.page, app.wizard.remember()), ("review", before))
+        app.change("group")
+        self.pick("Applications")
+        self.pick("Extension / plugin for a host application")
+        app.go_back()
+        self.assertEqual((app.page, app.wizard.remember()), ("review", before))
+        app.change("project")
+        app.first_field.variable.set("")
+        app.go_back()
+        self.assertEqual(self.row("Your project")["value"], "Window Demo")
+        self.assertTrue(app.plan.ok, app.plan.problems)
+
+    def test_the_review_shows_long_answers_in_full_and_the_guide_language(self):
+        from scaffolder.tooling.look import Wrapped
+        app = self.app
+        self.to_review()
+        app.wizard.answer("guide", ["web"])
+        app.wizard.answer("guide_details", ["guide_when:changes", "guide_style:friendly"])
+        app.wizard.guide_language = "Malay"
+        app._go("review")
+        self.assertEqual(self.row("Guide style")["value"], "Friendly, in Malay")
+        label = next(part for part in self.row("Extras")["parts"] if isinstance(part, Wrapped))
+        self.assertEqual(label.cget("text"), self.row("Extras")["value"])
+        alone = Wrapped(self.tk, "Enforced AI safety rules, Terms and licence", app.f["title"], "black", "white")
+        self.tk.update_idletasks()
+        one_line = alone.winfo_reqheight()
+        alone.fit(120)
+        self.tk.update_idletasks()
+        self.assertGreater(alone.winfo_reqheight(), one_line)
+
+    def test_messages_agree_about_the_first_snapshot(self):
+        from unittest.mock import patch
+        from scaffolder import gitops
+        if not gitops.available():
+            self.skipTest("Git is not installed")
+        self.to_review()
+        res = self.app.plan.detail
+        for wanted in (False, True):
+            folder = self.tmp / str(wanted)
+            folder.mkdir()
+            res.root, res.choices.first_commit = folder, wanted
+            with patch.object(gitops, "first_commit", return_value=(True, "First commit created.")), \
+                    patch.object(gitops, "use_hooks_dir", return_value=(True, "")), patch.object(Path, "chmod"), \
+                    patch.object(Path, "stat"):
+                text = " ".join(self.app.wizard._git(res))
+            self.assertEqual(("No commit was made" in text, "First commit created" in text), (not wanted, wanted))
+
+    def test_focusing_a_link_does_not_scroll_its_whole_card(self):
+        from unittest.mock import patch
+        app = self.app
+        self.to_review()
+        box = app.cards[1]["box"]
+        with patch.object(app, "_reveal") as reveal:
+            with patch.object(type(box), "focus_get", return_value=None):
+                box.event_generate("<FocusIn>")
+            reveal.assert_not_called()
+            with patch.object(type(box), "focus_get", return_value=box):
+                box.event_generate("<FocusIn>")
+            reveal.assert_called_once_with(box)
 
     def test_sharing_and_history_are_changed_from_the_review(self):
         app = self.app

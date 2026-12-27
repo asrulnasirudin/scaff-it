@@ -33,8 +33,11 @@ def parent_warnings(root):
     return []
 
 
-def init(root, branch="main"):
-    """Create a local repository on the given branch. Returns (ok, message)."""
+def init(root, branch="main", commit_follows=False):
+    """Create a local repository on the given branch. Returns (ok, message).
+
+    The message says that no commit was made, unless the caller goes on to a first commit and reports on it.
+    """
     if not available():
         return False, "Git is not installed; skipped `git init`."
     r = _git(root, "init", "-b", branch)
@@ -43,7 +46,7 @@ def init(root, branch="main"):
         if r.returncode != 0:
             return False, f"`git init` failed: {r.stderr.strip()}"
         _git(root, "symbolic-ref", "HEAD", f"refs/heads/{branch}")
-    return True, f"Git repository created on branch '{branch}'. No commit was made."
+    return True, f"Git repository created on branch '{branch}'." + ("" if commit_follows else " No commit was made.")
 
 
 def has_identity(root):

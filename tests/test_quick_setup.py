@@ -171,6 +171,10 @@ class QuickWindow(Tmp):
         self.assertEqual((rows["Where people will use it"], rows["How it will be built"], rows["Information about people"],
                           rows["User guide"], rows["Credits and branding"]),
                          ("Web browser", "Undecided", "Not sure yet", "No user guide", "Not added"))
+        for page, shown in (("stack", [""]), ("privacy", ["unsure"]), ("platform", ["web"])):
+            app.change(page)
+            self.assertEqual(app.draft, shown, "the suggested answer in the review is marked")
+            app.go_back()
         app.change("guide")
         self.pick("PDF")
         self.assertEqual(app.page, "review")

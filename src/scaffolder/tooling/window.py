@@ -15,7 +15,7 @@ from .. import guide
 from ..apply import ApplyError
 from ..layers import ROOT, load_catalog
 from ..resolve import default_folder
-from .look import BG, CARD, FAINT, GREEN, LINE, MUTED, PANEL, TEXT, TINT, WARN, Fitted, Look, Paragraph, Still, steady
+from .look import BG, CARD, FAINT, GREEN, LINE, MUTED, PANEL, TEXT, TINT, WARN, Look, Paragraph, Still, Wrapped, steady
 from .wizard import ASKED, NAMED, PARTS, Wizard
 
 # page: (step name, question, help, what to do when it is not answered)
@@ -168,6 +168,7 @@ class SetupWindow:
         self.wizard = Wizard("new", self.catalog)
         self.page, self.draft, self.plan, self.outcome = "welcome", None, None, None
         self.changing, self.open, self.popup = False, None, None
+        self.before = None                                    # every answer as it was before a change
         self.cards, self.preview = [], None
         ttk.Style(self.root).theme_use("clam")
         self.look = Look(self.root)
@@ -243,11 +244,11 @@ class SetupWindow:
             self.bar.lift()
 
     def _reveal(self, box):
-        """Scroll just enough to show a card."""
+        """Scroll just enough to show a card, or a link inside one."""
         self.root.update_idletasks()
         if not box.winfo_exists():
             return
-        top, high = box.winfo_y(), box.winfo_height()
+        top, high = box.winfo_rooty() - self.right.winfo_rooty(), box.winfo_height()
         tall, seen, start = self.right.winfo_height(), self.view.winfo_height(), self.view.canvasy(0)
         if tall <= seen:
             return
@@ -275,7 +276,9 @@ class SetupWindow:
         row = tk.Frame(parent, background=back)
         row.pack(fill="x", pady=(self.px(gap), 0))
         for text, command in links:
-            self._link(row, text, command, back).pack(side="left", padx=(0, self.px(12)))
+            link = self._link(row, text, command, back)
+            link.pack(side="left", padx=(0, self.px(12)))
+            link.bind("<FocusIn>", lambda e, w=link: self._reveal(w))
 
     # ---- screens --------------------------------------------------------
     def words_for(self, page: str) -> tuple:
@@ -341,7 +344,7 @@ class SetupWindow:
         nav.pack(side="bottom", fill="x")
         self.back_button = None
         to_group = self.changing and page == "category"
-        if to_group or page not in ("welcome", "done") and not (self.changing and self.wizard.next_unanswered()):
+        if page not in ("welcome", "done"):
             self.back_button = ttk.Button(nav, text="Cancel" if self.changing and not to_group else "Back", style="Plain.TButton",
                                           command=self.go_back)
             self.back_button.pack(side="left")
@@ -396,10 +399,15 @@ class SetupWindow:
             return [w.group] if w.group else None
         if page == "category":                                # still shown after a look at the broad kinds
             return [t.id for t in w.types() if t.id in w.picks.get(page, [])] or None
+        suggested = page not in w.questions()                 # Quick setup answered it; the review shows that answer
         if page in PARTS:
-            return [f"{part}:{i}" for part in PARTS[page] if part in w.answered for i in w.picks.get(part, [])] or None
+            return [f"{part}:{i}" for part in PARTS[page] if suggested or part in w.answered
+                    for i in w.picks.get(part, [])] or None
         if page in ASKED:
-            return (list(w.picks.get(page, [])) or [""]) if page in w.answered else None
+            picked = list(w.picks.get(page, []))
+            if page in w.answered:
+                return picked or [""]
+            return (picked or ([""] if page in NONE_TEXT else None)) if suggested else None
         return {"distribution": list(w.picks.get("distribution", [])), "history": [w.workflow if w.git else ""],
                 "snapshot": ["yes" if w.first_commit else "no"]}.get(page)
 
@@ -473,8 +481,12 @@ class SetupWindow:
                 self._go(steps[0] if self.page == "welcome" else steps[steps.index(self.page) + 1])
 
     def go_back(self) -> None:
-        if self.changing:                                     # leave the answer as it was
-            self._go("group" if self.page == "category" else "review")
+        if self.changing and self.page == "category":
+            self._go("group")
+            return
+        if self.changing:                                     # put every answer back as it was
+            self.wizard.restore(self.before)
+            self._go("review")
             return
         if self.page not in ("project", "review") and self.problem() is None:
             self._save()
@@ -484,7 +496,7 @@ class SetupWindow:
 
     def change(self, page: str) -> None:
         """Open one question from the review; it returns there afterwards."""
-        self.changing = True
+        self.changing, self.before = True, self.wizard.remember()
         self._go(page)
 
     def _go(self, page):
@@ -518,7 +530,7 @@ class SetupWindow:
         box.pack(fill="x", pady=(p(8) if self.right.winfo_children()[0] is not box else 0, 0))
         head = tk.Frame(box, background=CARD, height=p(44))
         head.pack(fill="x", padx=(p(14), p(8)), pady=p(4))
-        head.pack_propagate(False)
+        head.pack_propagate(value is not None)                # a long answer makes its row taller
         toggle = tk.Label(head, image=self.images["plus" + CARD], background=CARD, bd=0, width=p(40), height=p(44))
         toggle.pack(side="right")                             # first, so a long title never pushes it
         parts, mark = [head], None
@@ -539,8 +551,8 @@ class SetupWindow:
             slot.pack_propagate(False)
             name = self._label(slot, title, "body", MUTED, CARD)
             name.pack(side="left", fill="y")
-            answer = Fitted(head, value, self.f["title"], TEXT, CARD)
-            answer.pack(side="left", fill="both", expand=True)
+            answer = Wrapped(head, value, self.f["title"], TEXT, CARD)
+            answer.pack(side="left", fill="both", expand=True, pady=p(10))
             parts += [slot, answer]
         parts.append(name)
         card = {"box": box, "parts": parts + [toggle], "mark": mark, "number": number, "toggle": toggle, "title": title,
@@ -559,7 +571,12 @@ class SetupWindow:
             box.bind(key, lambda e, d=step: self.cards[(n + d) % len(self.cards)]["box"].focus_set())
         box.bind("<Enter>", lambda e: box.state(["active"]))
         box.bind("<Leave>", lambda e: box.state(["!active"]))
-        box.bind("<FocusIn>", lambda e: (box.state(["focus"]), self._reveal(box)))
+
+        def focused(event):
+            box.state(["focus"])
+            if box.focus_get() is box:                        # not when a link inside it was clicked
+                self._reveal(box)
+        box.bind("<FocusIn>", focused)
         box.bind("<FocusOut>", lambda e: box.state(["!focus"]))
         return card
 
@@ -779,7 +796,11 @@ class SetupWindow:
         else:
             label, _, effect = NONE_TEXT.get(page, ("None", "", "Nothing is set up for this."))
             names, lines = [label], [("", effect)]
-        self._row(title, ", ".join(names), lines, links)
+        value, language = ", ".join(names), self.wizard.language() if page == "guide_style" else ""
+        if language:
+            value += f", in {language}"
+            lines.append(("Language:", language))
+        self._row(title, value, lines, links)
 
     def _files_row(self, plan):
         text = plan.tree or "\n".join(plan.files)
