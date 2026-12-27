@@ -36,7 +36,8 @@ or erase earlier commits. Before publishing, review the staged file list and dif
 then run the repository safety and required validation checks.
 
 Promote selected public assets deliberately. `assets/` contains only the selected
-light/dark logo files and the README project-folder preview with its SVG source.
+light/dark logo files, the README project-folder preview with its SVG source, and
+the README setup window screenshot.
 Full branding handoff bundles, icon exports, old concepts, and unused variants
 stay in ignored `local/`. The selected geometry, colours, and wording are recorded
 in the [brand guide](BRANDING.md). Publishing source changes does not rebuild or

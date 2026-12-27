@@ -14,7 +14,7 @@
 <p align="center">
   <a href="docs/user/README.md"><strong>User guide</strong></a>
   &middot;
-  <a href="https://github.com/asrulnasirudin/scaff-it/releases/latest">Download for Windows</a>
+  <a href="https://github.com/asrulnasirudin/scaff-it/releases/latest">Download for Windows (portable ZIP)</a>
   &middot;
   <a href="#quick-start">Quick start</a>
   &middot;
@@ -25,7 +25,7 @@
   <a href="#documentation">Documentation</a>
 </p>
 
-<p align="center"><strong>Windows · Works locally · Current release 0.2.0</strong></p>
+<p align="center"><strong>Windows · No installation needed · Works locally · Current release 0.2.0</strong></p>
 
 ---
 
@@ -34,8 +34,17 @@ Keep the plan, decisions, and progress in one shared place, so whichever AI assi
 you use has the same information to work from. Start a new project or add missing
 folders and guidance files to one you already have.
 
+**Using more than one AI agent on a project?** Scaff It adds instructions that tell each
+agent to record notable changes in the changelog, save a checkpoint after every finished
+task, and write a handoff when you say you are switching. The next agent reads those notes
+before it continues, so you do not have to explain the project again.
+
 **Existing-project setup keeps your current files.** Review the proposed additions
 before creating them. Scaff It does not move your code or change your existing Git history.
+
+![Scaff It setup window asking what you would like to do, with Quick setup, Full setup, Add Scaff It to an existing project, and Update a project made with Scaff It](assets/scaff-it-setup-window.png)
+
+_The setup window's first screen._
 
 ![Example Scaff It project folder with a shared plan, AI instructions, decisions, progress, source files, tests, and guides](assets/scaff-it-project-preview.png)
 
@@ -61,6 +70,7 @@ You and your AI assistants keep the project notes up to date and use them as you
 | Start from your kind of project | Choose from apps, websites, games, design, video, music, writing, research, teaching, engineering, and more. Each gets its own folders and planning documents. |
 | Guided for beginners | A setup window explains every choice in plain words, shows what it does to your project, and ends with how to start your first AI session. Each project gets a `START-HERE.md`. |
 | Keep a shared plan | Give your AI assistants a common place to read the plan, decisions, progress, and next steps. |
+| Switch between AI agents | Agents are told to keep the changelog and checkpoint current, and to write a handoff when you switch. The next one checks who worked last and tells you if a handoff was missed. |
 | Choose your tools | Answer guided questions about your project and AI assistants, or leave supported choices undecided. |
 | Continue an existing project | Add missing folders and guidance files while keeping existing files and history. |
 | Review before creating | Preview the proposed files, change your answers, or cancel before anything is written. |
