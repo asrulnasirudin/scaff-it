@@ -1,0 +1,17 @@
+id = "own"
+kind = "versioning"
+label = "My own system"
+version = "1"
+profile_format = 1
+last = true
+ask_name = true
+description = "Choose this when your team, client or employer already has a system, such as Rev A, Rev B, Rev C. You describe it next."
+chosen = "Every successful build gets the next version in the system you described. `VERSION` holds the current one, and `docs/developer/versioning.md` explains the rules."
+questions = ["Exactly how does your version system work: what comes first, what comes next, and who decides?"]
+conventions = ["Version numbers follow the owner's own system, described in `docs/developer/versioning.md`. If the next version is not obvious, ask; never guess."]
+
+[versioning]
+start = "none"
+rules = "- The owner's system: **@@VERSIONING_LABEL@@**\n- The first version, and how the next one is chosen: ask the owner, then replace this line."
+usage = "build \"NEXT VERSION\" \"BUILD COMMAND\""
+usage_help = "type the next version yourself"

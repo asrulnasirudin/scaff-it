@@ -1,0 +1,47 @@
+id = "graphics"
+kind = "category"
+label = "Graphics or illustration"
+version = "1"
+profile_format = 1
+group = "visuals"
+recommends = ["stack:no_code", "feature:local_assets", "versioning:simple"]
+description = "Logos, posters, social media images, illustrations, icons or packaging, for print or screen."
+chosen = "`docs/developer/design-brief.md` covers the message, look, sizes and file formats to agree before drawing, and `docs/developer/asset-licences.md` records where every font and image came from."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/design-brief.md"]
+questions = [
+  "What should people understand, feel or do when they see it, and who are they?",
+  "Which pieces are needed, at which sizes, and for print, screen or both?",
+  "Which logos, colours, fonts or images must be used, and who owns them?",
+  "Who approves the work, and how many rounds of changes are planned?",
+]
+conventions = [
+  "Follow `docs/developer/design-brief.md`. Show two or three rough directions and let the owner choose before finishing one.",
+  "Keep editable originals in `work/` and give each new version a new number; never overwrite an approved one.",
+  "Record every font, photo, icon, texture and AI-generated image in `docs/developer/asset-licences.md` before using it.",
+  "Put finished files in `exports/`, named by piece, size and version, such as `poster_a3_v02.pdf`.",
+  "Open every exported file and compare it with the brief before calling it finished. If you cannot view it, say so and ask the owner to check.",
+]
+donts = [
+  "Never use a font, image or logo without a licence that allows this use. Finding it online is not permission.",
+  "Never imitate a named living artist or another brand, or show a real person's likeness, unless the owner confirms they have permission.",
+  "Never invent facts, prices, quotations, awards or logos in artwork; mark sample text as SAMPLE.",
+]
+qa = [
+  "Every piece in the brief exists at the right size, colour mode, resolution and format",
+  "A person has read all the text, names, dates and prices in the final files",
+  "Text is easy to read at the size and distance people will see it",
+  "Every font and image is listed in `docs/developer/asset-licences.md` and allowed for this use",
+]
+
+[roles]
+source = { path = "work", origin = "scaffolded", purpose = "Editable originals and versions in progress." }
+tests = false
+assets = { path = "assets", origin = "scaffolded", purpose = "Supplied material: logos, photos, fonts and references." }
+
+[dirs]
+"exports" = "Finished files, ready to print, publish or deliver."
+
+[files]
+"docs/developer/design-brief.md" = "v2/cat-graphics-brief.md"
+"docs/developer/asset-licences.md" = "v2/cat-asset-licences.md"

@@ -1,0 +1,12 @@
+id = "sensitive"
+kind = "privacy"
+label = "Yes, sensitive details"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:generic"]
+recommends = ["feature:security_hardening"]
+description = "Such as health, bank or card details, ID or passport numbers, fingerprints or face scans, religion, or anything about children."
+chosen = "You get the same documents as for basic details, plus stricter rules: get legal advice before collecting anything, and have the security tested by an independent person before launch."
+conventions = ["This project handles sensitive details. Collect none of them until the owner has recorded professional advice in `docs/developer/privacy-checklist.md`. Encrypt them where they are saved and when they are sent, limit who can see them, and record who looked."]
+donts = ["Never build your own handling of card numbers, ID checks or face and fingerprint scans; suggest an established provider and let the owner choose."]
+qa = ["A qualified person has approved how sensitive details are handled, and an independent security test is done"]

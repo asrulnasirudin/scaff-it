@@ -13,3 +13,4 @@ implies = ["ai:agent_workspace"]
 ".cursor/commands/checkpoint.md" = "v2/skill-checkpoint.md"
 ".cursor/commands/handoff.md" = "v2/skill-handoff.md"
 ".cursor/commands/spec-interview.md" = "v2/skill-spec-interview.md"
+".cursor/commands/security-audit.md" = "v2/skill-security-audit.md"

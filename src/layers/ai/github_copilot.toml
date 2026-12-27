@@ -14,3 +14,4 @@ implies = ["ai:agent_workspace"]
 ".github/prompts/checkpoint.prompt.md" = "v2/skill-checkpoint.md"
 ".github/prompts/handoff.prompt.md" = "v2/skill-handoff.md"
 ".github/prompts/spec-interview.prompt.md" = "v2/skill-spec-interview.md"
+".github/prompts/security-audit.prompt.md" = "v2/skill-security-audit.md"

@@ -29,6 +29,30 @@ text = "Another program your project runs inside, such as a plugin for Photoshop
 label = "Technology stack"
 text = "The programming languages and tools used to build the project. If you are not sure yet, choose undecided; you can decide later with your AI assistant."
 
+[terms.personal_data]
+label = "Personal data"
+text = "Anything about a person who can be recognised, such as a name, email, photo, location or order history."
+
+[terms.pdpa]
+label = "PDPA"
+text = "Personal Data Protection Act: a law on how information about people may be used. Malaysia, Singapore and Thailand each have their own. The European Union's is called GDPR."
+
+[terms.eula]
+label = "EULA"
+text = "End User Licence Agreement: the terms people accept before they use your software."
+
+[terms.version]
+label = "Version"
+text = "A number or name for one finished state of your project, so everyone knows which one they have. It changes when a new build succeeds."
+
+[terms.branding]
+label = "Branding"
+text = "The name, logo, colours and credit line that show who made something."
+
+[terms.build]
+label = "Build"
+text = "Turning the project into something you can open or share, such as an app, a website or an exported file. A build succeeds when it finishes without errors."
+
 [terms.git]
 label = "Git"
 text = "A free tool that keeps a history of your project's changes on your computer, so you can see what changed and go back if something breaks. It does not upload anything by itself."

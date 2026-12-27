@@ -1,0 +1,10 @@
+id = "on_request"
+kind = "guide_when"
+label = "Only when I ask"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+last = true
+description = "The assistant reminds you when the guide is out of date, and updates it when you say so."
+chosen = "Your AI assistant updates the guide when you ask, and tells you when parts are out of date."
+conventions = ["Update the user guide only when the owner asks. After a build that changes what people see or do, tell the owner which parts are out of date."]

@@ -1,7 +1,7 @@
 # AI threat model
 
 Fill this in before building AI features, and update it when the AI can see or do more.
-Each TO CONFIRM must be answered; `python .agent/check.py` fails until they are.
+Every entry still to be confirmed (marked in capitals) must be answered; `python .agent/check.py` fails until they are.
 
 ## 1. What the model can see
 - Inputs (user messages, files, web pages, database records, retrieved documents): TO CONFIRM

@@ -1,0 +1,36 @@
+id = "privacy_rules"
+kind = "feature"
+label = "Privacy rules"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["privacy:basic|privacy:sensitive|privacy:unsure"]
+must_fill = ["docs/developer/data-inventory.md"]
+questions = [
+  "What information about people is collected, why is each item needed, and when is it deleted?",
+  "In which countries are the people, and in which countries is the information stored?",
+  "Who answers when someone asks to see, correct or delete their information?",
+]
+conventions = [
+  "Follow `docs/developer/data-inventory.md`. Before code collects, saves or sends anything new about people, add it there and get the owner's approval.",
+  "Collect only what the product needs, for a purpose people were told about. Ask for consent where it is needed, with nothing ticked in advance, and make saying no or changing their mind just as easy.",
+  "Build ways to show, correct, export and delete one person's information, and to delete old information on time, including from backups and connected services.",
+  "Take legal rules only from the official sources in `docs/developer/privacy-checklist.md`. Give the link and the date you read it; never rely on memory.",
+  "Keep `docs/developer/privacy-notice.md` matching what the product really does. It stays a draft until a qualified person approves it.",
+]
+donts = [
+  "Never use real people's information for development, tests, examples, screenshots or prompts to an AI tool; make it up.",
+  "Never put information about people in logs, error messages, web addresses or Git, and never send it to a new service without the owner's approval.",
+  "Never say the product complies with PDPA, GDPR or any other law, and never present a draft as legal advice. Say what was done and what a qualified person must still check.",
+]
+qa = [
+  "`docs/developer/data-inventory.md` matches what the product really collects, saves and sends",
+  "Deleting a person's information was tested with made-up data, including in connected services",
+  "`docs/developer/privacy-checklist.md` is complete, and a qualified person has approved the privacy notice before launch",
+]
+recommendations = ["The privacy documents help you prepare; they are not legal advice. Ask a qualified person to check them before launch."]
+
+[files]
+"docs/developer/data-inventory.md" = "v2/data-inventory.md"
+"docs/developer/privacy-checklist.md" = "v2/privacy-checklist.md"
+"docs/developer/privacy-notice.md" = "v2/privacy-notice.md"

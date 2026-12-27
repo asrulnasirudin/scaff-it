@@ -1,0 +1,20 @@
+id = "security_baseline"
+kind = "feature"
+label = "Security baseline"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:generic"]
+questions = [
+  "Does it have sign-in, payments, personal data, file uploads or connections to other systems? For each one: what is the worst thing that could go wrong?",
+]
+conventions = [
+  "Treat everything from outside the program (people, files, web pages, other services) as untrusted: check type, size and allowed values before using it.",
+  "Use well-maintained libraries for passwords, sign-in, sessions and encryption; never write your own. Give programs, accounts and access keys only the access they need.",
+  "When something fails, fail closed: refuse the action, show a plain message without technical details, and log what happened without secrets or personal data.",
+]
+donts = [
+  "Never build database queries, system commands, file paths or HTML by joining in outside text; use parameters, safe functions or automatic escaping.",
+  "Never turn off a security check, certificate check or permission to make something work; tell the owner what is blocking you.",
+]
+qa = ["Bad, oversized and missing input is refused without a crash or technical details"]

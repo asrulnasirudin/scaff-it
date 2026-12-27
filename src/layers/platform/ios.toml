@@ -1,0 +1,14 @@
+id = "ios"
+kind = "platform"
+label = "iPhone and iPad"
+version = "1"
+profile_format = 1
+recommends = ["versioning:semantic_build"]
+description = "For people using Apple phones or tablets. Building for them needs a Mac with Apple's Xcode, or an online service that provides one."
+chosen = "iPhone and iPad are recorded as a place people will use the project, so plans and checks keep them in mind. Scaff It has no ready-made technology rules for them yet, so your AI assistant works from official documentation."
+questions = ["How will the iPhone or iPad version be built: on a Mac with Xcode, or with an online build service?"]
+conventions = ["Building and signing for iPhone and iPad needs Xcode on a Mac. If none is available, tell the owner before starting work that depends on it; never claim an untested iPhone build works."]
+qa = ["Tested on a real iPhone or iPad at the oldest supported system version"]
+
+[security]
+secret = ["*.p8", "*.p12", "*.mobileprovision"]

@@ -1,0 +1,13 @@
+id = "no_code"
+kind = "stack"
+label = "No programming needed"
+version = "1"
+profile_format = 1
+description = "Choose this when the result is made with design, media, office or learning tools rather than by writing code."
+chosen = "`AGENTS.md` tells the AI assistant not to add code, packages or build tools to the project unless you agree."
+requires = ["category:cad|category:creative|category:graphics|category:model_3d|category:music|category:novel|category:script|category:simulation|category:social_media|category:ui_design|category:teaching|category:video|category:writing"]
+conflicts = ["stack:node_typescript", "stack:python", "stack:static_html", "stack:other_technology"]
+questions = ["Which programs will you make this with, and which file formats do they save and export?"]
+conventions = ["This project needs no programming. Suggest a script only when it clearly saves work, and ask the owner before adding one."]
+donts = ["Don't add source code, packages or build tools without the owner's approval."]
+qa = ["Final files open correctly in the programs the audience will use"]

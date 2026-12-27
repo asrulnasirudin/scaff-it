@@ -1,0 +1,39 @@
+id = "mobile_app"
+kind = "category"
+label = "Mobile app"
+version = "1"
+profile_format = 1
+group = "apps"
+quick_asks = ["platform"]
+offers = ["platform:android", "platform:ios"]
+recommends = ["feature:security_hardening", "versioning:semantic_build"]
+description = "An app people install on a phone or tablet, usually from Google Play or the App Store."
+chosen = "`docs/developer/architecture.md` covers how the app is put together, and `docs/developer/store-checklist.md` lists what to prepare for the app stores."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/architecture.md"]
+questions = [
+  "What are the 3 core user tasks, and which one must work with one hand in under a minute?",
+  "What should still work without an internet connection?",
+  "Which phone features does it need (camera, location, notifications, contacts), and why?",
+  "Which is the oldest phone or system version it must support?",
+  "Who owns, or will own, the developer accounts for the app stores?",
+]
+conventions = [
+  "Decide the architecture in `docs/developer/architecture.md` before writing code. Keep screens, logic and storage separate so each can be tested alone.",
+  "Ask for a phone permission only at the moment it is needed, explain why, and keep the app usable when the answer is no.",
+  "Design for small screens, large text, screen readers, dark mode, slow connections, and being interrupted by a call.",
+  "Read the stores' current rules on their official pages before relying on them, and note them with the date in `docs/developer/store-checklist.md`; they change often.",
+]
+donts = [
+  "Never put signing keys or store passwords in the project, and never submit, publish or change anything in a store account; the owner does that.",
+  "Never raise the oldest supported system version without the owner's approval.",
+]
+qa = [
+  "Core user tasks work on a real phone, not only on a simulated one",
+  "The app copes with no connection, refused permissions, large text and being interrupted",
+  "`docs/developer/store-checklist.md` is complete before the app is submitted",
+]
+
+[files]
+"docs/developer/architecture.md" = "v2/cat-app-architecture.md"
+"docs/developer/store-checklist.md" = "v2/cat-mobile-store.md"

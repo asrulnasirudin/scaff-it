@@ -56,6 +56,7 @@ def adapt_for_existing(candidates: dict) -> dict:
         candidates[".agent/CHECKPOINT.md"] = (
             "# Checkpoint\n\nExisting project scaffold setup.\n\n"
             "- Missing scaffold files were added; existing files were preserved.\n"
+            "- Last worked on by: nobody yet\n- Handoff: not needed yet\n"
             "- Application implementation, tests, Git state, and requirements have not been assessed.\n"
             "- Review existing code, documentation, folder roles, and ignore rules before development.\n")
     if ".agent/PLANS.md" in candidates:

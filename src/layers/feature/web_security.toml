@@ -1,0 +1,19 @@
+id = "web_security"
+kind = "feature"
+label = "Web security rules"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["category:web_app|category:website"]
+conventions = [
+  "Web security, wherever the feature exists: check on the server, for every request, that this user may do this to this record, and refuse by default. Being signed in is not enough.",
+  "Use HTTPS everywhere. Session cookies are Secure, HttpOnly and SameSite; actions that change data are protected against forged requests (CSRF).",
+  "Send security headers: a Content-Security-Policy, Strict-Transport-Security, X-Content-Type-Options and a limit on framing. Allow other sites (CORS) by exact name only.",
+  "Limit repeated attempts at sign-in, password reset, forms and costly actions. Uploads are limited by type and size, renamed, and never run.",
+  "When the server fetches an address someone supplied, allow only expected hosts and never internal ones.",
+]
+donts = ["Never put secrets, private keys or permission decisions in browser code; everyone can read and change it."]
+qa = [
+  "One user cannot open or change another user's records by changing an address or id",
+  "Security headers and secure cookies are present on the deployed site",
+]

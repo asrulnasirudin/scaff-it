@@ -1,0 +1,14 @@
+id = "semantic_build"
+kind = "versioning"
+label = "Semantic Versioning with a build number (1.4.2+57)"
+version = "1"
+profile_format = 1
+description = "Like Semantic Versioning, plus a count that goes up with every build and never starts again. Useful for phone apps, because app stores ask for a build number."
+chosen = "Every successful build raises the build number, and the version too when the product changed. `VERSION` holds both, and `docs/developer/versioning.md` explains the rules."
+conventions = ["Version numbers are MAJOR.MINOR.PATCH+BUILD. BUILD goes up by one with every successful build and never resets. A fix raises PATCH, a new feature raises MINOR, and a change that breaks something people rely on raises MAJOR; use `build` alone for another test build of the same version. Ask the owner before raising MAJOR, including to the first 1.0.0."]
+
+[versioning]
+start = "0.0.0+0"
+rules = "- **BUILD** (1.4.2+57 to 1.4.2+58): another build of the same version, such as for testing. It never starts again from zero.\n- **PATCH** (to 1.4.3+58): a fix.\n- **MINOR** (to 1.5.0+58): something new, and everything that worked still works.\n- **MAJOR** (to 2.0.0+58): something people rely on changed or went away. The owner decides."
+usage = "build minor \"BUILD COMMAND\""
+usage_help = "use `build`, `patch`, `minor` or `major`"

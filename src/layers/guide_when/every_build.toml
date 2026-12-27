@@ -1,0 +1,9 @@
+id = "every_build"
+kind = "guide_when"
+label = "After every successful build"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+description = "The guide is checked and made again each time, even for small fixes. Uses more time and AI usage."
+chosen = "Your AI assistant checks the whole guide and makes it again after every successful build."
+conventions = ["After every successful build, check the whole user guide against the product and make it again with the new version, even when the change is small."]

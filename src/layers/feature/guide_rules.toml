@@ -1,0 +1,19 @@
+id = "guide_rules"
+kind = "feature"
+label = "User guide rules"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["guide:pdf|guide:web|guide:both"]
+questions = ["Who will read the user guide, in which language, and what do they need to do first?"]
+conventions = [
+  "Language of the user guide: @@GUIDE_LANGUAGE@@.",
+  "Keep all user guide text in `docs/user/guide.md`; every other form of the guide is made from it. Show at the top which version it describes and the date.",
+  "Follow every step in the finished build before writing it down. Use real pictures of the current version, with made-up names and data.",
+  "The design of the user guide is yours to choose. Use `docs/developer/branding.md` if the project has it, with a contents list, clear headings, readable colours and a description for every picture.",
+]
+donts = ["Never describe a feature, button or result in the user guide that is not in the build. If you could not try something, say so to the owner."]
+qa = ["The user guide matches the latest build, or the owner knows which parts are out of date"]
+
+[files]
+"docs/user/guide.md" = "v2/user-guide.md"

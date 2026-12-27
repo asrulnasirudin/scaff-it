@@ -1,0 +1,29 @@
+id = "legal_terms"
+kind = "feature"
+label = "Terms and licence"
+version = "1"
+profile_format = 1
+description = "For anything you give or sell to other people. Adds a draft of the terms people accept (a EULA or terms of use), and a list of the licences of the code, fonts and images you reuse."
+chosen = "`docs/developer/terms-draft.md` is an outline to complete with your AI assistant and have checked by a qualified person. `docs/developer/third-party-licences.md` records what you reuse and whether you may."
+requires = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:generic"]
+questions = [
+  "How will you let people use this: open source, free but closed, or paid? What may they not do with it?",
+  "Who offers it: you personally or a company, and in which country?",
+]
+conventions = [
+  "Complete `docs/developer/terms-draft.md` with the owner, in plain words that match what the product really does. It stays a draft until a qualified person approves it.",
+  "Before adding a package, font, image or copied code, read its licence and record it in `docs/developer/third-party-licences.md`. Ask the owner if it limits selling, requires sharing your own code, or is missing.",
+]
+donts = [
+  "Never present drafted terms as legal advice or as final, copy another company's terms, or choose the owner's licence for them.",
+  "Never add code or files that have no clear licence.",
+]
+qa = [
+  "A qualified person has approved the terms before people are asked to accept them",
+  "Everything reused is in `docs/developer/third-party-licences.md`, and required notices are included in the build",
+]
+recommendations = ["The terms are an outline, not legal advice. Ask a qualified person to check them before people accept them."]
+
+[files]
+"docs/developer/terms-draft.md" = "v2/terms-draft.md"
+"docs/developer/third-party-licences.md" = "v2/third-party-licences.md"

@@ -70,8 +70,12 @@ def _ids(text: str | None) -> list | None:
     return [] if text.strip().lower() in ("none", "undecided") else [t.strip().lower() for t in text.split(",") if t.strip()]
 
 
-def choices_from(descriptor: dict, folder: str, ai: str | None = None, features: str | None = None) -> Choices:
-    """Rebuild the setup answers; --ai and --features replace the recorded choices."""
+def choices_from(descriptor: dict, folder: str, ai: str | None = None, features: str | None = None,
+                 versioning: str | None = None, more: dict | None = None) -> Choices:
+    """Rebuild the setup answers; --ai, --features and --versioning replace the recorded choices.
+
+    `more` holds other replacements: privacy, guide, guide_when, guide_style, guide_language and brand_* values.
+    """
     picks = {}
     for layer in descriptor["profiles"].get("layers", []):
         if layer.get("implied") or layer["kind"] == "base":
@@ -81,12 +85,33 @@ def choices_from(descriptor: dict, folder: str, ai: str | None = None, features:
         if override is not None:
             picks[kind] = override
     versions = {f"target:{t['id']}": t["version"] for t in descriptor.get("targets", []) if t.get("version")}
+    names = {f"target:{t['id']}": t["name"] for t in descriptor.get("targets", []) if t.get("name")}
+    names.update({f"stack:{i}": n for i, n in descriptor.get("stack_names", {}).items()})
+    recorded = descriptor.get("versioning", {})
+    if recorded.get("name"):
+        names[f"versioning:{recorded['system']}"] = recorded["name"]
+    more, guide = more or {}, descriptor.get("user_guide", {})
+    if guide.get("style_name"):
+        names[f"guide_style:{guide['style']}"] = guide["style_name"]
+    for kind, value in (("versioning", versioning), *((k, more.get(k)) for k in ("privacy", "guide", "guide_when", "guide_style"))):
+        if value is not None:
+            ident, _, name = (part.strip() for part in value.partition("="))
+            picks[kind] = [ident.lower()]
+            if name:
+                names[f"{kind}:{ident.lower()}"] = name
+    if picks.get("guide") == ["none"]:
+        picks.update(guide_when=[], guide_style=[])
+    brand = {**descriptor.get("branding", {}),
+             **{key.removeprefix("brand_"): value for key, value in more.items() if key.startswith("brand_")}}
+    managed = {m["path"] for m in descriptor["scaffold"].get("managed_files", [])}
     git = descriptor.get("git", {})
-    return Choices(name=descriptor.get("name") or folder, folder=folder, picks=picks, versions=versions,
+    return Choices(name=descriptor.get("name") or folder, folder=folder, picks=picks, versions=versions, names=names,
                    sources=dict(descriptor.get("answer_source", {})),
                    git=bool(git.get("enabled", False)) and "workflow" in git,
                    git_workflow=git.get("workflow", "simple"), first_commit=False,
                    description=descriptor.get("description", ""),
+                   brand=brand, guide_language=more.get("guide_language") or guide.get("language", ""),
+                   has_version="VERSION" not in managed,
                    created=descriptor["scaffold"].get("created", ""))
 
 
@@ -97,6 +122,9 @@ def _merged_descriptor(old: dict, res: Resolved, records: dict) -> dict:
     new["profiles"] = fresh["profiles"]
     new["development"] = fresh["development"]
     new["features"] = fresh["features"]
+    for key in ("privacy", "versioning", "user_guide", "branding"):
+        if key in fresh:
+            new[key] = fresh[key]
     security = new.setdefault("security", {})
     for key, value in fresh["security"].items():
         if isinstance(value, list):
@@ -109,7 +137,8 @@ def _merged_descriptor(old: dict, res: Resolved, records: dict) -> dict:
     return new
 
 
-def plan(root, ai: str | None = None, features: str | None = None, catalog: dict | None = None) -> UpdatePlan:
+def plan(root, ai: str | None = None, features: str | None = None, catalog: dict | None = None,
+         versioning: str | None = None, more: dict | None = None) -> UpdatePlan:
     """Work out the update without writing anything."""
     from .layers import load_catalog
 
@@ -124,7 +153,7 @@ def plan(root, ai: str | None = None, features: str | None = None, catalog: dict
     existing = descriptor.get("state") == "existing"
     if existing:
         catalog = adoption.existing_catalog(catalog)
-    choices = choices_from(descriptor, root.name, ai, features)
+    choices = choices_from(descriptor, root.name, ai, features, versioning, more)
     res = resolve(choices, catalog, root.parent)
     rendered = dict(res.files)
     rendered.pop(DESCRIPTOR, None)

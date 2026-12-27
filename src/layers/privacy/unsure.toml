@@ -1,0 +1,11 @@
+id = "unsure"
+kind = "privacy"
+label = "Not sure yet"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:generic"]
+default = true
+last = true
+description = "Treated as yes until you decide. Many projects collect more than people expect, for example through contact forms or visitor statistics."
+chosen = "The privacy documents are added, and your AI assistant helps you work out whether you need them."
+questions = ["Will it save or send anything about people, including through contact forms, accounts, visitor statistics or crash reports?"]

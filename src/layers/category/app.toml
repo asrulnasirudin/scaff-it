@@ -1,9 +1,12 @@
 id = "app"
 kind = "category"
-label = "Application"
+label = "Computer or multi-device app"
 version = "1"
 profile_format = 1
-description = "Software people use to do a task, such as a desktop program, phone app, or a service running behind an app."
+group = "apps"
+quick_asks = ["platform"]
+recommends = ["feature:security_hardening"]
+description = "Software people use to do a task, such as a program for Windows, macOS or Linux, or one that runs on computers and phones."
 chosen = "The specification asks about the main tasks people do with the app and the data it keeps, and `docs/developer/architecture.md` is ready for how it is put together."
 conflicts = ["target:*"]
 must_fill = ["docs/developer/architecture.md"]

@@ -1,0 +1,52 @@
+id = "simulation"
+kind = "category"
+label = "Simulation"
+version = "1"
+profile_format = 1
+group = "engineering"
+recommends = ["feature:local_assets"]
+description = "Shows how something behaves over time or under certain conditions, such as movement, fluids, crowds, traffic, heat or loads, for study or for a realistic scene."
+chosen = "`docs/developer/simulation-plan.md` sets the question, assumptions, inputs and accuracy before building, and `docs/developer/validation.md` compares results with known answers."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/simulation-plan.md"]
+questions = [
+  "Which question must it answer, or which scene must it show?",
+  "Must it be accurate, or only look believable? Who will rely on the result, and for what?",
+  "What may be simplified, and what must not be?",
+  "Which known results, measurements or simple cases can it be compared with?",
+]
+conventions = [
+  "Follow `docs/developer/simulation-plan.md`. Write down every assumption and simplification when you make it, with its reason.",
+  "Give every input a unit and a source. Mark a value nobody has checked as ASSUMED.",
+  "Start with the simplest case that has a known answer, and compare it in `docs/developer/validation.md` before adding detail.",
+  "Keep settings in files in `scenarios/`, and save the program version, settings, random seed and date with every result, so a run can be repeated.",
+  "Repeat important runs with smaller time steps or a finer grid, and with changed uncertain inputs. Report how much the answer moves.",
+  "Keep large raw output in `local/simulation-output/`; keep summaries and figures in `results/`.",
+]
+donts = [
+  "Never invent inputs, measurements or results, and never describe a run that did not happen.",
+  "Never adjust settings only to reach the expected answer, or leave out runs that disagree.",
+  "Never present a believable-looking picture as proof, or a result as fit for safety, medical, financial or legal decisions. A qualified person decides that.",
+]
+qa = [
+  "Simple cases match their known answers within the accuracy in the plan",
+  "Smaller steps or a finer grid do not change the conclusion",
+  "Another person can repeat a saved run and get the same result",
+  "Every reported number names its scenario, and its limits are stated beside it",
+]
+
+[roles]
+source = { path = "model", origin = "scaffolded", purpose = "The simulation itself: code, scenes or project files." }
+tests = { path = "tests", origin = "scaffolded", purpose = "Simple cases with known answers." }
+assets = { path = "inputs", origin = "scaffolded", purpose = "Input data and shapes, with their source." }
+local = { path = "local", origin = "scaffolded", purpose = "Local-only working material. Git-ignored; never committed." }
+
+[dirs]
+"scenarios" = "Settings for each run, one file per scenario."
+"results" = "Summaries and figures, each naming its scenario."
+"local/simulation-output" = "Large raw output (local only)."
+
+[files]
+"docs/developer/simulation-plan.md" = "v2/cat-simulation-plan.md"
+"docs/developer/validation.md" = "v2/cat-simulation-validation.md"
+"local/README.md" = "v2/local-readme.md"

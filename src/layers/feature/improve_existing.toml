@@ -1,0 +1,34 @@
+id = "improve_existing"
+kind = "feature"
+label = "Improve what already exists"
+version = "1"
+profile_format = 1
+recommended = true
+description = "For changing a system that people may already rely on. The AI assistant first records how it works now and what must not break, then changes it in small steps that can be undone."
+chosen = "`docs/developer/current-system.md` records how the system works today and what must not break, and `docs/developer/change-plan.md` lists small changes, each with a check and a way back."
+requires = ["state:existing"]
+must_fill = ["docs/developer/current-system.md", "docs/developer/change-plan.md"]
+questions = [
+  "What should be better when this is done, and how will you notice or measure it?",
+  "Who uses the system now, and what must keep working while it changes?",
+]
+conventions = [
+  "Study the system before changing it: read the code, run it where that is safe, and fill in `docs/developer/current-system.md`. Mark each finding CONFIRMED (seen in the code or by running it) or ASSUMED.",
+  "Run the existing checks before the first change and record the result as the baseline. Without a baseline, do not claim that a failure was already there.",
+  "Before changing behaviour, add a test, or a written manual check, that captures how it works now.",
+  "Make one small change at a time from `docs/developer/change-plan.md`. Say how to undo it, check everything under Must not break, and show the owner before starting the next.",
+]
+donts = [
+  "Don't rewrite, reformat, rename or upgrade working parts that the current change does not need.",
+  "Never test on the live system or on the only copy of real data. Use a copy, and ask the owner first.",
+  "Don't remove code or settings only because they look unused; find out what they are for, or ask.",
+]
+qa = [
+  "Everything under Must not break in `docs/developer/current-system.md` still works",
+  "Results are at least as good as the recorded baseline",
+  "The way back in `docs/developer/change-plan.md` has been tried, not only written down",
+]
+
+[files]
+"docs/developer/current-system.md" = "v2/current-system.md"
+"docs/developer/change-plan.md" = "v2/change-plan.md"

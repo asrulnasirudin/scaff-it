@@ -1,0 +1,9 @@
+id = "step_by_step"
+kind = "guide_style"
+label = "Simple step by step"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+description = "Numbered steps, plain words and many pictures, for people who are new to this kind of product."
+chosen = "`AGENTS.md` asks for numbered steps in plain words, with a picture wherever people could get lost."
+conventions = ["Write the user guide as simple steps: one action in each numbered step, plain words, no assumed knowledge, and a picture wherever people could get lost. Say what they should see after each step."]

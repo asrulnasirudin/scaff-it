@@ -8,17 +8,18 @@ LAYERS_DIR = ROOT / "layers"
 TEMPLATES_DIR = ROOT / "templates"
 
 SUPPORTED_FORMAT = 1
-KIND_ORDER = ("base", "category", "platform", "target", "stack", "state", "ai", "distribution", "feature")
+KIND_ORDER = ("base", "category", "platform", "target", "stack", "state", "ai", "distribution", "privacy", "versioning", "guide",
+              "guide_when", "guide_style", "feature")
 ROLES = ("source", "tests", "build", "dist", "docs_user", "docs_dev", "assets", "ai", "legacy", "local", "research")
 ORIGINS = ("scaffolded", "tool_created", "committed")
 
 ALLOWED_KEYS = {
-    "id", "kind", "label", "version", "profile_format", "description", "hidden", "ask_version", "default",
+    "id", "kind", "label", "version", "profile_format", "description", "hidden", "ask_version", "ask_name", "last", "group", "offers", "quick_asks", "system", "suits", "suggest_undecided", "package_ecosystems", "default",
     "chosen", "first_session", "recommended",
     "requires", "conflicts", "implies", "recommends", "auto_when",
     "roles", "dirs", "files", "remove", "ignore", "qa", "questions", "commands", "conventions",
     "donts", "warnings", "recommendations", "must_fill", "protected_paths",
-    "security", "toolchain", "distribution", "json_merge",
+    "security", "toolchain", "distribution", "versioning", "json_merge",
 }
 SECURITY_KEYS = {"secret", "local_only", "private", "generated", "watch", "large_file_warn_mb"}
 
@@ -69,14 +70,30 @@ def _load_one(path, kind_dir):
     bad = sorted(set(data.get("security", {})) - SECURITY_KEYS)
     if bad:
         raise LayerError(f"{where}: unknown security key(s) {', '.join(bad)}")
-    for key in ("description", "chosen", "first_session"):
+    for key in ("description", "chosen", "first_session", "system"):
         if not isinstance(data.get(key, ""), str):
             raise LayerError(f"{where}: {key} must be text")
     if not isinstance(data.get("recommended", False), bool):
         raise LayerError(f"{where}: recommended must be true or false")
+    for key in ("ask_name", "last", "suggest_undecided"):
+        if not isinstance(data.get(key, False), bool):
+            raise LayerError(f"{where}: {key} must be true or false")
     auto = data.get("auto_when", [])
     if not isinstance(auto, list) or not all(isinstance(r, str) and ":" in r for r in auto):
         raise LayerError(f"{where}: auto_when must be a list of 'kind:id' entries")
+    group = data.get("group", [])
+    if not isinstance(group, (str, list)) or not all(isinstance(g, str) for g in group):
+        raise LayerError(f"{where}: group must be text or a list of texts")
+    asks, offers = data.get("quick_asks", []), data.get("offers", [])
+    if not isinstance(asks, list) or not all(k in KIND_ORDER for k in asks):
+        raise LayerError(f"{where}: quick_asks must be a list of kinds")
+    if not isinstance(offers, list) or not all(isinstance(r, str) and ":" in r for r in offers):
+        raise LayerError(f"{where}: offers must be a list of 'kind:id' entries")
+    suits = data.get("suits", [])
+    if not isinstance(suits, list) or not all(isinstance(r, str) and ":" in r for r in suits):
+        raise LayerError(f"{where}: suits must be a list of 'kind:id' entries")
+    if not isinstance(data.get("versioning", {}), dict):
+        raise LayerError(f"{where}: versioning must be a table")
     contributions = data.get("json_merge", {})
     if not isinstance(contributions, dict):
         raise LayerError(f"{where}: json_merge must be a table of file paths to objects")
@@ -106,7 +123,14 @@ def load_catalog(layers_dir=LAYERS_DIR):
 
 
 def layers_of(catalog, kind, include_hidden=False):
-    return [l for l in catalog.values() if l.kind == kind and (include_hidden or not l.hidden)]
+    """Layers of one kind; catch-all choices (`last`) come after the specific ones."""
+    found = [l for l in catalog.values() if l.kind == kind and (include_hidden or not l.hidden)]
+    return sorted(found, key=lambda l: bool(l.data.get("last")))
+
+
+def is_recommended(layer, selected):
+    """Recommended for everyone, or by one of the selected layers."""
+    return bool(layer.data.get("recommended")) or any(layer.ref in s.data.get("recommends", []) for s in selected)
 
 
 def requirement_met(req, selected_refs):

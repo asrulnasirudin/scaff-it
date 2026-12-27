@@ -1,6 +1,6 @@
 # AI features
 
-How this product uses AI models. Fill in the TO CONFIRM entries before building AI features.
+How this product uses AI models. Answer every entry still to be confirmed before building AI features.
 
 ## Models and providers
 - Provider and model: TO CONFIRM

@@ -1,0 +1,10 @@
+id = "none"
+kind = "privacy"
+label = "No"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:generic"]
+last = true
+description = "It never collects, saves or sends anything about people: no accounts, contact forms, visitor statistics or uploads."
+chosen = "`AGENTS.md` tells the AI assistant to stop and ask you before adding anything that would collect information about people."
+donts = ["This project is not meant to handle information about people. Before adding accounts, forms, visitor statistics, crash reports or anything else that collects it, stop and ask the owner; the privacy documents must be added first."]

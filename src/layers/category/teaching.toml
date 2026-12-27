@@ -1,9 +1,11 @@
 id = "teaching"
 kind = "category"
-label = "Teaching module"
+label = "Lessons or course book"
 version = "1"
 profile_format = 1
-description = "Lessons, a course, or training materials that help someone learn a subject."
+group = ["stories", "academic"]
+recommends = ["stack:no_code", "versioning:simple"]
+description = "Lessons, a course, a course book, or training materials that help someone learn a subject."
 chosen = "The specification asks about learners and outcomes, and `modules/` holds learning objectives plus a template module with outline, notes, exercises and quiz."
 conflicts = ["target:*"]
 must_fill = ["modules/learning-objectives.md"]

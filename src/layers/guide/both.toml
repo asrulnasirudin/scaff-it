@@ -1,0 +1,9 @@
+id = "both"
+kind = "guide"
+label = "PDF and web page"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:simulation|category:cad|category:generic"]
+description = "Both kinds, made from the same text so they always say the same thing."
+chosen = "Your AI assistant writes the guide in `docs/user/guide.md` and makes `docs/user/guide.html` and `docs/user/guide.pdf` from it."
+conventions = ["Make `docs/user/guide.html` and `docs/user/guide.pdf` from `docs/user/guide.md`, always both together. The web page opens without an internet connection and loads nothing from other websites. For the PDF, use a tool that is already there if you can, and ask before installing one. Open both and check every page. Do not publish them without the owner's approval."]

@@ -10,15 +10,17 @@ For advanced commands below, replace **python src/new_project.py** with **Scaff 
 
 ## The setup window
 
-The setup window walks you through a new project one page at a time: your project, what you are making, how it will be built, your AI coding tools, and extras. Every option has a short description; point at it and the panel on the right explains what it will do to your project. Links under **What's this?** explain terms such as Git, commit or prompt injection. Recommended choices are marked, and *Undecided* is always safe when you are not sure.
+The first screen offers **Quick setup** (a few questions, with suggested answers for the rest), **Full setup** (every question), adding Scaff It to an existing project, or updating a project made with it. See [Quick or full setup](#quick-or-full-setup).
 
-Nothing is written until the review page, which lists each choice in plain words and every file to be created. After creating the project, the window shows how to open it in your AI tool and a first message to send (with a Copy button), which asks the assistant to interview you and fill in `PROJECT_SPEC.md`.
+The window asks one question at a time. The question, a short explanation and the buttons are on the left; the answers are cards on the right. Click a card to choose it, or its **+** to read what it means and what it adds to your project without choosing it. Links under the question explain terms such as Git, commit or prompt injection. **Next** is grey until the question is answered, then turns green; click it while it is grey to see what is missing. On the questions you are asked, recommended choices are marked but never chosen for you, and *Undecided*, *None yet* and *No extras* are always fine. With the keyboard, use Tab and the arrow keys to move, Space to choose, and the right arrow to open a card.
 
-The window can also add Scaff It to an existing project or update a project made with Scaff It. **Open the text menu** on the first page starts the full text menu for code checks and changelogs. From Python source, open the window with `python src/setup_window.py`. With the portable app, `Scaff It.exe --menu` opens the text menu directly.
+Nothing is written until the review page, which lists each choice in plain words and every file to be created. Open a row and choose **Change** to edit an answer. Sharing and change history start with sensible settings and are changed there too. After creating the project, the window shows how to open it in your AI tool and a first message to send (with a Copy button), which asks the assistant to interview you and fill in the project documents. The text menu and command line print the same message when they finish.
+
+**About** says why Scaff It was built and who made it. **Open the text menu** on the first page starts the full text menu for code checks and changelogs. From Python source, open the window with `python src/setup_window.py`. With the portable app, `Scaff It.exe --menu` opens the text menu directly.
 
 ## START-HERE.md
 
-Every new project includes `START-HERE.md`. It records each choice you made and what it means, how to open the project in your AI tools, the first message to send, habits for working with an assistant day to day, what the safety rules protect, and a glossary. Recommended extras you skipped are listed with how to add them later. AI assistants read it too.
+Every new project includes `START-HERE.md`. It records each choice you made and what it means, how to open the project in your AI tools, the first message to send, habits for working with an assistant day to day, how to switch to another assistant, what the safety rules protect, and a glossary. Recommended extras you skipped are listed with how to add them later. AI assistants read it too.
 
 ## Run from Python source
 
@@ -28,14 +30,14 @@ Run from the repository folder with Python 3.11 or newer:
 python src/new_project.py
 ```
 
-Choose the project name and parent folder, then answer questions about the category, target platform, host application, technology stack, AI tools, distribution, optional features, and Git. Choose an undecided stack when appropriate. Tool installation is optional and requires a separate opt-in.
+Choose the project name and parent folder, then answer questions about the kind of project, where people will use it, the host program, technology, AI tools, information about people, version numbers, user guide, extras, credits, and Git. Add `--quick` to be asked only the essentials. Choose an undecided technology when appropriate. Tool installation is optional and requires a separate opt-in.
 
-Review the proposed tree and security summary. Choose C to create, M to modify an answer, B to revisit the last question, or X to cancel. Cancelling writes nothing. Missing flag values are asked interactively even when `--yes` is supplied.
+Review the proposed tree and security summary. Choose C to create, M to modify an answer, B to revisit the last question, or X to cancel. Cancelling writes nothing. Missing flag values are asked interactively even when `--yes` is supplied; `--quick` uses the suggested answers for most of them.
 
 Preview an example without creating it (the parent folder is an example relative location):
 
 ```powershell
-python src/new_project.py "Demo" --description "Example project" --out ../projects --category tool --platform windows --target none --stack python --state new --ai codex --distribution none --features none --no-git --dry-run
+python src/new_project.py "Demo" --description "Example project" --out ../projects --category tool --platform windows --target none --stack python --state new --ai codex --distribution none --features none --no-git --quick --dry-run
 ```
 
 Remove `--dry-run` to review and create. Add `--yes` only when you intentionally want to bypass the confirmation menu. See `python src/new_project.py --help` for all flags.
@@ -49,6 +51,157 @@ After creation, open the generated PROJECT_SPEC.md and fill its outstanding requ
 Profiles describe target technologies; their presence does not certify a particular tool installation or host version. Optional lint setup and installation are supported below; general existing-project migration is not supported. This scaffolder is distributed under MIT, copyright 2026 Kriio Works. Include its LICENSE when sharing the source; separately downloaded tools retain their own licenses.
 
 ## Understanding the choices
+
+To make an extension or plugin for a program that is not listed, choose **Other program** and type its name and version (on the command line: `--target "other_program=Maya@2027"`). Scaff It has no built-in knowledge of that program. It adds `docs/developer/host-program.md`, which the AI interview fills in with the official documentation, how to install and test an add-on, and its limits. Assistants must confirm each feature there or mark it UNVERIFIED, and start with the smallest add-on that loads.
+
+If you know what you want to build with and it is not listed, choose **Other technology** and type its name (on the command line: `--stack "other_technology=Next.js 16"`). It works the same way, using `docs/developer/technology.md`. Creative projects and teaching modules can choose **No programming needed**. If you are still exploring, keep **Undecided** and let the AI interview help you choose.
+
+### Quick or full setup
+
+**Quick setup** asks for the name, the kind of project, the AI tools you use, and anything that cannot be guessed, such as Windows or macOS for a computer app. Everything else gets a suggested answer. The review shows all of them, and you can change any before the project is created. On the command line, add `--quick`.
+
+**Full setup** asks every question.
+
+### Information about people
+
+For apps, websites, web apps, games, extensions and undecided projects, setup asks whether the project handles information about people, such as names, emails, orders or visitor statistics. Unless you answer **No**, the project gets:
+
+- `docs/developer/data-inventory.md`: what is collected, why, where it is stored, who sees it and when it is deleted. Complete this before building.
+- `docs/developer/privacy-checklist.md`: steps to prepare for PDPA, GDPR and similar laws, with links to official regulators.
+- `docs/developer/privacy-notice.md`: a draft notice for your users.
+
+**Sensitive details**, such as health, bank or ID details or anything about children, add stricter rules. To change the answer later, use `--update PROJECT --privacy basic`.
+
+The **Terms and licence** extra adds an outline for a EULA or terms of use, and a list of the licences of what you reuse.
+
+**These documents are not legal advice and do not prove that you follow the law.** Ask a qualified person to check them before launch.
+
+### Version numbers
+
+Setup asks how versions should be numbered and suggests a system that suits the project:
+
+| System | Example | Good for |
+| --- | --- | --- |
+| Semantic Versioning | 1.4.2 | Apps, tools, plugins and games |
+| Semantic Versioning with a build number | 1.4.2+57 | Phone apps |
+| Calendar versions | 2026.12.1 | Websites and anything updated often |
+| Simple numbers | 1, 2, 3 | Designs, videos, music, documents and courses |
+| My own system | Rev A, Rev B | A system your team or client already uses |
+| No version numbers | | A dated list of changes only |
+
+AI assistants raise the version after every successful build, or finished export, and update `VERSION`, `README.md`, `CHANGELOG.md` and any other file that shows it. They use `.agent/version.py`, which puts the old version back when a build fails. The project's `docs/developer/versioning.md` explains the rules.
+
+For a project made with an earlier version of Scaff It, choose a system with `--update PROJECT --versioning simple`, then have your assistant record the version it already has.
+
+### User guide
+
+For software, websites, games, simulations and CAD, setup asks whether your AI assistant should write a guide for the people who use the product: a **PDF**, a **web page**, both or none. If you want one, you also choose:
+
+- **When to update it:** when users would notice a change (recommended), after every successful build, or only when you ask.
+- **Tone and style:** friendly, simple step by step, professional, technical, or your own words.
+- **Language:** optional.
+
+The text is kept in `docs/user/guide.md`, and the PDF or web page is made from it. The assistant chooses the design. It may need an extra tool to make a PDF, and asks before installing one. To add a guide later, use `--update PROJECT --guide web`.
+
+### Credits and branding
+
+This step is optional. Type a creator or company name, and if you like a credit line, a website or contact, and brand colours. They are kept in `docs/developer/branding.md`, and the credit line appears in `README.md`. Put logo files in `branding/`. **These details become public if you publish the project.**
+
+### Choosing the kind of project
+
+Setup asks what kind of project you are planning, and then for the exact type:
+
+| Kind | Types |
+| --- | --- |
+| **Creative visuals and audio** | Graphics, video, 3D, screen design, social media, music |
+| **Creative writing** | Novel or story, script, social media, course book |
+| **Applications** | Computer app, mobile app, web app, game, plugin, command-line tool |
+| **Website** | Pages people mostly read |
+| **Academic and teaching** | Thesis, article or research, lessons |
+| **Engineering and simulation** | CAD or product design, simulation |
+| **Not sure yet** | A general starting folder |
+
+Social media, course books and other creative work appear under two kinds. Both lead to the same type.
+
+### Novels, stories and scripts
+
+**Novel or story** starts with `docs/developer/story-plan.md`, which also records how much the AI may do. `docs/developer/story-bible.md` keeps names, dates and facts consistent, and each chapter has a file in `manuscript/`.
+
+**Script or screenplay** starts with `docs/developer/script-plan.md` and tracks every scene in `docs/developer/scene-list.md`. Drafts are numbered in `script/`.
+
+You stay the author: AI assistants suggest changes to approved text and wait for your answer. Check what your publisher, producer or competition says about AI use.
+
+### Mobile apps
+
+**Mobile app** offers Android, and iPhone and iPad. Building for iPhone needs a Mac with Apple's Xcode, or an online build service. Scaff It has no ready-made technology rules for iPhone yet, so choose **Other technology** or **Undecided**. `docs/developer/store-checklist.md` lists what to prepare for the app stores.
+
+### Graphics and screen design
+
+**Graphics or illustration** starts with `docs/developer/design-brief.md`: the message, look, sizes, file formats and approval. Record every font and image in `docs/developer/asset-licences.md`, and find finished work in `exports/`.
+
+**UI/UX design or prototype** starts with `docs/developer/user-flows.md` (people, tasks and screens) and `docs/developer/design-system.md` (colours, type and components). Use a design program, or choose **Static HTML/CSS/JS** to have your AI assistant build pages people can click through. Complete `docs/developer/handover.md` before developers start. To build the real product afterwards, create an app or web app project.
+
+### Video and film
+
+**Video or film** starts with `docs/developer/video-brief.md` and a shot list in `docs/developer/shot-list.md`. Scripts, storyboards, graphics, subtitles and editing projects have their own folders. Large files go in `local/`:
+
+- `local/raw/` for original A-roll, B-roll and sound, which AI assistants are told never to change
+- `local/audio/` for voice-over, music and sound effects
+- `local/proxies/` for smaller editing copies, and `local/exports/` for drafts and final versions
+- `local/releases/` for signed permission forms, which AI assistants must not read
+
+**Back up `local/` yourself.** Git leaves it out, so it is not in the project history or on GitHub.
+
+### Music and audio
+
+**Music or audio** is for songs, albums, scores, podcasts and sound design. It starts with `docs/developer/music-brief.md`. `docs/developer/track-list.md` records the approved version of each track, and `docs/developer/credits-rights.md` records who did what, agreed shares and sample licences.
+
+Lyrics or scripts, notation, reference notes and artwork have their own folders. Sessions, original recordings, samples, stems, mixes and masters go in `local/`. As with video, **back up `local/` yourself**. Signed agreements go in `local/agreements/`, which AI assistants must not read.
+
+### Social media
+
+**Social media content** is for planning, writing and managing posts. It starts with `docs/developer/content-strategy.md`. `docs/developer/content-calendar.md` shows what goes out, where, when and who approved it, and each post has a folder in `posts/`. Agents prepare posts and replies; you approve and publish them, and never share account passwords. Photos and video go in `local/`, so back them up separately.
+
+### 3D, CAD and simulation
+
+- **3D model or scene** starts with `docs/developer/model-spec.md`: units, scale, detail limits, textures and export formats.
+- **CAD or product design** starts with `docs/developer/design-requirements.md`: dimensions, tolerances, materials, loads and how it is made. Record every version you send out in `docs/developer/release-record.md`.
+- **Simulation** starts with `docs/developer/simulation-plan.md`: the question, assumptions, inputs and accuracy. Compare its results with known answers in `docs/developer/validation.md`.
+
+AI assistants can be confidently wrong about sizes, strength and results. Have a qualified person check anything that could hurt someone or cause damage before you make it or rely on it.
+
+### Web apps and security
+
+Choose **Web app** when people sign in or save data, and **Website** for pages people mostly read. A web app starts with `docs/developer/web-app.md`: accounts and permissions, data, connections and hosting.
+
+Every software project gets basic security rules in `AGENTS.md`; websites and web apps get more. The **Security hardening** extra adds:
+
+- `docs/developer/security.md`, a security plan with a checklist that follows the [OWASP Top 10:2025](https://top10.owasp.org/2025/)
+- `docs/developer/launch-checklist.md`, for going live, regular upkeep and what to do in a breach
+- `SECURITY.md`, which tells people how to report a problem
+- `.github/dependabot.yml`, so GitHub proposes package updates once the project is there. Turn on Dependabot alerts in the repository settings too
+
+These lower the risk; they cannot make a product hack-proof. Get an independent security test before launching anything that handles payments, health data or a lot of personal data.
+
+### Improving or redesigning something that exists
+
+These are extras, so they work with any kind of project:
+
+- **Improve what already exists** appears when you add Scaff It to an existing project. The assistant studies the system first and fills in `docs/developer/current-system.md` (how it works, what must not break, a baseline and the backup) and `docs/developer/change-plan.md` (small changes, each with a check and a way back).
+- **Redesign or rebuild** is for replacing a system, in the same project or a new one. `docs/developer/redesign-plan.md` covers your rights to the original, what to keep, change or drop, and how to move over. Put reference copies in `local/original-system/`. Scaff It gives no legal advice; check that you may redesign something you do not own.
+
+If your project already has its own `AGENTS.md`, Scaff It keeps it, so the new rules are not added there. Ask your assistant to read the documents above and to copy the rules you want. An existing `.gitignore` is kept too: check that it ignores `local/` before you put anything there.
+
+### Writing and research projects
+
+**Writing or research** is for a thesis, article, paper or report. It is built to catch invented references:
+
+- The assistant records each source in `sources/sources.toml` with the exact supporting words, and cites it in the text as `[@source-id]`.
+- You open the source and confirm it with `python sources/check_sources.py --verify source-id`. This needs a real terminal window, so an assistant cannot normally answer for you.
+- `python sources/check_sources.py` fails until every cited source is complete and verified. It also runs as part of `verify.py`. Python 3.11 or newer is needed on your computer.
+- With the Enforced AI safety rules extra, supported tools also block changes to the verification record, the check and `data/raw/`.
+
+It reads Word (`.docx`), Markdown, LaTeX and text files in `manuscript/`. It cannot judge whether a source is reliable or supports the sentence, so read the cited passages yourself before submitting.
 
 Every listed project category, platform, host program, technology, AI tool, delivery option, and optional extra includes a plain-language description. Technology choices explain what you can build with them. Choosing a technology records your plan; it does not install its tools.
 
@@ -77,14 +230,17 @@ The preview shows these files before creation. Installation is optional as descr
 
 Choose one or more AI tools: Claude Code, Codex, Antigravity, GitHub Copilot, Cursor or Windsurf. Every choice shares the same `AGENTS.md` instructions and `.agent/` project notes; each tool also gets files in the place it looks for them.
 
-**Ready-made workflows.** Four workflows live in `.agents/skills/`, with a copy in each selected tool's own folder (`.claude/skills/`, `.github/prompts/`, `.cursor/commands/`, `.windsurf/workflows/`). Codex and Antigravity read `.agents/skills/` directly.
+**Ready-made workflows.** Five workflows live in `.agents/skills/`, with a copy in each selected tool's own folder (`.claude/skills/`, `.github/prompts/`, `.cursor/commands/`, `.windsurf/workflows/`). Codex and Antigravity read `.agents/skills/` directly.
 
-- **start-session**: read the project notes, check Git, and summarize where things stand.
-- **checkpoint**: after finished work, run the checks and bring the checkpoint, decisions and plan up to date.
-- **handoff**: prepare everything the next session or another AI tool needs.
-- **spec-interview**: the AI asks you questions until `PROJECT_SPEC.md` is complete.
+- **start-session**: read the project notes, check Git and who worked last, and summarize where things stand.
+- **checkpoint**: after every finished task, run the checks and bring the checkpoint, decisions and plan up to date.
+- **handoff**: only when you switch to another assistant or session, prepare everything it needs. Ask for it before you switch; an assistant cannot tell that you are about to. `START-HERE.md` has the steps and messages to copy.
+- **security-audit**: look for security weaknesses in the code and settings and save the findings in `.agent/reviews/`, without changing anything. Use a different AI tool from the one that wrote the code if you can.
+- **spec-interview**: the AI asks you one question at a time until the project documents are complete: `PROJECT_SPEC.md`, plus the ones your choices add, such as the architecture notes, game design document, sitemap, style guide, learning objectives, AI features guide or AI threat model. It also writes the README's one-sentence description and offers to continue with optional documents. You can stop and continue later.
 
-**One command for every check.** `python .agent/verify.py` runs the project's code checks, the readiness check and the safety check, then prints one summary. A check whose tool is not installed is shown as SKIP, never as a pass. A new project reports a readiness failure until `PROJECT_SPEC.md` is filled in; that is intended.
+**Missed handoffs.** Assistants record who is working with `.agent/session.py`. When a new session starts, it checks whether the last assistant handed off and which files changed since. If something is missing, the assistant tells you and asks before it continues. The record, `.agent/session.json`, stays on your computer and out of Git, so it cannot see a handoff missed on another computer. Seeing changed files needs Git. Assistants run this check because their instructions say so; if one skips it, ask for the start-session workflow.
+
+**One command for every check.** `python .agent/verify.py` runs the project's code checks, the readiness check and the safety check, then prints one summary. A check whose tool is not installed is shown as SKIP, never as a pass. A new project reports a readiness failure until those documents are filled in; that is intended.
 
 **More optional extras.**
 

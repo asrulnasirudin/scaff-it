@@ -1,0 +1,9 @@
+id = "professional"
+kind = "guide_style"
+label = "Professional"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+description = "Clear, polite and neutral. Good for companies, clients and official products."
+chosen = "`AGENTS.md` asks for a clear, polite and neutral guide without jokes or slang."
+conventions = ["Write the user guide in a professional style: clear, polite and neutral, with consistent terms and no jokes or slang."]

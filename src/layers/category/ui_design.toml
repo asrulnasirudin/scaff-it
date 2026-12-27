@@ -1,0 +1,51 @@
+id = "ui_design"
+kind = "category"
+label = "UI/UX design or prototype"
+version = "1"
+profile_format = 1
+group = "visuals"
+recommends = ["feature:user_testing", "versioning:simple"]
+description = "Plan and design the screens of an app or website, and make a version people can click through before it is built."
+chosen = "`docs/developer/user-flows.md` covers the people, tasks and screens, `docs/developer/design-system.md` holds colours, type and components, and `docs/developer/handover.md` prepares the design for developers."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/user-flows.md", "docs/developer/design-system.md"]
+questions = [
+  "Who will use it, and what are the 3 most important things they need to get done?",
+  "What do you know about these people from talking to them, and what is a guess?",
+  "How realistic must the prototype be, and what decision will it help you make?",
+  "Which design program will you use, or should the AI assistant build clickable web pages?",
+]
+conventions = [
+  "Start from `docs/developer/user-flows.md`: every screen belongs to a step someone needs. Agree on simple layouts before adding colour and detail.",
+  "Use only the colours, sizes and components in `docs/developer/design-system.md`. Add a new one there first.",
+  "Design the empty, loading, error and success state of every screen, and its smallest and largest size.",
+  "Meet WCAG 2.2 level AA: contrast of at least 4.5:1 for text and 3:1 for large text and controls, targets of at least 24 by 24 CSS pixels, visible keyboard focus, and never colour alone to carry meaning.",
+  "Show the owner each group of screens and wait for approval before the next one.",
+  "Treat the prototype as something to try ideas with, not as finished software. List what is faked in `docs/developer/handover.md`.",
+]
+donts = [
+  "Never invent user research, quotations or test results. Mark a guess about people as ASSUMPTION until someone has checked it.",
+  "Never design screens that trick people, such as hidden costs, boxes ticked in advance or a cancel option that is hard to find.",
+  "Never copy another product's screens, icons or text, and never put real people's data in a prototype.",
+]
+qa = [
+  "Each main task can be finished from start to end in the prototype",
+  "Every screen has its empty, loading and error state",
+  "Contrast, keyboard use and target sizes have been measured, not judged by eye",
+  "Someone who did not design it has tried the main tasks, and the findings are recorded",
+  "`docs/developer/handover.md` is complete before developers start",
+]
+
+[roles]
+source = { path = "prototype", origin = "scaffolded", purpose = "The prototype, or links to it, and design files in progress." }
+tests = false
+assets = { path = "assets", origin = "scaffolded", purpose = "Icons, images, fonts and logos used in the design." }
+
+[dirs]
+"screens" = "Exported pictures of screens, for review and approval."
+
+[files]
+"docs/developer/user-flows.md" = "v2/cat-ui-flows.md"
+"docs/developer/design-system.md" = "v2/cat-ui-system.md"
+"docs/developer/handover.md" = "v2/cat-ui-handover.md"
+"docs/developer/asset-licences.md" = "v2/cat-asset-licences.md"

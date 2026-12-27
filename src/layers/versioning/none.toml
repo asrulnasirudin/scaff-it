@@ -1,0 +1,16 @@
+id = "none"
+kind = "versioning"
+label = "No version numbers"
+version = "1"
+profile_format = 1
+last = true
+description = "Keep a dated list of changes only. You can add version numbers later."
+chosen = "`CHANGELOG.md` keeps changes under dates, and the AI assistant does not add version numbers."
+conventions = ["This project does not use version numbers; do not add them. When the owner approves a finished result, move the pending entries in `CHANGELOG.md` under `## YYYY-MM-DD`, newest first, and keep an empty Unreleased section."]
+qa = ["Notable changes are recorded in `CHANGELOG.md`"]
+
+[versioning]
+name = "dated entries, no version numbers"
+
+[files]
+"CHANGELOG.md" = "v2/changelog-dated.md"

@@ -70,6 +70,7 @@ class AdapterSelection(Tmp):
     def test_feature_is_offered_only_with_an_ai_tool(self):
         feature = CATALOG["feature:agent_guardrails"]
         intake = Intake.__new__(Intake)
+        intake.cat = CATALOG
         intake.picks = {"ai": []}
         self.assertFalse(intake._plausible(feature))
         intake.picks = {"ai": ["codex"]}

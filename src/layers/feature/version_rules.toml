@@ -1,0 +1,19 @@
+id = "version_rules"
+kind = "feature"
+label = "Version rules"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["versioning:semantic|versioning:semantic_build|versioning:calendar|versioning:simple|versioning:own"]
+conventions = [
+  "Every successful build gets a new version. For work that is not software, a finished export counts as a build. A failed build, or a rebuild without changes, keeps the old number.",
+  "Update the version everywhere in the same step: `VERSION`, `README.md`, every other file or document that shows it, and a dated entry in `CHANGELOG.md`. Follow `docs/developer/versioning.md`.",
+  "When you hand over a build, give its version together with its path.",
+]
+donts = ["Never reuse or lower a version number, change the version system, or invent a version, date or change."]
+qa = ["The latest build, `VERSION`, `README.md` and the newest `CHANGELOG.md` entry all show the same version"]
+
+[files]
+"VERSION" = "v2/version.txt"
+"CHANGELOG.md" = "v2/changelog-versioned.md"
+"docs/developer/versioning.md" = "v2/versioning.md"

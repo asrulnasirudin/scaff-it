@@ -1,0 +1,48 @@
+id = "model_3d"
+kind = "category"
+label = "3D model or scene"
+version = "1"
+profile_format = 1
+group = "visuals"
+recommends = ["stack:no_code", "feature:local_assets", "versioning:simple"]
+description = "Characters, props, buildings, environments or product pictures made in 3D, for games, film, pictures or the web."
+chosen = "`docs/developer/model-spec.md` sets units, scale, detail limits, textures and export formats before modelling, and `docs/developer/asset-licences.md` records where every model and texture came from."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/model-spec.md"]
+questions = [
+  "What will be modelled, and how close will people see it?",
+  "Where will it be used (game engine, film, still pictures, web, 3D printing), and what limits does that place set?",
+  "Which program and version will you use, and which file formats must it deliver?",
+  "Will anything move, and if so, what and how?",
+]
+conventions = [
+  "Follow the units, scale, axes, naming and limits in `docs/developer/model-spec.md`. Agree on a simple blocked-out version before adding detail.",
+  "Keep editable scenes in `work/` with a version number; never overwrite an approved version. Put finished files in `exports/`.",
+  "Record every model, texture, scan, font and AI-generated item in `docs/developer/asset-licences.md` before using it.",
+  "Test one small object all the way to where it will be used before making the rest.",
+  "Report polygon counts, texture sizes and dimensions as measured in the program, never estimated.",
+  "Show the owner pictures from several angles, with a known object for scale, and wait for approval before adding detail.",
+]
+donts = [
+  "Never say a model or render looks right without opening it. If you cannot view it, say so and ask the owner to check.",
+  "Never use a downloaded model, texture or scan without a licence that allows this use.",
+  "Never apply destructive steps, such as merging, reducing or baking, to the only copy.",
+]
+qa = [
+  "Size, axes and origin are correct after import into the place it will be used",
+  "Polygon counts and texture sizes are within the limits in `docs/developer/model-spec.md`",
+  "No missing textures, flipped faces, unwanted holes or overlapping surfaces",
+  "Every outside asset is listed in `docs/developer/asset-licences.md` and allowed for this use",
+]
+
+[roles]
+source = { path = "work", origin = "scaffolded", purpose = "Editable scenes and versions in progress." }
+tests = false
+assets = { path = "assets", origin = "scaffolded", purpose = "Textures, supplied models and references." }
+
+[dirs]
+"exports" = "Finished models and pictures, checked where they will be used."
+
+[files]
+"docs/developer/model-spec.md" = "v2/cat-3d-spec.md"
+"docs/developer/asset-licences.md" = "v2/cat-asset-licences.md"

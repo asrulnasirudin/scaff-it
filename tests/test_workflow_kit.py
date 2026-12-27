@@ -11,14 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(ROOT))
 
-from scaffolder import update  # noqa: E402
+from scaffolder import guide, update  # noqa: E402
 from scaffolder.apply import ApplyError, apply  # noqa: E402
 from scaffolder.layers import load_catalog  # noqa: E402
 from scaffolder.resolve import Choices, ResolveError, resolve  # noqa: E402
 
 CATALOG = load_catalog()
 NEW = ROOT / "new_project.py"
-SKILLS = ("start-session", "checkpoint", "handoff", "spec-interview")
+SKILLS = ("start-session", "checkpoint", "handoff", "spec-interview", "security-audit")
 
 
 def choices(ai=("codex",), features=(), stack=()):
@@ -104,6 +104,64 @@ class Workflows(Tmp):
         self.assertIn("ai:cursor_guard", res.implied)
         res = resolve(choices(ai=["github_copilot", "windsurf"], features=["agent_guardrails"]), CATALOG, self.tmp)
         self.assertIn("content exclusion", " ".join(res.warnings))
+
+    def test_interview_covers_every_document_the_readiness_check_requires(self):
+        expected = {"app": "docs/developer/architecture.md", "creative": "docs/developer/style-guide.md",
+                    "game": "design/gdd.md", "teaching": "modules/learning-objectives.md",
+                    "website": "docs/developer/sitemap.md"}
+        for category, document in expected.items():
+            with self.subTest(category=category):
+                c = choices(features=["ai_features"])
+                c.picks["category"] = [category]
+                c.picks["platform"] = ["web" if category == "website" else "windows"]
+                res = resolve(c, CATALOG, self.tmp)
+                for required in ("PROJECT_SPEC.md", document, "docs/developer/ai-features.md",
+                                 "docs/developer/ai-threat-model.md"):
+                    self.assertIn(f"'{required}'", res.files[".agent/check.py"])
+                    for guidance in (".agents/skills/spec-interview/SKILL.md", ".agents/skills/start-session/SKILL.md",
+                                     "START-HERE.md", "AGENTS.md"):
+                        self.assertIn(f"`{required}`", res.files[guidance], guidance)
+                    # An introduction that names the marker would keep the check failing after every answer.
+                    introduction = res.files[required].split("\n## ")[0]
+                    self.assertNotIn("TO CONFIRM", introduction, required)
+                    self.assertNotIn("TODO", introduction, required)
+
+    def test_interview_only_names_documents_the_project_has(self):
+        skill = resolve(choices(), CATALOG, self.tmp).files[".agents/skills/spec-interview/SKILL.md"]
+        self.assertIn("in this order: `PROJECT_SPEC.md`.", skill)
+        self.assertIn("one question at a time", skill)
+
+    def test_command_line_ends_with_the_interview_message(self):
+        flags = ("--category", "tool", "--platform", "windows", "--stack", "none", "--ai", "codex",
+                 "--distribution", "none", "--features", "none", "--yes")
+        r = cli("Demo", *flags, "--no-git", "--out", str(self.tmp))
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertIn(f"\n{guide.STARTER_PROMPT}\n", r.stdout)
+        legacy = self.tmp / "Legacy"
+        legacy.mkdir()
+        r = cli("--scaffold-existing", str(legacy), *flags)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        self.assertIn(f"\n{guide.STARTER_PROMPT}\n", r.stdout)
+
+    def test_start_here_explains_switching_assistants(self):
+        text = resolve(choices(), CATALOG, self.tmp).files["START-HERE.md"]
+        for expected in ("## Switching to another assistant", "Run the handoff workflow",
+                         "Run the start-session workflow", "in this same project folder", "Forgot to hand off", "Only when you switch"):
+            self.assertIn(expected, text)
+        self.assertNotIn("@@", text)
+        c = choices()
+        c.git, c.git_workflow = True, "parallel_agents"
+        self.assertIn("the working folder that holds the unfinished task",
+                      resolve(c, CATALOG, self.tmp).files["START-HERE.md"])
+        # Without an AI tool there are no handoff workflows to point to.
+        self.assertNotIn("Switching to another assistant",
+                         resolve(choices(ai=[]), CATALOG, self.tmp).files["START-HERE.md"])
+
+    def test_agents_give_build_paths_and_preview_visual_changes(self):
+        for ai in (["codex"], []):
+            text = resolve(choices(ai=ai), CATALOG, self.tmp).files["AGENTS.md"]
+            self.assertIn("latest build or file to open", text)
+            self.assertIn("show the owner a preview", text)
 
     def test_spec_and_plan_ask_for_acceptance_criteria(self):
         res = resolve(choices(), CATALOG, self.tmp)

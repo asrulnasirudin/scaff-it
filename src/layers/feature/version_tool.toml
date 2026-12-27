@@ -1,0 +1,16 @@
+id = "version_tool"
+kind = "feature"
+label = "Version tool"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:version_rules", "ai:agent_workspace"]
+conventions = [
+  "Make every build you give the owner through the version tool: `python .agent/version.py @@VERSION_USAGE@@` (@@VERSION_USAGE_HELP@@). It updates the version everywhere, runs the build, and puts the old version back if the build fails. Never edit version numbers by hand.",
+  "When another file or document shows the version, add it once with `python .agent/version.py track PATH \"TEXT AROUND {version}\"`, so it is updated too.",
+]
+commands = ["python .agent/version.py"]
+
+[files]
+".agent/version.py" = "v2/agent-version.py"
+".agent/version-files.json" = "v2/version-files.json"

@@ -73,10 +73,12 @@ def preview(res, target_state="empty", out=None):
     p(f"\nPROJECT:   {ch.name}" + (f" - {ch.description.strip()}" if ch.description.strip() else ""))
     p(f"Location:  {res.root}")
     for label, kind in (("Category", "category"), ("Platform", "platform"), ("Host", "target"),
-                        ("Stack", "stack"), ("AI", "ai"), ("Distribution", "distribution")):
+                        ("Stack", "stack"), ("AI", "ai"), ("Distribution", "distribution"),
+                        ("Privacy", "privacy"), ("Versions", "versioning"), ("Guide", "guide")):
         names = [l.label for l in res.layers if l.kind == kind and not l.hidden]
         p(f"{label + ':':<11}" + (", ".join(names) if names else ("undecided" if kind == "stack" else "none")))
-    feats = [l.label for l in res.layers if l.kind == "feature"]
+    p("Made by:   " + (ch.brand.get("name") or "not given"))
+    feats = [l.label for l in res.layers if l.kind == "feature" and not l.hidden]
     p("Extras:    " + (", ".join(feats) if feats else "none"))
     git_status = (f"initialise on main, workflow {ch.git_workflow}, first commit "
                          + ("YES (after the safety check)" if ch.first_commit else "no (you decide later)")

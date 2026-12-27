@@ -81,14 +81,15 @@ class StartHere(Tmp):
         text = resolve(choices(), CATALOG, self.tmp).files["START-HERE.md"]
         self.assertIn("Recommended, but not chosen", text)
         self.assertIn("**Enforced AI safety rules:**", text)
-        chosen = resolve(choices(features=("agent_guardrails",)), CATALOG, self.tmp).files["START-HERE.md"]
+        self.assertIn("**Security hardening:**", text)
+        chosen = resolve(choices(features=("agent_guardrails", "security_hardening")), CATALOG, self.tmp).files["START-HERE.md"]
         self.assertNotIn("Recommended, but not chosen", chosen)
 
     def test_projects_without_ai_tools_get_general_guidance(self):
         text = resolve(choices(ai=()), CATALOG, self.tmp).files["START-HERE.md"]
         self.assertIn(guide.NO_AI_FIRST_SESSION, text)
         self.assertNotIn(".agent/CHECKPOINT.md", text)
-        self.assertNotIn("Recommended, but not chosen", text)  # its requirement (an AI tool) is not met
+        self.assertNotIn("**Enforced AI safety rules:**", text)  # its requirement (an AI tool) is not met
 
     def test_starting_point_is_not_repeated_in_the_summary(self):
         rows = guide.choice_summary(resolve(choices(), CATALOG, self.tmp).layers)
@@ -123,6 +124,20 @@ class WizardLogic(Tmp):
         plan = w.plan()  # the AI page was never answered
         self.assertTrue(plan.ok, plan.problems)
         self.assertNotIn("agent_guardrails", w.picks["feature"])
+
+    def test_questions_follow_the_answers_and_ask_again_when_one_stops_fitting(self):
+        w = self.wizard()
+        self.assertEqual(w.next_unanswered(), "group")
+        for kind, ids in (("category", ["app"]), ("platform", ["windows"]), ("stack", ["winui3"]), ("ai", []),
+                          ("privacy", ["none"]), ("versioning", ["semantic"]), ("guide", ["none"]), ("feature", [])):
+            w.answer(kind, ids)
+        self.assertIsNone(w.next_unanswered())
+        self.assertNotIn("target", w.questions())
+        w.answer("category", ["extension"])
+        self.assertEqual(w.next_unanswered(), "target")
+        w.answer("target", ["blender"])
+        self.assertEqual(w.next_unanswered(), "stack")
+        self.assertEqual(Wizard("update", CATALOG).questions(), ["project", "review"])
 
     def test_host_program_is_asked_only_when_it_applies(self):
         w = self.wizard()
@@ -219,46 +234,229 @@ class SetupWindowRun(Tmp):
         self.errors = []
         self.app.report_error = lambda title, text: self.errors.append(text)
 
-    def test_every_page_renders_and_a_project_is_created(self):
+    def pick(self, *labels):
+        """Answer the current question by its card titles, then go on."""
+        for label in labels:
+            self.app.choose([o.label for o in self.app.shown].index(label))
+        self.app.go_next()
+
+    def green(self):
+        return self.app.next_button.cget("style") == "Green.TButton"
+
+    def start_new(self, name="Window Demo"):
+        self.pick("Full setup")
+        self.app.first_field.variable.set(name)
+        self.app._typed("parent", str(self.tmp))
+        self.app.go_next()
+
+    def to_review(self):
+        self.start_new()
+        self.pick("Applications")
+        self.pick("Command-line tool or library")
+        self.pick("Windows")
+        self.pick("Undecided")
+        self.pick("Claude Code")
+        self.pick("Semantic Versioning (1.4.2)")
+        self.pick("No user guide")
+        self.pick("Enforced AI safety rules")
+        self.assertEqual((self.app.page, self.app.next_button.cget("text")), ("branding", "Skip for now"))
+        self.app.go_next()
+        self.assertEqual(self.app.page, "review")
+
+    def row(self, title):
+        return next(c for c in self.app.cards if c["title"] == title)
+
+    def test_every_page_needs_an_answer_and_a_project_is_created(self):
         app = self.app
+        self.assertEqual(app.page, "welcome")
+        self.assertFalse(self.green(), "nothing is chosen in advance")
         app.go_next()
-        self.assertEqual(app.page, "project")
+        self.assertEqual(app.page, "welcome")
+        self.pick("Full setup")
+        self.assertEqual((app.page, self.green()), ("project", False))
         app.go_next()
         self.assertEqual(app.page, "project", "a name is required")
         self.assertIn("name", app.status.cget("text"))
-        app.wizard.name, app.wizard.parent = "Window Demo", str(self.tmp)
+        app._typed("parent", str(self.tmp))
+        app.first_field.variable.set("Window Demo")
+        self.assertTrue(self.green())
+        self.assertIn("Window-Demo", app.preview.text())
         app.go_next()
-        app.go_next()
-        self.assertEqual(app.page, "making", "a category is required")
-        app.wizard.set_pick("category", ["tool"])
-        app.go_next()
-        self.assertEqual(app.page, "making", "a platform is required")
-        self.assertIn("place", app.status.cget("text"))
-        app.wizard.set_pick("platform", ["windows"])
-        for expected in ("building", "ai", "extras"):
+        for page, answer in (("group", "Applications"), ("category", "Command-line tool or library"), ("platform", "Windows"),
+                             ("stack", "Undecided"), ("ai", "Claude Code"),
+                             ("versioning", "Semantic Versioning (1.4.2)"), ("guide", "No user guide"),
+                             ("feature", "No extras")):
+            self.assertEqual((app.page, self.green()), (page, False))
             app.go_next()
-            self.assertEqual(app.page, expected)
-        app.more = True
-        app.render()
-        app.go_next()
-        self.assertEqual(app.page, "review")
+            self.assertEqual(app.page, page, f"{page} needs an answer")
+            self.assertTrue(app.status.cget("text"))
+            self.pick(answer)
+        app.go_next()                                         # credits are optional
+        self.assertEqual((app.page, self.green()), ("review", True))
         self.assertEqual(app.next_button.cget("text"), "Create project")
+        self.assertFalse((self.tmp / "Window-Demo").exists(), "nothing is written before the review is accepted")
+        for n in range(len(app.cards)):
+            app.expand(n)
+        app.wizard.git = False
+        app.plan = app.wizard.plan()
         app.go_next()
         self.assertEqual(self.errors, [])
         self.assertEqual(app.page, "done")
         self.assertTrue((self.tmp / "Window-Demo" / "START-HERE.md").is_file())
+        for n in range(1, len(app.cards)):
+            app.expand(n)
         app.copy_prompt()
         self.assertEqual(self.tk.clipboard_get(), guide.STARTER_PROMPT)
 
-    def test_side_panel_explains_the_hovered_choice(self):
-        self.app._explain_layer("ai", "claude_code")
-        self.assertEqual(self.app.side_title.cget("text"), "Claude Code")
-        self.assertIn("CLAUDE.md", self.app.side_effect.cget("text"))
+    def test_open_card_explains_the_choice_without_choosing_it(self):
+        from scaffolder.tooling.look import Paragraph
+        self.start_new()
+        self.pick("Website")
+        self.pick("Web browser")
+        self.pick("Undecided")
+        app = self.app
+        app.expand([o.label for o in app.shown].index("Claude Code"))
+        text = " ".join(w.text() for w in app.cards[app.open]["body"].winfo_children() if isinstance(w, Paragraph))
+        self.assertIn("CLAUDE.md", text)
+        self.assertFalse(app.draft)
+        self.assertFalse(self.green())
 
-    def test_update_mode_has_fewer_pages(self):
-        self.app.mode.set("update")
-        self.app._mode_changed()
-        self.assertEqual(self.app.pages, ("welcome", "project", "review", "done"))
+    def test_none_and_real_answers_exclude_each_other(self):
+        self.start_new()
+        self.pick("Website")
+        self.pick("Web browser")
+        self.pick("Undecided")
+        app, labels = self.app, [o.label for o in self.app.shown]
+        app.choose(labels.index("Codex"))
+        app.choose(labels.index("Claude Code"))
+        self.assertEqual(sorted(app.draft), ["claude_code", "codex"])
+        app.choose(labels.index("None yet"))
+        self.assertEqual(app.draft, [""])
+        app.choose(labels.index("Codex"))
+        self.assertEqual(app.draft, ["codex"])
+        app.choose(labels.index("Codex"))
+        self.assertFalse(self.green())
+
+    def test_back_keeps_answers(self):
+        self.start_new()
+        self.pick("Website")
+        self.app.go_back()
+        self.assertEqual((self.app.page, self.app.draft), ("group", ["web"]))
+        self.app.go_back()
+        self.assertEqual(self.app.first_field.get(), "Window Demo")
+
+    def test_changing_an_answer_returns_to_the_review(self):
+        app = self.app
+        self.to_review()
+        app.change("ai")
+        app.go_back()
+        self.assertEqual(app.page, "review", "cancel leaves the answer alone")
+        app.change("ai")
+        self.pick("Codex")
+        self.assertEqual(app.page, "review")
+        self.assertIn("Codex", self.row("AI coding tools")["value"])
+        app.change("group")
+        self.pick("Applications")
+        self.assertEqual((app.page, app.draft), ("category", ["tool"]), "the type is asked again, with the old answer")
+        self.pick("Extension / plugin for a host application")
+        self.assertEqual(app.page, "target", "a new question that applies is asked first")
+        self.assertIsNone(app.back_button)
+        self.pick("Blender")
+        self.assertEqual(app.page, "privacy", "tools are not asked about people, extensions are")
+        self.pick("No")
+        self.assertEqual(app.page, "review")
+
+    def test_sharing_and_history_are_changed_from_the_review(self):
+        app = self.app
+        self.to_review()
+        self.assertEqual(self.row("Change history")["value"], "Git (simple)")
+        app.change("snapshot")
+        self.pick("Save a first snapshot")
+        self.assertTrue(app.plan.detail.choices.first_commit)
+        app.change("history")
+        self.pick("No change history")
+        self.assertEqual(self.row("Change history")["value"], "No Git")
+        self.assertFalse(app.plan.detail.choices.git or app.plan.detail.choices.first_commit)
+        app.change("distribution")
+        self.pick("Installer")
+        self.assertEqual(self.row("Sharing")["value"], "Installer")
+
+    def test_an_occupied_folder_keeps_create_grey(self):
+        (self.tmp / "Window-Demo").mkdir()
+        (self.tmp / "Window-Demo" / "notes.txt").write_text("mine", encoding="utf-8")
+        self.to_review()
+        self.assertFalse(self.green())
+        self.app.go_next()
+        self.assertEqual(self.app.page, "review")
+        self.assertEqual([p.name for p in (self.tmp / "Window-Demo").iterdir()], ["notes.txt"])
+
+    def test_adding_to_an_existing_project_then_updating_it(self):
+        app, project = self.app, self.tmp / "Mine"
+        project.mkdir()
+        (project / "README.md").write_text("my readme\n", encoding="utf-8")
+        self.pick("Add Scaff It to an existing project")
+        app.first_field.variable.set(str(project))
+        app.go_next()
+        self.pick("Website")
+        self.pick("Web browser")
+        self.pick("Undecided")
+        self.pick("None yet")
+        self.pick("Not sure yet")
+        self.pick("Calendar versions (2026.12.1)")
+        self.pick("No user guide")
+        self.pick("No extras")
+        app.go_next()
+        self.assertEqual(app.next_button.cget("text"), "Add files")
+        app.go_next()
+        self.assertEqual((app.page, self.errors), ("done", []))
+        self.assertEqual((project / "README.md").read_text(encoding="utf-8"), "my readme\n")
+        app.mode, app.start, app.page, app.draft = None, None, "welcome", None
+        app.show("welcome")
+        self.pick("Update a project made with Scaff It")
+        self.assertEqual(app.wizard.questions(), ["project", "review"])
+        app.first_field.variable.set(str(self.tmp))
+        self.assertFalse(self.green(), "only projects made with Scaff It can be updated")
+        app.first_field.variable.set(str(project))
+        app.go_next()
+        self.assertEqual(app.next_button.cget("text"), "Apply update")
+        app.go_next()
+        self.assertEqual((app.page, self.errors), ("done", []))
+
+    def test_terms_swap_the_help_text_and_back(self):
+        self.pick("Full setup")
+        before = self.app.help_text.text()
+        self.app.explain_term("project_spec")
+        self.assertIn(guide.load_glossary()["project_spec"][1].replace("`", ""), self.app.help_text.text())
+        self.app.explain_term("project_spec")
+        self.assertEqual(self.app.help_text.text(), before)
+
+    @unittest.skipUnless(sys.platform == "win32", "the still picture is Windows only")
+    def test_screen_changes_happen_behind_a_picture_that_always_goes_away(self):
+        still = self.app.still
+        self.tk.deiconify()
+        self.tk.update()
+        with still:
+            self.assertTrue(still.cover.winfo_viewable())
+            self.app.show("welcome")                          # a nested change keeps the same picture
+            self.assertTrue(still.cover.winfo_viewable())
+        self.assertFalse(still.cover.winfo_viewable())
+        with self.assertRaises(ValueError):
+            with still:
+                raise ValueError("a failure must not leave the window covered")
+        self.assertFalse(still.cover.winfo_viewable())
+        self.assertEqual(still.depth, 0)
+
+    def test_about_names_the_maker_and_closes(self):
+        self.app.show_about()
+        self.assertTrue(self.app._popup_open())
+        self.app.popup_close.invoke()
+        self.assertFalse(self.app._popup_open())
+
+    def test_window_never_opens_larger_than_the_screen(self):
+        px = self.app.px
+        for wide, tall in ((960, 540), (1366, 768), (2560, 1440)):
+            sizes = self.app.sizes(px(wide), px(tall))
+            self.assertTrue(sizes[0] <= px(wide) and sizes[1] < px(tall) and sizes[2] <= sizes[0] and sizes[3] <= sizes[1])
 
 
 if __name__ == "__main__":

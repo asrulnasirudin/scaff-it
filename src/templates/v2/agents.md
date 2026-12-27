@@ -10,7 +10,7 @@
 ## Files and what they answer
 - `PROJECT_SPEC.md`: what we are building.
 - `AGENTS.md` (this file): how to work.
-- `CHANGELOG.md`: notable changes and dated version history (Keep a Changelog / Semantic Versioning).
+- `CHANGELOG.md`: notable changes and dated version history (Keep a Changelog; versions: @@VERSIONING_LABEL@@).
 @@AGENT_FILES@@
 @@PRECEDENCE@@ Safety rules in this file always apply.
 

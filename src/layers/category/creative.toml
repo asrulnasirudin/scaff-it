@@ -1,9 +1,12 @@
 id = "creative"
 kind = "category"
-label = "Creative project"
+label = "Other creative work"
 version = "1"
 profile_format = 1
-description = "Work such as a video, book, music, artwork, or design. Choose this when the main result is creative work rather than an app."
+group = ["visuals", "stories"]
+last = true
+recommends = ["stack:no_code", "versioning:simple"]
+description = "Poetry, a game world, an event or other creative work that is not listed separately."
 chosen = "The specification asks about concept, tone, audience and final format, and `docs/developer/style-guide.md` holds the look and voice to keep consistent."
 conflicts = ["target:*"]
 must_fill = ["docs/developer/style-guide.md"]
