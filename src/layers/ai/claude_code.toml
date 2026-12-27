@@ -14,3 +14,4 @@ implies = ["ai:agent_workspace"]
 ".claude/skills/checkpoint/SKILL.md" = "v2/skill-checkpoint.md"
 ".claude/skills/handoff/SKILL.md" = "v2/skill-handoff.md"
 ".claude/skills/spec-interview/SKILL.md" = "v2/skill-spec-interview.md"
+".claude/skills/security-audit/SKILL.md" = "v2/skill-security-audit.md"

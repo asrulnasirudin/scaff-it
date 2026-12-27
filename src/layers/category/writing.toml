@@ -1,0 +1,61 @@
+id = "writing"
+kind = "category"
+label = "Writing or research"
+version = "1"
+profile_format = 1
+group = "academic"
+recommends = ["stack:no_code", "versioning:simple"]
+description = "A thesis, article, journal paper, report or research project, where facts and sources must be correct."
+chosen = "Every factual claim must cite an entry in `sources/sources.toml`. `sources/check_sources.py` fails when a source is missing or a person has not verified it, so invented references are caught."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/research-plan.md"]
+questions = [
+  "What is the research question or main argument, and what is new about it?",
+  "Who will read or assess it (journal, university, client), and what are their rules on length, format, citation style and use of AI?",
+  "What evidence will it use: published sources, your own data, or both?",
+  "Does it involve people, personal data or anything that needs ethics approval?",
+]
+conventions = [
+  "Cite every factual claim that is not common knowledge as `[@source-id]`, using an id from `sources/sources.toml`. If you have no source for it, write `[source needed]`; never fill the gap.",
+  "Add a source only after opening it in this session. Record the exact words that support the claim and where they are. Reading only an abstract or a search result does not count; say so in the entry's `note`.",
+  "Mark every number, table and figure from the project's own data with the file it comes from, as `[data: data/processed/results.csv]`, and keep the steps that produced it.",
+  "Keep evidence and interpretation apart: say when a sentence is your own reading, and report sources that disagree.",
+  "Run `python sources/check_sources.py` after every change to the text or the source list, and report its result as it is.",
+]
+donts = [
+  "Never invent or guess a source, author, title, year, DOI, link, page, quotation, participant, number or result. What you remember is not a source. If you cannot find something, say \"I could not find this\".",
+  "Never verify a source yourself: do not run `check_sources.py --verify`, and do not edit `sources/verified.json`. Only a person who has opened the source may do that.",
+  "Never change files in `data/raw/`, or leave out results because they do not fit the argument.",
+  "Never copy or closely reword someone's text without quotation marks and a citation.",
+]
+qa = [
+  "`python sources/check_sources.py` passes",
+  "A person has read each cited passage and agrees that it supports the sentence citing it",
+  "Every number matches the data file it names",
+  "Length, format, citation style and AI-use statement follow `docs/developer/research-plan.md`",
+]
+commands = ["python sources/check_sources.py"]
+protected_paths = ["sources/verified.json", "sources/check_sources.py", "data/raw"]
+
+[roles]
+source = { path = "manuscript", origin = "scaffolded", purpose = "The text itself, one file per chapter or section." }
+tests = false
+assets = { path = "figures", origin = "scaffolded", purpose = "Figures, tables and images used in the text." }
+local = { path = "local", origin = "scaffolded", purpose = "Local-only working material. Git-ignored; never committed." }
+
+[dirs]
+"data/raw" = "Original data exactly as collected. Never edited."
+"data/processed" = "Data prepared from `data/raw/`, with the steps that produced it."
+"local/source-files" = "Copies of articles and books (local only; most may not be shared)."
+"local/private-data" = "Data that could identify people (local only; AI tools never read it)."
+
+[files]
+"docs/developer/research-plan.md" = "v2/cat-writing-plan.md"
+"sources/README.md" = "v2/cat-writing-sources.md"
+"sources/sources.toml" = "v2/cat-writing-sources.toml"
+"sources/verified.json" = "v2/cat-writing-verified.json"
+"sources/check_sources.py" = "v2/check-sources.py"
+"local/README.md" = "v2/local-readme.md"
+
+[security]
+private = ["local/private-data"]

@@ -1,0 +1,30 @@
+id = "other_technology"
+kind = "stack"
+label = "Other technology"
+version = "1"
+profile_format = 1
+last = true
+ask_name = true
+description = "Choose this when you know what you want to build with and it is not listed here, such as Next.js, Unity with C#, Flutter or Laravel. You type its name next."
+chosen = "The technology you named is recorded, and `docs/developer/technology.md` must be filled in so the AI assistant works from its official documentation instead of guessing."
+must_fill = ["docs/developer/technology.md"]
+questions = [
+  "Which exact version of the technology will you use, and which tools does it need?",
+  "Where is its official documentation?",
+  "Which commands install, run, test and build the project?",
+]
+conventions = [
+  "Use only features documented for the version recorded in `docs/developer/technology.md`. Create the project with the technology's official starter tool where it has one, and ask before installing anything.",
+  "Once `docs/developer/technology.md` lists the check and test commands, add them to Commands in this file, and to `.agent/verify.py` when the project has one.",
+  "Get the smallest working version running first, and show it to the owner before adding features.",
+]
+donts = [
+  "Never guess a function, setting, package or command. Confirm it in the official documentation or by running it; otherwise tell the owner it is unconfirmed.",
+]
+qa = [
+  "The project installs, runs and passes its tests with the commands in `docs/developer/technology.md`",
+  "Folders and files the technology generates are ignored by Git where its documentation says so",
+]
+
+[files]
+"docs/developer/technology.md" = "v2/technology.md"

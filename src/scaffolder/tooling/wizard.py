@@ -11,13 +11,20 @@ from pathlib import Path
 
 from .. import adoption, gitops, guide, safety, update
 from ..apply import apply, classify_target, render_tree, verify
-from ..intake import Intake
-from ..layers import layers_of, load_catalog
-from ..resolve import Choices, ResolveError, default_folder, resolve
+from ..intake import Intake, quick_kinds, this_computer
+from ..layers import is_recommended, layers_of, load_catalog
+from ..resolve import Choices, ResolveError, clean_label, clean_text, default_folder, resolve
 
-ORDER = ("category", "platform", "target", "stack", "state", "ai", "distribution", "feature")
+ORDER = ("category", "platform", "target", "stack", "state", "ai", "distribution", "privacy", "versioning", "guide", "guide_when",
+         "guide_style", "feature")
 MODES = ("new", "existing", "update")
 HOOKS_DIR = ".githooks"
+ASKED = ("category", "target", "platform", "stack", "ai", "privacy", "versioning", "guide", "guide_details", "feature")   # in order
+NAMED = {"target": "program", "stack": "technology", "versioning": "version_system",
+         "guide_style": "guide_words"}                          # the page that asks for an unlisted choice's name
+PARTS = {"guide_details": ("guide_when", "guide_style")}     # a page that answers two questions
+OPTIONAL = ("privacy", "versioning", "guide", "guide_when", "guide_style")    # follow the suggestion until answered
+BRAND = {"brand_name": "name", "brand_credit": "credit", "brand_contact": "contact", "brand_colours": "colours"}
 
 
 @dataclass
@@ -45,19 +52,27 @@ class Outcome:
 
 
 class Wizard:
-    def __init__(self, mode="new", catalog=None):
+    def __init__(self, mode="new", catalog=None, quick=False):
         if mode not in MODES:
             raise ValueError(f"Unknown mode {mode!r}")
         self.mode = mode
+        self.quick = quick                                  # ask only the essentials; suggest the rest
         base = catalog or load_catalog()
         self.catalog = adoption.existing_catalog(base) if mode == "existing" else base
         self.name, self.description, self.parent, self.folder = "", "", str(Path.home()), ""
+        self.host_name, self.host_version = "", ""          # a host program that is not listed
+        self.tech_name = ""                                 # a technology that is not listed
+        self.version_name = ""                              # the person's own version system
+        self.guide_words = self.guide_language = ""         # the person's own guide style, and its language
+        self.brand_name = self.brand_credit = self.brand_contact = self.brand_colours = ""
         self.project = ""                                   # existing/update: the project folder
         self.picks = {"state": ["existing" if mode == "existing" else "new"]}
         self.git, self.workflow, self.first_commit = mode == "new", "simple", False
+        self.group = None                                   # the broad kind of project, asked before the type
+        self.answered = set()                               # kinds the person has answered, even with "none"
         self._intake = Intake(Namespace(**{k: None for k in (
-            "category", "platform", "target", "stack", "state", "ai", "distribution")}), self.catalog)
-        for kind in ("distribution", "feature"):
+            "category", "platform", "target", "stack", "state", "ai", "distribution", *OPTIONAL)}), self.catalog)
+        for kind in ("distribution", *OPTIONAL, "feature"):
             self.picks[kind] = self.defaults(kind)
 
     # ---- options ------------------------------------------------------
@@ -69,11 +84,28 @@ class Wizard:
         self._intake.picks = self._earlier(kind)
         return [o for o in layers_of(self.catalog, kind) if self._intake._plausible(o)]
 
+    def groups(self) -> list:
+        """Broad kinds of project, each with the types in it."""
+        return guide.grouped(self.options("category"))
+
+    def types(self) -> list:
+        """The project types in the chosen broad kind."""
+        return next((g.types for g in self.groups() if g.id == self.group), [])
+
+    def set_group(self, ident: str) -> None:
+        """Record the broad kind. A kind with one type answers the next question too; otherwise it is asked."""
+        self.group = ident
+        types = self.types()
+        if len(types) == 1:
+            self.answer("category", [types[0].id])
+        else:
+            self.answered.discard("category")
+
     def defaults(self, kind):
         options = self.options(kind)
-        if kind == "feature":
-            return [o.id for o in options if o.data.get("recommended")]
         self._intake.picks = self._earlier(kind)
+        if kind == "feature":
+            return [o.id for o in options if is_recommended(o, self._intake._selected())]
         return self._intake._defaults(kind, options)
 
     def target_required(self):
@@ -83,21 +115,114 @@ class Wizard:
     def show_targets(self):
         return bool(self.picks.get("category")) and bool(self.options("target"))
 
+    def unlisted(self, kind: str) -> str | None:
+        """The chosen option of this kind that needs a typed name, if any."""
+        refs = (f"{kind}:{i}" for i in self.picks.get(kind, []))
+        return next((r for r in refs if self.catalog[r].data.get("ask_name")), None)
+
+    def name_problem(self, page: str) -> str | None:
+        """Plain reason a page that asks for a typed name cannot continue, or None."""
+        if page == "program":
+            return None if clean_label(self.host_name) else "Type the program's name."
+        if page == "version_system":
+            return None if clean_label(self.version_name) else "Describe your version system."
+        if page == "guide_words":
+            return None if clean_label(self.guide_words) else "Describe the style you want."
+        return None if clean_label(self.tech_name) else "Type what you will build with."
+
+    def brand(self) -> dict:
+        return {key: value for attr, key in BRAND.items() if (value := clean_text(getattr(self, attr)))}
+
+    def brand_problem(self) -> str | None:
+        """Plain reason the credits page cannot continue, or None. Leaving everything empty skips it."""
+        brand = self.brand()
+        return "Type a creator or company name, or clear the other boxes." if brand and "name" not in brand else None
+
+    def typed_label(self, kind: str) -> str:
+        typed = {"target": (self.host_name, self.host_version), "versioning": (self.version_name,),
+                 "guide_style": (self.guide_words,)}.get(
+            kind, (self.tech_name,))
+        return " ".join(filter(None, map(clean_label, typed)))
+
+    def suggest_undecided(self) -> bool:
+        """Whether leaving the technology open is the best answer for this kind of project."""
+        return any(self.catalog[f"category:{i}"].data.get("suggest_undecided") for i in self.picks.get("category", []))
+
     def set_pick(self, kind, ids):
         """Record an answer and drop later answers it made impossible."""
         self.picks[kind] = list(ids)
+        if kind == "category" and ids:
+            fitting = [g.id for g in self.groups() if ids[0] in [t.id for t in g.types]]
+            if self.group not in fitting:                   # a type can be in more than one group
+                self.group = fitting[0] if fitting else None
         for later in ORDER[ORDER.index(kind) + 1:]:
             if later not in self.picks:
                 continue
             allowed = {o.id for o in self.options(later)}
             kept = [i for i in self.picks[later] if i in allowed]
-            if later in ("distribution",) and not kept:
+            if self.picks[later] and not kept:
+                self.answered.discard(later)                # the answer no longer applies: ask again
+            if later == "distribution" and not kept or later in OPTIONAL and later not in self.answered:
                 kept = self.defaults(later)
             self.picks[later] = kept
 
-    def confirm(self, kind):
-        """Record the answer shown on a page, even an empty one, so later choices are checked against it."""
-        self.set_pick(kind, self.picks.get(kind, []))
+    def answer(self, kind: str, ids: list) -> None:
+        """Record a person's answer. An empty list means they chose "none" or "undecided"."""
+        for part in PARTS.get(kind, ()):                      # ids on a shared page say which question they answer
+            self.answer(part, [i.partition(":")[2] for i in ids if i.startswith(part + ":")])
+        if kind not in PARTS:
+            self.set_pick(kind, ids)
+            self.answered.add(kind)
+        if self.quick:
+            self.suggest_rest()
+
+    def suggest_rest(self) -> None:
+        """Quick setup: give every question that is not asked its suggested answer."""
+        asked = quick_kinds(self.catalog, self.picks)
+        for kind in ORDER:
+            if kind != "state" and kind not in asked and kind not in self.answered:
+                self.picks[kind] = self.defaults(kind) or (this_computer(self.options(kind)) if kind == "platform" else [])
+
+    def is_answered(self, page: str) -> bool:
+        return all(kind in self.answered for kind in PARTS.get(page, (page,)))
+
+    def questions(self) -> list:
+        """The questions to ask, in order, ending with the review. Quick setup leaves most of them out."""
+        pages = self.all_questions()
+        if self.quick and self.mode != "update":
+            asked = quick_kinds(self.catalog, self.picks) | {"project", "group", "review", *NAMED.values()}
+            return [page for page in pages if page in asked]
+        return pages
+
+    def all_questions(self) -> list:
+        """Every question that applies to the answers so far, asked or not."""
+        if self.mode == "update":
+            return ["project", "review"]
+        kinds = [k for k in ASKED if (k != "target" or self.show_targets()) and (k not in ("guide", "privacy") or self.options(k))
+                 and (k not in PARTS or all(self.options(part) for part in PARTS[k]))]
+        for kind, page in NAMED.items():
+            asked_on = next((shared for shared, parts in PARTS.items() if kind in parts), kind)
+            if asked_on in kinds and self.unlisted(kind):
+                kinds.insert(kinds.index(asked_on) + 1, page)
+        if self.group and len(self.types()) == 1:
+            kinds.remove("category")
+        kinds.insert(0, "group")
+        return ["project", *kinds, "branding", "review"]
+
+    def next_unanswered(self) -> str | None:
+        """The first question that still needs an answer, or None when the review can be shown."""
+        for page in self.questions():
+            if page == "project" and self.details_problem():
+                return page
+            if page == "group" and self.group is None:
+                return page
+            if page in NAMED.values() and self.name_problem(page):
+                return page
+            if page == "branding" and self.brand_problem():
+                return page
+            if page in ASKED and (not self.is_answered(page) or self.choice_problem(page)):
+                return page
+        return None
 
     def normalize(self):
         """Drop any answer that earlier answers make impossible, in question order."""
@@ -137,19 +262,32 @@ class Wizard:
             return "Choose what you are making."
         if kind == "platform" and not self.picks.get("platform"):
             return "Choose at least one place people will use your project."
+        if kind == "versioning" and not self.picks.get("versioning"):
+            return "Choose how versions are numbered."
+        if kind == "privacy" and not self.picks.get("privacy"):
+            return "Choose the closest answer, or Not sure yet."
+        if kind == "guide" and not self.picks.get("guide"):
+            return "Choose a kind of guide, or No user guide."
+        if kind in PARTS and not all(self.picks.get(part) for part in PARTS[kind]):
+            return "Choose when to update the guide, and a style."
         if kind == "target" and self.target_required() and not self.picks.get("target"):
             return "This kind of project runs inside another program; choose which one."
         return None
 
     def choices(self):
         picks = {k: list(v) for k, v in self.picks.items() if k in ORDER}
+        host, tech, own, style = (self.unlisted(kind) for kind in NAMED)
+        typed = {"names": {ref: name for ref, name in ((host, self.host_name), (tech, self.tech_name),
+                                                       (own, self.version_name), (style, self.guide_words)) if ref},
+                 "brand": self.brand(), "guide_language": self.guide_language if self.picks.get("guide_style") else "",
+                 "versions": {host: self.host_version} if host else {}}
         if self.mode == "existing":
             folder = self.project_folder()
             name = self.name.strip() or folder.name
-            return Choices(name=name, folder=folder.name, picks=picks, versions={}, git=False,
+            return Choices(name=name, folder=folder.name, picks=picks, **typed, git=False,
                            description=self.description.strip()), str(folder.parent)
         name = self.name.strip()
-        return (Choices(name=name, folder=self.folder or default_folder(name), picks=picks, versions={},
+        return (Choices(name=name, folder=self.folder or default_folder(name), picks=picks, **typed,
                         git=self.git, git_workflow=self.workflow, first_commit=self.git and self.first_commit,
                         description=self.description.strip()), self.parent)
 

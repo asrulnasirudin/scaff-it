@@ -195,7 +195,7 @@ class ExampleProjects(Tmp):
         root = self.make_sample_app()
         r = subprocess.run([sys.executable, str(root / ".agent" / "check.py")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)
-        for rel in ("PROJECT_SPEC.md", "docs/developer/architecture.md"):
+        for rel in ("PROJECT_SPEC.md", "docs/developer/architecture.md", "docs/developer/data-inventory.md"):
             p = root / rel
             p.write_text(p.read_text(encoding="utf-8").replace("TODO", "done").replace("TO CONFIRM", "done"),
                          encoding="utf-8")
@@ -240,11 +240,12 @@ class ExampleProjects(Tmp):
         self.assertNotIn(".agent/MEMORY.md", (root / "AGENTS.md").read_text(encoding="utf-8"))
 
     def test_interactive_session(self):
-        # name, location, description, category, platform, stack, ai, distribution,
-        # every optional extra (n), git (y), workflow (Enter), first commit (n), then Create
-        extras = "n\n" * len([l for l in CATALOG.values() if l.kind == "feature" and not l.hidden])
-        stdin = (f"SampleApp\n{self.tmp}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\n"
-                 + extras + "y\n\nn\nc\n")
+        # name, location, description, category, platform, stack, ai, distribution, privacy, versioning and guide (Enter),
+        # every optional extra (n), credits (Enter), git (y), workflow (Enter), first commit (n), then Create
+        extras = "n\n" * len([l for l in CATALOG.values() if l.kind == "feature" and not l.hidden
+                            and "state:existing" not in l.data.get("requires", [])])
+        stdin = (f"SampleApp\n{self.tmp}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\n\n\n\n"
+                 + extras + "\ny\n\nn\nc\n")
         r = cli([], stdin)
         self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
         self.assertTrue((self.tmp / "SampleApp" / ".project.json").exists())
@@ -496,11 +497,11 @@ class ArchitectureRules(unittest.TestCase):
                     self.assertNotIn(n.split(".")[0], self.NET)
 
     def test_layer_data_is_consistent(self):
-        refs = set(CATALOG)
+        refs = set(CATALOG) | {"state:existing"}  # added by adoption.existing_catalog
         used = set()
         for l in CATALOG.values():
             used.update(l.data.get("files", {}).values())
-            for key in ("requires", "conflicts", "implies", "recommends", "auto_when"):
+            for key in ("requires", "conflicts", "implies", "recommends", "auto_when", "suits"):
                 for entry in l.data.get(key, []):
                     for alt in entry.split("|"):
                         kind, _, ident = alt.partition(":")

@@ -8,7 +8,8 @@ Scaff It is a Windows project scaffolding tool with a guided setup window, a tex
 menu, a command-line interface, and importable Python logic. The window is the default
 for the portable app and is written for people new to AI coding assistants: every option
 explains what it is and what it does to the project, and the last page shows how to start
-the first AI session. Every new project gets START-HERE.md recording each choice and its
+the first AI session. Quick setup asks only what cannot be guessed and shows the suggested
+answers in the review; Full setup asks every question. Every new project gets START-HERE.md recording each choice and its
 meaning. Its tagline is: Set up your project. Start building.
 Prepare consistent project folders for individual developers and project owners,
 including source/tests, requirements, documentation, and AI instructions.
@@ -21,13 +22,22 @@ and a small square with only its bottom-right corner rounded. See
 the published 0.1.0 release. The shared palette is cream #F0E8D0, gold #B09050,
 garnet #A02838, burgundy #6A1828, and ink #200808. The current text-menu interface
 uses this palette in supported interactive terminals and preserves plain output
-for redirected streams, NO_COLOR, and unsupported consoles.
+for redirected streams, NO_COLOR, and unsupported consoles. The setup window uses its own
+neutral palette with green for chosen answers and Next; see the brand guide.
 
 ## Supported behavior
 
 - Preview before writing; allow modification, cancellation, and dry-run.
 - Compose validated TOML layers and text templates for categories, platforms,
   stacks, host applications, AI tools, features, and distribution plans.
+- Group project types by how people describe their work: creative visuals and audio,
+  creative writing, applications, websites, academic and teaching, engineering and
+  simulation, or not sure yet. Accept a typed host program or technology that is not listed.
+- Offer version numbering, a user guide, credits and branding, privacy preparation, and
+  security extras. Privacy, legal, and security documents are drafts to prepare from; never
+  claim that they prove compliance or make a product secure.
+- Record who worked last, so a new AI session can report a missed handoff.
+- Update a created project by adding newer files and refreshing only unedited ones.
 - Generate a machine-readable descriptor with selected profiles and managed hashes.
 - Add missing scaffolding to an existing project without replacing existing files,
   reorganizing source, or altering its Git settings/history.

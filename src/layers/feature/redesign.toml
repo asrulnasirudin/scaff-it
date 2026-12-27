@@ -1,0 +1,43 @@
+id = "redesign"
+kind = "feature"
+label = "Redesign or rebuild"
+version = "1"
+profile_format = 1
+description = "For replacing or redesigning an app, system or website, your own or one you have permission to rebuild. Covers your rights, what to keep, change or drop, and how to move over safely."
+chosen = "`docs/developer/current-system.md` records what the original does, and `docs/developer/redesign-plan.md` covers your rights, what to keep, change or drop, and the move to the new version."
+must_fill = ["docs/developer/current-system.md", "docs/developer/redesign-plan.md"]
+questions = [
+  "Who owns the original, and what are you allowed to reuse (code, design, text, images, name, data)?",
+  "Why is a redesign needed, and what would be lost by improving the original step by step instead?",
+  "Which data, accounts and links must move to the new version?",
+]
+conventions = [
+  "Study the original before designing, and fill in `docs/developer/current-system.md`. Mark each finding CONFIRMED (seen in the original) or ASSUMED.",
+  "Every feature of the original gets a decision from the owner in `docs/developer/redesign-plan.md`: Keep, Change or Drop. Ask about any feature that has none.",
+  "Keep the original running until the new version does everything marked Keep and the owner has approved the switch.",
+  "Try moving data on a copy first, and compare counts and samples before and after.",
+  "Reference copies of the original go in `local/original-system/`. Confirm that Git ignores that folder before adding anything.",
+]
+donts = [
+  "Never copy code, text, images, names, logos or data that the Rights section of `docs/developer/redesign-plan.md` does not allow. If the rights are unclear, stop and ask the owner.",
+  "Never get around a login, licence check, copy protection or access limit to study a system. Use only normal use, public documentation, or code the owner may use.",
+  "Never change or delete the original or its data.",
+]
+qa = [
+  "Every feature marked Keep or Change works in the new version",
+  "Only material allowed in the Rights section is used",
+  "Moved data matches the original in counts and samples",
+  "Going back to the original has been tried",
+]
+protected_paths = ["local/original-system"]
+
+[roles]
+local = { path = "local", origin = "scaffolded", purpose = "Local-only working material. Git-ignored; never committed." }
+
+[dirs]
+"local/original-system" = "Reference copy of the original: code, exports or screenshots (local only, never edited)."
+
+[files]
+"docs/developer/current-system.md" = "v2/current-system.md"
+"docs/developer/redesign-plan.md" = "v2/redesign-plan.md"
+"local/README.md" = "v2/local-readme.md"

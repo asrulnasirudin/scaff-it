@@ -2,7 +2,7 @@
 import argparse
 import sys
 
-from . import changelog, gitops, safety
+from . import changelog, gitops, guide, safety
 from .tooling import linting
 from .apply import ApplyError, apply, classify_target, menu, preview, rollback, verify
 from .intake import GUIDANCE, TITLES, STEPS, Intake, IntakeError
@@ -20,16 +20,29 @@ def build_parser():
     ap.add_argument("--description", help="one-line product description")
     ap.add_argument("--category")
     ap.add_argument("--platform", help="comma-separated")
-    ap.add_argument("--target", help="host application(s): id or id@version, comma-separated, or none")
-    ap.add_argument("--stack", help="comma-separated, or undecided")
+    ap.add_argument("--target", help="host application(s): id or id@version, comma-separated, or none; for a program that is not listed: other_program=NAME@VERSION")
+    ap.add_argument("--stack", help="comma-separated, or undecided; for a technology that is not listed: "
+                                       "other_technology=NAME")
     ap.add_argument("--state", help="new (use --scaffold-existing PROJECT for additive existing-project setup)")
     ap.add_argument("--ai", help="comma-separated AI tools, or none")
     ap.add_argument("--distribution")
+    ap.add_argument("--privacy", help="information about people the project handles: none, basic, sensitive or unsure")
+    ap.add_argument("--versioning", help="semantic, semantic_build, calendar, simple, none, or your own system: own=DESCRIPTION")
+    ap.add_argument("--guide", help="user guide: web, pdf, both or none")
+    ap.add_argument("--guide-when", help="when to update the user guide: changes, every_build or on_request")
+    ap.add_argument("--guide-style", help="friendly, step_by_step, professional, technical, or your own: own=DESCRIPTION")
+    ap.add_argument("--guide-language", help="language of the user guide")
+    ap.add_argument("--brand-name", help="creator or company shown in the project (public if you publish it)")
+    ap.add_argument("--brand-credit", help="copyright or credit line (default: © YEAR NAME)")
+    ap.add_argument("--brand-contact", help="website or contact shown in the project")
+    ap.add_argument("--brand-colours", help="brand colours")
     ap.add_argument("--features", help="comma-separated optional extras, or none")
     ap.add_argument("--git", action="store_true", help="initialise a local Git repository (default when asked)")
     ap.add_argument("--no-git", action="store_true", help="do not use Git")
     ap.add_argument("--git-workflow", help="simple, feature_branches or parallel_agents (default: simple)")
     ap.add_argument("--first-commit", action="store_true", help="make the first commit (only after the safety check)")
+    ap.add_argument("--quick", action="store_true",
+                    help="ask only the essentials and use the suggested answers for the rest")
     ap.add_argument("--dry-run", action="store_true", help="show the preview and write nothing")
     ap.add_argument("--yes", action="store_true", help="skip the confirmation menu")
     existing = ap.add_mutually_exclusive_group()
@@ -38,7 +51,7 @@ def build_parser():
     existing.add_argument("--changelog", metavar="PROJECT", help="create CHANGELOG.md, or release its Unreleased entries")
     existing.add_argument("--update", metavar="PROJECT",
                           help="update a project this tool created: add new scaffold files and refresh unedited ones "
-                               "(--ai and --features replace the recorded choices)")
+                               "(--ai, --features, --privacy, --versioning, --guide... and --brand... replace the recorded choices)")
     ap.add_argument("--release", metavar="VERSION", help="with --changelog: move pending changes to a new Semantic Version")
     ap.add_argument("--release-date", metavar="YYYY-MM-DD", help="release date (default: today's local date)")
     install = ap.add_mutually_exclusive_group()
@@ -99,6 +112,18 @@ def _enable_hooks(root, files):
     print(gitops.use_hooks_dir(root, HOOKS_DIR)[1])
 
 
+def _print_next_steps(has_agent=False):
+    """The interview comes first; the message stays on one line so it can be copied whole."""
+    print("\nNext steps:")
+    print("  1. Open the folder in your AI tool.")
+    print("  2. Send it this message. It will interview you and fill in the project documents:")
+    print(f"\n{guide.STARTER_PROMPT}\n")
+    print("  3. Answer its questions, then ask it to plan the first step. START-HERE.md repeats all of this.")
+    if has_agent:
+        print("\nSwitching to another assistant later? Before you do, tell the current one:")
+        print(f"\n{guide.HANDOFF_PROMPT}\n")
+
+
 def _scaffold_existing(a, parser):
     """Run full intake for an existing destination using additive writes only."""
     from pathlib import Path
@@ -132,6 +157,8 @@ def _scaffold_existing(a, parser):
         if _hook_files(additions.files):
             print(f"To turn on the commit check in {HOOKS_DIR}/, run in the project folder: "
                   f"git config core.hooksPath {HOOKS_DIR}")
+        if "START-HERE.md" in additions.files:
+            _print_next_steps(".agent/session.py" in additions.files)
     except ApplyError as exc:
         print(f"Setup stopped: {exc.cause}", file=sys.stderr)
         print(f"Partial state: {len(exc.journal.files)} file(s) and {len(exc.journal.dirs)} folder(s) created. "
@@ -146,9 +173,11 @@ def _update(a, parser):
     from . import update
 
     if a.git or a.no_git or a.first_commit or a.install_tools or a.release or a.release_date:
-        parser.error("--update keeps Git settings and installs nothing; only --ai, --features, --dry-run and --yes apply")
+        parser.error("--update keeps Git settings and installs nothing; only --ai, --features, --privacy, --versioning, --guide..., --brand..., --dry-run and --yes apply")
     try:
-        result = update.plan(a.update, a.ai, a.features)
+        more = {key: value for key, value in vars(a).items()
+                if value is not None and key.startswith(("guide", "brand_", "privacy"))}
+        result = update.plan(a.update, a.ai, a.features, versioning=a.versioning, more=more)
         update.preview(result)
         if a.dry_run:
             print("Dry run: nothing was written.")
@@ -323,10 +352,7 @@ def main(argv=None):
                       ("`python .agent/safety_check.py`." if has_agent else "a check for secrets in the files to be staged."))
             # After any first commit, so it never depends on Python being on PATH for that commit.
             _enable_hooks(res.root, res.files)
-    print("\nNext steps:")
-    print("  1. Open the folder in your AI tool.")
-    print("  2. Open PROJECT_SPEC.md and answer every TO CONFIRM.")
-    print("  3. Ask the agent to read AGENTS.md and plan the first step.")
+    _print_next_steps(has_agent)
     stacks = choices.picks.get("stack", [])
     install = a.install_tools
     supported = linting.supports(stacks)

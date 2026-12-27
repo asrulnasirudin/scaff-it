@@ -1,12 +1,13 @@
 """Guided setup window for people new to AI coding assistants.
 
-Each page asks one kind of question, explains every option in plain words, and shows what a choice
-will do to the project. Nothing is written until the review page is accepted.
+One question per screen: the question, help and buttons stay on the left, the answers are cards on the
+right. Next is grey until the question is answered. Nothing is written until the review is accepted.
 """
 import os
 import subprocess
 import sys
 import tkinter as tk
+from dataclasses import dataclass
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
@@ -14,61 +15,135 @@ from .. import guide
 from ..apply import ApplyError
 from ..layers import ROOT, load_catalog
 from ..resolve import default_folder
-from ..theme import BURGUNDY, CREAM, GOLD, INK, RED
-from .wizard import Wizard
+from .look import BG, CARD, FAINT, GREEN, LINE, MUTED, PANEL, TEXT, TINT, WARN, Fitted, Look, Paragraph, Still, steady
+from .wizard import ASKED, NAMED, PARTS, Wizard
 
-PANEL = "#E6DCBE"
-MUTED = "#5C4A3C"
-ERROR = "#8A1C2C"
-FONT = "Segoe UI"
-WRAP = 540
-
+# page: (step name, question, help, what to do when it is not answered)
 PAGES = {
-    "new": ("welcome", "project", "making", "building", "ai", "extras", "review", "done"),
-    "existing": ("welcome", "project", "making", "building", "ai", "extras", "review", "done"),
-    "update": ("welcome", "project", "review", "done"),
+    "welcome": ("Welcome", "What would you like to do?", "Get a project folder your AI assistants can work from. "
+                "Nothing is written until you confirm.", "Choose where to start."),
+    "project": ("Your project", "What is your project called?", "The name becomes the folder name and appears in "
+                "the project documents.", ""),
+    "group": ("What you are making", "What kind of project are you planning?", "Choose the closest match. If it covers "
+              "several kinds, you choose the exact one next.", "Choose what you are planning."),
+    "category": ("What you are making", "Which kind is it?", "Choose the closest match. It decides which planning "
+                 "documents your project starts with.", "Choose the closest match."),
+    "target": ("Host program", "Which program does it run inside?", "Your project can work as part of another "
+               "program. Choose the one it belongs to.", "Choose a program."),
+    "program": ("Host program name", "What is the program called?", "Scaff It has no built-in knowledge of this program, so "
+                "your AI assistant will ask for its official documentation and work from that.", ""),
+    "platform": ("Where people will use it", "Where will people use it?", "Choose every place that applies. Not sure? "
+                 "Choose the one you use yourself.", "Choose at least one place."),
+    "stack": ("How it will be built", "How will it be built?", "Only options that suit your earlier answers appear "
+              "here. Nothing is installed now.", "Choose one. Undecided is fine."),
+    "technology": ("Technology name", "What will you build with?", "Scaff It has no built-in rules for this technology, "
+                   "so your AI assistant will ask for its official documentation and work from that.", ""),
+    "ai": ("AI coding tools", "Which AI coding tools will you use?", "Choose every one you will use. Scaff It writes "
+           "instructions for them; it does not install them.", "Choose a tool, or None yet."),
+    "privacy": ("Information about people", "Will it handle information about people?", "Such as customers, members or "
+                "visitors. If so, privacy laws such as PDPA may apply, and you get documents to prepare for them.",
+                "Choose the closest answer, or Not sure yet."),
+    "versioning": ("Version numbers", "How should versions be numbered?", "After every successful build, your AI assistant "
+                   "raises the version and updates it in the project and its documents.", "Choose one."),
+    "version_system": ("Your version system", "How does your system work?", "Your AI assistant follows this. It asks you "
+                       "when the next version is not obvious.", ""),
+    "guide": ("User guide", "Would you like a user guide?", "Your AI assistant writes it for the people who will use your "
+              "project, once there is a build to describe.", "Choose a kind of guide, or No user guide."),
+    "guide_details": ("Guide details", "When should it be updated, and how should it sound?", "Choose one answer in each "
+                      "part. Your AI assistant chooses the design.", "Choose when to update it, and a style."),
+    "guide_words": ("Your guide style", "How should the guide sound?", "Your AI assistant follows this when it writes "
+                    "the guide.", ""),
+    "branding": ("Credits and branding", "Who is making this?", "Optional. Your AI assistant shows this in places such as "
+                 "the README, an About screen and the user guide. It becomes public if you publish the project.", ""),
+    "feature": ("Extras", "Would you like any extras?", "Choose any that help, or No extras.",
+                "Choose an extra, or No extras."),
+    "review": ("Check your choices", "Ready to create your project?", "Nothing has been written yet. Open a row to see "
+               "what it means, or to change it.", "Fix the problem shown on the right first."),
+    "distribution": ("Sharing", "How will you share it?", "This only adds guidance. Nothing is built or published.",
+                     "Choose one."),
+    "history": ("Change history", "How should changes be tracked?", "Git saves a history of changes on your computer, "
+                "so you can go back if something breaks. If Git is not installed, this is skipped.", "Choose one."),
+    "snapshot": ("First snapshot", "Save a first snapshot?", "A snapshot (a commit) records your new project before "
+                 "you change anything.", "Choose one."),
+    "done": ("Ready", "Your project is ready", "Follow these steps to start your first session. START-HERE.md in the "
+             "project folder repeats them.", ""),
 }
-TITLES = {"welcome": "Welcome", "project": "Your project", "making": "What you are making",
-          "building": "How it will be built", "ai": "AI coding tools", "extras": "Extras and safety",
-          "review": "Check your choices", "done": "Ready"}
-HELP = {
-    "welcome": "Scaff It prepares a project folder so AI coding assistants understand your project from the "
-               "first message: what it is, where files go, how to check their work and what is off-limits.\n\n"
-               "Nothing is installed or uploaded, and nothing is written until you confirm on the last page.",
-    "project": "The name becomes the folder name and appears in the project documents. A one-sentence "
-               "description helps your AI assistant; you can change it later.",
-    "making": "Choose the closest match. It decides which planning documents and questions your project "
-              "starts with. If nothing fits, choose Generic / undecided.",
-    "building": "If you are not sure, keep Undecided. Your AI assistant can help you choose later, and "
-                "nothing is installed now.",
-    "ai": "Choose the assistants you will use. Scaff It writes instructions they read automatically; it does "
-          "not install, sign in to or connect them. Every assistant also reads the shared AGENTS.md.",
-    "extras": "Extras add folders, guidance and safety checks. Recommended ones are already ticked. "
-              "More options covers how you will share the project and change history.",
-    "review": "This is everything that will happen. Go Back to change any answer. Nothing has been written yet.",
-    "done": "Your project is ready. START-HERE.md in the project folder repeats these steps and explains each "
-            "choice you made.",
+MODE_PAGES = {                                                # wording that differs from a new project
+    ("existing", "project"): ("Your project", "Which project is it?", "Choose the folder that holds your project. "
+                              "Existing files are never changed.", ""),
+    ("update", "project"): ("Your project", "Which project is it?", "Choose a project folder that was set up with "
+                            "Scaff It. It has a .project.json file.", ""),
+    ("existing", "review"): ("Check your choices", "Ready to add the files?", PAGES["review"][2], PAGES["review"][3]),
+    ("update", "review"): ("Check the changes", "Ready to update your project?", "Nothing has been written yet. Files "
+                           "you have edited are kept as they are.", PAGES["review"][3]),
+    ("update", "done"): ("Ready", "Your project is up to date", "You can carry on where you left off.", ""),
 }
+QUICK_REVIEW = "Nothing has been written yet. Rows you were not asked about use a suggested answer. Open a row to change it."
 TERMS = {
-    "welcome": ("ai_assistant", "agents_md"),
     "project": ("project_spec",),
-    "making": ("platform", "host_application"),
-    "building": ("stack",),
+    "target": ("host_application",),
+    "program": ("host_application",),
+    "platform": ("platform",),
+    "stack": ("stack",),
+    "technology": ("stack",),
     "ai": ("ai_assistant", "agents_md", "workflow"),
-    "extras": ("secret", "private_data", "git", "commit", "branch", "github", "pull_request", "distribution", "evals"),
+    "privacy": ("personal_data", "pdpa"),
+    "versioning": ("version", "build"),
+    "version_system": ("version", "build"),
+    "guide": ("build",),
+    "guide_details": ("build",),
+    "branding": ("branding",),
+    "feature": ("secret", "private_data", "eula", "github", "pull_request", "evals"),
+    "distribution": ("distribution",),
+    "history": ("git", "commit", "branch"),
+    "snapshot": ("git", "commit"),
     "review": ("agents_md", "project_spec"),
-    "done": ("ai_assistant", "project_spec", "workflow", "prompt_injection"),
+    "done": ("ai_assistant", "workflow", "prompt_injection"),
 }
 MODE_TEXT = {
-    "new": ("Create a new project (recommended)",
-            "Start a fresh project folder with instructions for your AI tools, a project description to fill in "
-            "and safety rules."),
+    "quick": ("Quick setup",
+              "A new project in a few questions. Scaff It uses its suggested answers for the rest, and you can change any "
+              "of them before anything is created."),
+    "new": ("Full setup",
+            "A new project where you answer every question yourself, such as version numbers, a user guide, extras and "
+            "credits."),
     "existing": ("Add Scaff It to an existing project",
                  "Add the missing instruction files and folders to a project you already have. Existing files are "
                  "never changed."),
     "update": ("Update a project made with Scaff It",
                "Add files from newer versions of Scaff It and refresh the ones you have not edited."),
 }
+NONE_TEXT = {                                                 # an explicit card for "nothing", so every question is answered
+    "target": ("None of these", "It does not run inside one of these programs.", "No host program is recorded."),
+    "stack": ("Undecided", "Decide the languages and tools later, with your AI assistant's help.",
+              "Nothing technology-specific is set up."),
+    "ai": ("None yet", "You can add a tool later with Scaff It's update.", "The shared AGENTS.md is still created."),
+    "feature": ("No extras", "Keep the project folder simple.", "Nothing extra is added."),
+}
+PART_TITLES = {"guide_when": "When to update it", "guide_style": "Tone and style"}
+MANY = ("target", "platform", "ai", "feature")
+DETOURS = ("distribution", "history", "snapshot")            # sensible defaults, changed only from the review
+BENEFITS = (("An organised project folder", "A clear place for files, plans and progress."),
+            ("One plan for every AI assistant", "Switch tools and keep the same project notes."),
+            ("A first message, ready to send", "Your assistant then asks about your idea."))
+ABOUT_WHY = ("Working with AI often means explaining the same project again in every new session or tool. Scaff It was "
+             "built to keep the plan, decisions and progress in one project folder, so every assistant can start from "
+             "the same information.")
+ABOUT_HELPS = (("Start organised.", "Get folders, documents and instructions suited to your kind of project."),
+               ("Stay in control.", "See every file before it is created. Setup keeps the files you already have."),
+               ("Build with a clear plan.", "Your assistant asks about your idea before it writes code."))
+CREDIT, LICENCE = "Kriio Works, 2026", "Open source, MIT licence"
+
+
+@dataclass
+class Option:
+    """One answer card. An empty id means "none"."""
+    id: str
+    label: str
+    description: str
+    effect: str = ""
+    recommended: bool = False
+    heading: str = ""                                         # shown above the first card of a part
 
 
 def _sharp_text():
@@ -88,169 +163,335 @@ class SetupWindow:
         self.root = root or tk.Tk()
         self.catalog = catalog or load_catalog()
         self.glossary = guide.load_glossary()
-        self.mode = tk.StringVar(master=self.root, value="new")
+        self.start = None                                     # the first card chosen: a mode, or "quick"
+        self.mode = None                                      # chosen on the first screen
         self.wizard = Wizard("new", self.catalog)
-        self.index, self.plan, self.outcome, self.more = 0, None, None, False
-        self._style()
-        self._layout()
-        self.render()
+        self.page, self.draft, self.plan, self.outcome = "welcome", None, None, None
+        self.changing, self.open, self.popup = False, None, None
+        self.cards, self.preview = [], None
+        ttk.Style(self.root).theme_use("clam")
+        self.look = Look(self.root)
+        self.still = Still(self.root)
+        self.px, self.f, self.images = self.look.px, self.look.f, self.look.images
+        self._frame()
+        self.show("welcome")
 
     # ---- frame ----------------------------------------------------------
-    def _style(self):
-        self.root.title("Scaff It")
-        self.scale = max(1.0, self.root.winfo_fpixels("1i") / 96.0)
-        self.wrap = self.px(WRAP)
-        self.root.geometry(f"{self.px(1000)}x{self.px(720)}")
-        self.root.minsize(self.px(840), self.px(580))
-        self.root.configure(background=CREAM)
-        s = ttk.Style(self.root)
-        s.theme_use("clam")
-        s.configure(".", background=CREAM, foreground=INK, font=(FONT, 10))
-        s.configure("TFrame", background=CREAM)
-        s.configure("Panel.TFrame", background=PANEL)
-        s.configure("Header.TFrame", background=BURGUNDY)
-        s.configure("TLabel", background=CREAM, foreground=INK)
-        s.configure("Muted.TLabel", foreground=MUTED, font=(FONT, 9))
-        s.configure("Title.TLabel", font=(FONT, 16, "bold"))
-        s.configure("Section.TLabel", foreground=BURGUNDY, font=(FONT, 11, "bold"))
-        s.configure("Error.TLabel", foreground=ERROR)
-        s.configure("Header.TLabel", background=BURGUNDY, foreground=CREAM, font=(FONT, 13, "bold"))
-        s.configure("HeaderStep.TLabel", background=BURGUNDY, foreground=GOLD, font=(FONT, 10))
-        s.configure("Panel.TLabel", background=PANEL)
-        s.configure("PanelTitle.TLabel", background=PANEL, foreground=BURGUNDY, font=(FONT, 11, "bold"))
-        s.configure("PanelMuted.TLabel", background=PANEL, foreground=MUTED, font=(FONT, 9, "bold"))
-        s.configure("Term.TLabel", background=PANEL, foreground=RED, font=(FONT, 9, "underline"))
-        for widget in ("TRadiobutton", "TCheckbutton"):
-            s.configure(widget, background=CREAM, font=(FONT, 10, "bold"), indicatorsize=self.px(13))
-            s.map(widget, background=[("active", CREAM)])
-        s.configure("TButton", padding=(14, 6))
-        s.configure("Accent.TButton", background=RED, foreground=CREAM, padding=(16, 6), font=(FONT, 10, "bold"))
-        s.map("Accent.TButton", background=[("disabled", "#B9A9A0"), ("active", BURGUNDY)])
+    def _frame(self):
+        p, r = self.px, self.root
+        r.title("Scaff It")
+        r.iconphoto(True, self.images["icon"])
+        wide, tall, least_wide, least_tall = self.sizes(r.winfo_screenwidth(), r.winfo_screenheight())
+        r.geometry(f"{wide}x{tall}")
+        r.minsize(least_wide, least_tall)
+        r.configure(background=BG)
+        panel = ttk.Frame(r, style="Panel.TFrame")
+        panel.pack(fill="both", expand=True, padx=p(16), pady=p(16))
+        panel.columnconfigure(1, weight=1)
+        panel.rowconfigure(0, weight=1)
+        panel.bind("<Configure>", lambda e: self._adapt(e.width))
+        self.left = tk.Frame(panel, background=PANEL, width=p(320))
+        self.left.grid(row=0, column=0, sticky="ns", padx=(p(40), p(48)), pady=p(40))
+        self.left.pack_propagate(False)
+        self.left.bind("<Configure>", lambda e: self._fit_benefits(e.height))
+        self.holder = tk.Frame(panel, background=PANEL)
+        self.holder.grid(row=0, column=1, sticky="nsew", padx=(0, p(24)), pady=p(40))
+        self.view = tk.Canvas(self.holder, background=PANEL, highlightthickness=0, bd=0, takefocus=0)
+        self.bar = ttk.Scrollbar(self.holder, orient="vertical", style="Slim.Vertical.TScrollbar",
+                                 command=self.view.yview, takefocus=0)
+        self.view.pack(fill="both", expand=True, padx=(0, p(16)))      # the bar sits in this gap
+        self.view.configure(yscrollcommand=self._scrolled)
+        self.right = tk.Frame(self.view, background=PANEL)
+        item = self.view.create_window(0, 0, window=self.right, anchor="nw")
+        self.view.bind("<Configure>", lambda e: self.view.itemconfigure(item, width=e.width))
+        self.right.bind("<Configure>", lambda e: self.view.configure(scrollregion=(0, 0, e.width, e.height)))
+        r.bind_all("<MouseWheel>", self._wheel)
 
-    def px(self, size):
-        return int(size * self.scale)
+    def sizes(self, screen_wide: int, screen_tall: int) -> tuple:
+        """Starting and smallest window size, never larger than the screen has room for."""
+        p, room = self.px, (screen_wide - self.px(16), screen_tall - self.px(88))     # taskbar and title bar
+        return min(p(1000), room[0]), min(p(720), room[1]), min(p(880), room[0]), min(p(580), room[1])
 
-    def _layout(self):
-        header = ttk.Frame(self.root, style="Header.TFrame", padding=(20, 12))
-        header.pack(fill="x")
-        ttk.Label(header, text="Scaff It", style="Header.TLabel").pack(side="left")
-        self.step_label = ttk.Label(header, style="HeaderStep.TLabel")
-        self.step_label.pack(side="right")
+    def _adapt(self, width):
+        """Keep lines readable in a wide window: cap the content width and centre it."""
+        p = self.px
+        spare = max(0, width - p(1160)) // 2
+        self.left.grid_configure(padx=(p(40) + spare, p(48)))
+        self.holder.grid_configure(padx=(0, p(24) + spare))
 
-        footer = ttk.Frame(self.root, padding=(20, 10))
-        footer.pack(side="bottom", fill="x")
-        self.status = ttk.Label(footer, style="Error.TLabel", wraplength=self.px(520))
-        self.status.pack(side="left")
-        self.next_button = ttk.Button(footer, style="Accent.TButton", command=self.go_next)
-        self.next_button.pack(side="right")
-        self.back_button = ttk.Button(footer, text="Back", command=self.go_back)
-        self.back_button.pack(side="right", padx=8)
+    def _fit_benefits(self, height):
+        """Leave out the benefits when a very short window has no room for them."""
+        if self.page == "welcome" and self.gain.winfo_exists():
+            if height < self.px(440):
+                self.gain.pack_forget()
+            elif not self.gain.winfo_manager():
+                self.gain.pack(fill="x", pady=(self.px(12), 0))
 
-        body = ttk.Frame(self.root)
-        body.pack(fill="both", expand=True)
-        side = ttk.Frame(body, style="Panel.TFrame", padding=16, width=self.px(300))
-        side.pack(side="right", fill="y")
-        side.pack_propagate(False)
-        self.side_title = ttk.Label(side, style="PanelTitle.TLabel", wraplength=self.px(268))
-        self.side_title.pack(anchor="w")
-        self.side_text = ttk.Label(side, style="Panel.TLabel", wraplength=self.px(268), justify="left")
-        self.side_text.pack(anchor="w", pady=(6, 0))
-        self.side_effect_title = ttk.Label(side, style="PanelMuted.TLabel")
-        self.side_effect_title.pack(anchor="w", pady=(14, 0))
-        self.side_effect = ttk.Label(side, style="Panel.TLabel", wraplength=self.px(268), justify="left")
-        self.side_effect.pack(anchor="w", pady=(4, 0))
-        self.side_terms = ttk.Frame(side, style="Panel.TFrame")
-        self.side_terms.pack(side="bottom", fill="x")
+    def fits(self) -> bool:
+        return self.right.winfo_height() <= self.view.winfo_height()
 
-        holder = ttk.Frame(body)
-        holder.pack(side="left", fill="both", expand=True)
-        self.canvas = tk.Canvas(holder, background=CREAM, highlightthickness=0)
-        bar = ttk.Scrollbar(holder, orient="vertical", command=self.canvas.yview)
-        self.canvas.configure(yscrollcommand=bar.set)
-        bar.pack(side="right", fill="y")
-        self.canvas.pack(side="left", fill="both", expand=True)
-        self.content = ttk.Frame(self.canvas, padding=(28, 20))
-        self._window = self.canvas.create_window((0, 0), window=self.content, anchor="nw")
-        self.content.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._window, width=e.width))
-        self.root.bind_all("<MouseWheel>", self._scroll)
+    def _wheel(self, event):
+        if self.view.winfo_exists() and not self.fits() and not self._popup_open():
+            self.view.yview_scroll(int(-event.delta / 120), "units")
 
-    def _scroll(self, event):
-        if self.canvas.winfo_exists() and self.content.winfo_height() > self.canvas.winfo_height():
-            self.canvas.yview_scroll(int(-event.delta / 120), "units")
+    def _scrolled(self, first, last):
+        self.bar.set(first, last)
+        if float(first) <= 0 and float(last) >= 1:
+            self.bar.place_forget()
+        else:
+            self.bar.place(relx=1, x=0, y=0, anchor="ne", width=self.px(6), relheight=1)
+            self.bar.lift()
 
-    # ---- navigation -----------------------------------------------------
-    @property
-    def pages(self):
-        return PAGES[self.mode.get()]
+    def _reveal(self, box):
+        """Scroll just enough to show a card."""
+        self.root.update_idletasks()
+        if not box.winfo_exists():
+            return
+        top, high = box.winfo_y(), box.winfo_height()
+        tall, seen, start = self.right.winfo_height(), self.view.winfo_height(), self.view.canvasy(0)
+        if tall <= seen:
+            return
+        if top < start or high > seen:
+            self.view.yview_moveto(top / tall)
+        elif top + high > start + seen:
+            self.view.yview_moveto((top + high - seen) / tall)
 
-    @property
-    def page(self):
-        return self.pages[self.index]
+    # ---- small pieces ---------------------------------------------------
+    def _label(self, parent, text, font, colour, back=PANEL, **more):
+        return tk.Label(parent, text=text, font=self.f[font], foreground=colour, background=back, bd=0, padx=0, pady=0,
+                        **more)
 
-    def render(self):
-        for child in self.content.winfo_children():
+    def _words(self, parent, text, font="body", colour=MUTED, back=PANEL, leading=22, gap=0, lead=""):
+        """A wrapped paragraph, optionally starting with a stronger phrase."""
+        runs = ([(lead, self.f["strong"], TEXT)] if lead else []) + [(text, self.f[font], colour)]
+        block = Paragraph(parent, runs, self.px(leading), back)
+        block.pack(fill="x", pady=(self.px(gap), 0))
+        return block
+
+    def _link(self, parent, text, command, back=PANEL):
+        return ttk.Button(parent, text=text, style=f"Link{back[1:]}.TButton", command=command, cursor="hand2")
+
+    def _links(self, parent, links, back, gap=8):
+        row = tk.Frame(parent, background=back)
+        row.pack(fill="x", pady=(self.px(gap), 0))
+        for text, command in links:
+            self._link(row, text, command, back).pack(side="left", padx=(0, self.px(12)))
+
+    # ---- screens --------------------------------------------------------
+    def words_for(self, page: str) -> tuple:
+        words = MODE_PAGES.get((self.mode, page), PAGES[page])
+        return (*words[:2], QUICK_REVIEW, words[3]) if page == "review" and self.wizard.quick else words
+
+    @steady
+    def show(self, page: str) -> None:
+        p = self.px
+        self.page, self.open, self.preview, self.cards = page, None, None, []
+        self.draft = self._saved(page)
+        for child in self.left.winfo_children() + self.right.winfo_children():
             child.destroy()
-        self.canvas.yview_moveto(0)
-        page = self.page
-        total = len(self.pages) - 2
-        step = f"Step {self.index} of {total}: {TITLES[page]}" if 0 < self.index <= total else TITLES[page]
-        self.step_label.configure(text=step)
-        self.status.configure(text="")
-        ttk.Label(self.content, text=self._heading(page), style="Title.TLabel", wraplength=self.wrap).pack(anchor="w")
-        getattr(self, f"_page_{page}")()
-        self._help(page)
-        self.back_button.configure(state="normal" if 0 < self.index < len(self.pages) - 1 else "disabled")
-        self.next_button.configure(text=self._next_text(), state="normal")
-        if page == "review" and self.plan is not None and not self.plan.ok:
-            self.next_button.configure(state="disabled")
+        self.view.yview_moveto(0)
+        name, question, text, _ = self.words_for(page)
+        top = tk.Frame(self.left, background=PANEL)
+        top.pack(fill="x")
+        self.about = ttk.Button(top, text="About", style="Small.TButton", command=self.show_about)
+        self.about.pack(side="right")
+        tk.Label(top, image=self.images["mark"], background=PANEL, bd=0).pack(side="left", padx=(0, p(8)), pady=(p(2), 0))
+        steps = self.wizard.questions()
+        step = f"Step {steps.index(page) + 1} of {len(steps)}" if page in steps else name
+        self.step_label = self._label(top, step, "step", MUTED)
+        self.step_label.pack(side="left")
+        Paragraph(self.left, [(question, self.f["question"], TEXT)], p(42), PANEL, balance=True).pack(
+            fill="x", pady=(p(10), 0))
+        self.help_text = self._words(self.left, text, "help", leading=24, gap=16)
+        self._terms(page, text)
+        self._buttons(page)
+        getattr(self, f"_page_{page}", self._page_options)()
+        self.paint_next()
+        self.view.focus_set()                                 # Tab then goes to the first answer
+        if page in ("project", "branding", *NAMED.values()):
+            self.first_field.focus_set()
 
-    def _heading(self, page):
-        if page == "done":
-            return "Your project is ready" if self.mode.get() != "update" else "Your project is up to date"
-        if page == "review":
-            return "Check your choices before anything is written"
-        return {"welcome": "Set up your project. Start building.", "project": "Tell us about your project",
-                "making": "What are you making?", "building": "How will it be built?",
-                "ai": "Which AI coding tools will you use?", "extras": "Extras and safety"}[page]
+    def _terms(self, page, text):
+        """Links that swap the help text for a plain explanation, and back."""
+        keys, p = [k for k in TERMS.get(page, ()) if k in self.glossary], self.px
+        self.term = None
+
+        def explain(key):
+            self.term = None if self.term == key else key
+            if self.term:
+                label, meaning = self.glossary[key]
+                self.help_text.change([(label + ":", self.f["strong"], TEXT), (meaning.replace("`", ""), self.f["body"], MUTED)])
+            else:
+                self.help_text.change([(text, self.f["help"], MUTED)])
+
+        row, room = None, 0
+        for key in keys:
+            label = self.glossary[key][0]
+            size = self.f["link"].measure(label) + p(20)
+            if row is None or size > room:
+                gap = p(20) if row is None else p(4)
+                row, room = tk.Frame(self.left, background=PANEL), p(320)
+                row.pack(fill="x", pady=(gap, 0))
+            self._link(row, label, lambda k=key: explain(k)).pack(side="left", padx=(0, p(12)))
+            room -= size
+        self.explain_term = explain
+
+    def _buttons(self, page):
+        nav, p = tk.Frame(self.left, background=PANEL), self.px
+        nav.pack(side="bottom", fill="x")
+        self.back_button = None
+        to_group = self.changing and page == "category"
+        if to_group or page not in ("welcome", "done") and not (self.changing and self.wizard.next_unanswered()):
+            self.back_button = ttk.Button(nav, text="Cancel" if self.changing and not to_group else "Back", style="Plain.TButton",
+                                          command=self.go_back)
+            self.back_button.pack(side="left")
+        self.next_button = ttk.Button(nav, text=self._next_text(), style="Grey.TButton", command=self.go_next)
+        self.next_button.pack(side="right")                   # always the same place
+        self.status = self._label(self.left, "", "strong", WARN, wraplength=p(320), justify="left")
+        self.status.pack(side="bottom", anchor="w", pady=(0, p(12)))
 
     def _next_text(self):
         if self.page == "review":
-            return {"new": "Create project", "existing": "Add files", "update": "Apply update"}[self.mode.get()]
-        return "Close" if self.page == "done" else "Next"
+            return {"new": "Create project", "existing": "Add files", "update": "Apply update"}[self.mode]
+        return "Close" if self.page == "done" else "Save change" if self.changing else (
+            "Skip for now" if self.page == "branding" and not self.wizard.brand() else "Next")
 
-    def go_next(self):
-        page = self.page
-        if page == "done":
-            self.root.destroy()
-            return
-        if page == "review":
-            self._create()
-            return
-        problem = self._check(page)
-        if problem:
-            self.status.configure(text=problem)
-            return
-        for kind in {"making": ("category", "target", "platform"), "building": ("stack",), "ai": ("ai",)}.get(page, ()):
-            self.wizard.confirm(kind)
-        self.index += 1
-        if self.page == "review":
-            self.plan = self.wizard.plan()
-        self.render()
+    # ---- answers --------------------------------------------------------
+    def options(self) -> list:
+        """The answer cards for the current question."""
+        w, page = self.wizard, self.page
+        if page == "welcome":
+            return [Option(m, label, text, recommended=m == "quick") for m, (label, text) in MODE_TEXT.items()]
+        if page == "history":
+            flows = [Option(name, name.replace("_", " ").capitalize(), text, recommended=name == "simple")
+                     for name, text in guide.WORKFLOW_GUIDANCE.items()]
+            return flows + [Option("", "No change history", "No change history is kept. You can add Git later.")]
+        if page == "snapshot":
+            return [Option("no", "Not now", "You can save the first snapshot yourself later."),
+                    Option("yes", "Save a first snapshot", "Saves the new files as the first commit, only if the "
+                           "safety check finds no secrets.")]
+        if page == "group":
+            return [Option(g.id, g.label, g.description + (f" Next you choose: {', '.join(t.label for t in g.types)}."
+                                                           if len(g.types) > 1 else ""),
+                           guide.explanation(g.types[0]).replace("`", "") if len(g.types) == 1 else "")
+                    for g in w.groups()]
+        if page in PARTS:
+            return [Option(f"{part}:{o.id}", o.label, o.data.get("description", ""), "", o.id in w.defaults(part),
+                           "" if n else PART_TITLES[part])
+                    for part in PARTS[page] for n, o in enumerate(w.options(part))]
+        likely = w.defaults(page) if page in ("category", "platform", "stack", "versioning", "feature") else []
+        found = [Option(o.id, o.label, o.data.get("description", ""), guide.explanation(o).replace("`", ""),
+                        bool(o.data.get("recommended")) or o.id in likely) for o in (w.types() if page == "category" else w.options(page))]
+        if page in NONE_TEXT and not (page == "target" and w.target_required()):
+            none = Option("", *NONE_TEXT[page], recommended=page == "stack" and w.suggest_undecided())
+            found = [none, *found] if page == "stack" else [*found, none]
+        return found
 
-    def go_back(self):
-        if self.index > 0:
-            self.index -= 1
-            self.render()
-
-    def _check(self, page):
+    def _saved(self, page):
+        """The answer already given for a page as a list of ids, or None."""
         w = self.wizard
-        if page == "project":
-            return w.details_problem()
-        if page == "making":
-            return (w.choice_problem("category") or (w.choice_problem("target") if w.show_targets() else None)
-                    or w.choice_problem("platform"))
-        return None
+        if page == "welcome":
+            return [self.start] if self.start else None
+        if page == "group":
+            return [w.group] if w.group else None
+        if page == "category":                                # still shown after a look at the broad kinds
+            return [t.id for t in w.types() if t.id in w.picks.get(page, [])] or None
+        if page in PARTS:
+            return [f"{part}:{i}" for part in PARTS[page] if part in w.answered for i in w.picks.get(part, [])] or None
+        if page in ASKED:
+            return (list(w.picks.get(page, [])) or [""]) if page in w.answered else None
+        return {"distribution": list(w.picks.get("distribution", [])), "history": [w.workflow if w.git else ""],
+                "snapshot": ["yes" if w.first_commit else "no"]}.get(page)
+
+    def _save(self):
+        """Record the current screen's answer."""
+        w, page, picked = self.wizard, self.page, self.draft or []
+        if page == "welcome":
+            self.start, mode = picked[0], "new" if picked[0] == "quick" else picked[0]
+            if mode != self.mode:
+                self.mode, self.plan = mode, None
+                self.wizard = Wizard(mode, self.catalog)
+            w = self.wizard
+            w.quick = self.start == "quick"
+            if w.quick and w.picks.get("category"):
+                w.suggest_rest()
+        elif page == "group":
+            w.set_group(picked[0])
+        elif page in ASKED:
+            w.answer(page, [i for i in picked if i])
+        elif page == "distribution":
+            w.set_pick(page, picked)
+        elif page == "history":
+            w.git = bool(picked[0])
+            w.workflow = picked[0] or "simple"
+            w.first_commit = w.first_commit and w.git
+        elif page == "snapshot":
+            w.first_commit = picked[0] == "yes"
+
+    def problem(self) -> str | None:
+        """Why Next cannot continue yet, or None when the screen is answered."""
+        if self.page == "project":
+            return self.wizard.details_problem()
+        if self.page in NAMED.values():
+            return self.wizard.name_problem(self.page)
+        if self.page == "branding":
+            return self.wizard.brand_problem()
+        if self.page in PARTS:
+            done = {i.partition(":")[0] for i in self.draft or []}
+            return None if done == set(PARTS[self.page]) else self.words_for(self.page)[3]
+        if self.page == "review":
+            return None if self.plan is not None and self.plan.ok else self.words_for("review")[3]
+        if self.page == "done" or self.draft:
+            return None
+        return self.words_for(self.page)[3]
+
+    def paint_next(self) -> None:
+        ready = self.problem() is None
+        self.next_button.configure(style="Green.TButton" if ready else "Grey.TButton", text=self._next_text())
+        if ready:
+            self.say("")
+
+    def say(self, text: str, colour: str = WARN) -> None:
+        self.status.configure(text=text, foreground=colour)
+
+    # ---- navigation -----------------------------------------------------
+    def go_next(self) -> None:
+        problem = self.problem()
+        if problem:
+            self.say(problem)
+            return
+        if self.page == "done":
+            self.root.destroy()
+        elif self.page == "review":
+            self._create()
+        else:
+            self._save()
+            if self.changing:
+                self._go(self.wizard.next_unanswered() or "review")
+            else:
+                steps = self.wizard.questions()
+                self._go(steps[0] if self.page == "welcome" else steps[steps.index(self.page) + 1])
+
+    def go_back(self) -> None:
+        if self.changing:                                     # leave the answer as it was
+            self._go("group" if self.page == "category" else "review")
+            return
+        if self.page not in ("project", "review") and self.problem() is None:
+            self._save()
+        steps = ["welcome", *self.wizard.questions()]
+        if self.page in steps[1:]:
+            self._go(steps[steps.index(self.page) - 1])
+
+    def change(self, page: str) -> None:
+        """Open one question from the review; it returns there afterwards."""
+        self.changing = True
+        self._go(page)
+
+    def _go(self, page):
+        if page == "review":
+            self.changing = False
+            self.plan = self.wizard.plan()
+        self.show(page)
 
     def _create(self):
         try:
@@ -264,320 +505,417 @@ class SetupWindow:
         except (OSError, ValueError) as exc:
             self.report_error("Setup stopped", str(exc))
             return
-        self.index = len(self.pages) - 1
-        self.render()
+        self.show("done")
 
     def report_error(self, title, text):
         messagebox.showerror(title, text, parent=self.root)
 
-    # ---- side panel -----------------------------------------------------
-    def _help(self, page):
-        self._explain(TITLES[page], HELP[page])
-        for child in self.side_terms.winfo_children():
-            child.destroy()
-        terms = [t for t in TERMS.get(page, ()) if t in self.glossary]
-        if not terms:
-            return
-        ttk.Label(self.side_terms, text="WHAT'S THIS?", style="PanelMuted.TLabel").pack(anchor="w", pady=(0, 4))
-        row = ttk.Frame(self.side_terms, style="Panel.TFrame")
-        row.pack(anchor="w", fill="x")
-        for n, key in enumerate(terms):
-            label, text = self.glossary[key]
-            link = ttk.Label(row, text=label, style="Term.TLabel", cursor="hand2")
-            link.grid(row=n // 2, column=n % 2, sticky="w", padx=(0, 12), pady=1)
-            link.bind("<Button-1>", lambda e, l=label, t=text: self._explain(l, t))
+    # ---- cards ----------------------------------------------------------
+    def _card(self, title, body, number="", act=None, chosen=None, tag="", value=None):
+        """Add a card. `body(frame, colour)` fills it when open; `act` runs on a click, or it opens."""
+        p, n = self.px, len(self.cards)
+        box = ttk.Frame(self.right, style="Card.TFrame", takefocus=1, cursor="hand2")
+        box.pack(fill="x", pady=(p(8) if self.right.winfo_children()[0] is not box else 0, 0))
+        head = tk.Frame(box, background=CARD, height=p(44))
+        head.pack(fill="x", padx=(p(14), p(8)), pady=p(4))
+        head.pack_propagate(False)
+        toggle = tk.Label(head, image=self.images["plus" + CARD], background=CARD, bd=0, width=p(40), height=p(44))
+        toggle.pack(side="right")                             # first, so a long title never pushes it
+        parts, mark = [head], None
+        if number:
+            mark = self._label(head, number, "body", FAINT, CARD, compound="center")
+            mark.place(x=p(12), rely=.5, anchor="center")
+            parts.append(mark)
+        if value is None:
+            name = self._label(head, title, "title", TEXT, CARD)
+            name.pack(side="left", padx=(p(38 if number else 2), 0))
+            if tag:
+                note = self._label(head, tag, "small", GREEN, CARD)
+                note.pack(side="left", padx=(p(8), 0))
+                parts.append(note)
+        else:
+            slot = tk.Frame(head, background=CARD, width=p(168), height=p(44))
+            slot.pack(side="left", padx=(p(2), p(8)))
+            slot.pack_propagate(False)
+            name = self._label(slot, title, "body", MUTED, CARD)
+            name.pack(side="left", fill="y")
+            answer = Fitted(head, value, self.f["title"], TEXT, CARD)
+            answer.pack(side="left", fill="both", expand=True)
+            parts += [slot, answer]
+        parts.append(name)
+        card = {"box": box, "parts": parts + [toggle], "mark": mark, "number": number, "toggle": toggle, "title": title,
+                "value": value, "make": body, "chosen": chosen or (lambda: False), "body": None}
+        self.cards.append(card)
 
-    def _explain(self, title, text, effect=""):
-        self.side_title.configure(text=title)
-        self.side_text.configure(text=text)
-        self.side_effect_title.configure(text="WHAT IT DOES TO YOUR PROJECT" if effect else "")
-        self.side_effect.configure(text=effect)
+        def press(event=None):
+            act() if act else self.expand(n)
+        for widget in [box] + parts:
+            widget.bind("<Button-1>", press)
+        toggle.bind("<Button-1>", lambda e: self.expand(n))
+        box.bind("<space>", press)
+        box.bind("<Return>", press)
+        box.bind("<Right>", lambda e: self.expand(n))
+        for key, step in (("<Down>", 1), ("<Up>", -1)):
+            box.bind(key, lambda e, d=step: self.cards[(n + d) % len(self.cards)]["box"].focus_set())
+        box.bind("<Enter>", lambda e: box.state(["active"]))
+        box.bind("<Leave>", lambda e: box.state(["!active"]))
+        box.bind("<FocusIn>", lambda e: (box.state(["focus"]), self._reveal(box)))
+        box.bind("<FocusOut>", lambda e: box.state(["!focus"]))
+        return card
 
-    def _explain_layer(self, kind, ident):
-        label, description, meaning = self.wizard.explain(kind, ident)
-        effect = meaning.replace("`", "") if meaning and meaning != description else ""
-        self._explain(label, description, effect)
+    def expand(self, n: int) -> None:
+        """Open or close a card's details without choosing it."""
+        self.open = None if self.open == n else n
+        self.repaint()
 
-    # ---- building blocks ------------------------------------------------
-    def _text(self, parent, text, style="TLabel", pady=(0, 0)):
-        label = ttk.Label(parent, text=text, style=style, wraplength=self.wrap, justify="left")
-        label.pack(anchor="w", pady=pady)
-        return label
+    @steady
+    def repaint(self) -> None:
+        p = self.px
+        for n, card in enumerate(self.cards):
+            on = card["chosen"]()
+            back = TINT if on else CARD
+            card["box"].state(["selected" if on else "!selected"])
+            for part in card["parts"]:
+                part.configure(background=back)
+            if card["mark"] is not None:
+                card["mark"].configure(image=self.images["tick"] if on else "", text="" if on else card["number"])
+            card["toggle"].configure(image=self.images[("minus" if self.open == n else "plus") + back])
+            if card["body"] is not None:
+                card["body"].destroy()
+                card["body"] = None
+            if self.open == n:
+                side = p(52 if card["number"] else 16)
+                card["body"] = tk.Frame(card["box"], background=back)
+                card["body"].pack(fill="x", padx=(side, p(52)), pady=(0, p(16)))
+                card["make"](card["body"], back)
+        self.paint_next()
+        if self.open is not None:
+            self._reveal(self.cards[self.open]["box"])
 
-    def _section(self, text, note=""):
-        self._text(self.content, text, "Section.TLabel", pady=(18, 2))
-        if note:
-            self._text(self.content, note, "Muted.TLabel")
+    def choose(self, n: int) -> None:
+        """Choose card n. "None" and single answers replace the others; choosing again clears a multiple answer."""
+        ident, picked = self.shown[n].id, list(self.draft or [])
+        if self.page in PARTS:                                # one answer in each part
+            part = ident.partition(":")[0]
+            self.draft = [i for i in picked if not i.startswith(part + ":")] + [ident]
+        elif self.page not in MANY:
+            self.draft = [ident]
+        elif ident in picked:
+            self.draft = [i for i in picked if i != ident]
+        elif not ident:
+            self.draft = [""]
+        else:
+            wanted = {i for i in picked if i} | {ident}
+            self.draft = [o.id for o in self.shown if o.id in wanted]
+        self.open = n if ident in self.draft else None
+        self.repaint()
 
-    def _hover(self, widgets, callback):
-        for widget in widgets:
-            widget.bind("<Enter>", lambda e: callback(), add="+")
+    def _page_options(self):
+        self.shown = self.options()
+        for n, option in enumerate(self.shown):
+            if option.heading:
+                self._label(self.right, option.heading, "title", TEXT).pack(anchor="w", pady=(self.px(20) if n else 0, self.px(4)))
 
-    def _option(self, parent, widget_factory, title, description, explain):
-        box = ttk.Frame(parent)
-        box.pack(anchor="w", fill="x", pady=(6, 0))
-        widget = widget_factory(box, title)
-        widget.pack(anchor="w")
-        desc = ttk.Label(box, text=description, style="Muted.TLabel", wraplength=self.wrap - self.px(30), justify="left")
-        desc.pack(anchor="w", padx=(24, 0))
-        self._hover((box, widget, desc), explain)
-        return widget
-
-    def _single(self, kind, options, current, none_label=None, none_text=""):
-        var = tk.StringVar(master=self.root, value=current)
-
-        def changed():
-            self.wizard.set_pick(kind, [var.get()] if var.get() else [])
-            if var.get():
-                self._explain_layer(kind, var.get())
-            if kind == "category":
-                self.render()
-
-        if none_label:
-            self._option(self.content, lambda p, t: ttk.Radiobutton(p, text=t, value="", variable=var, command=changed),
-                         none_label, none_text, lambda: self._explain(none_label, none_text))
-        for o in options:
-            title = o.label + ("  (Recommended)" if o.id in self.wizard.defaults(kind) and kind != "distribution" else "")
-            self._option(self.content, lambda p, t, i=o.id: ttk.Radiobutton(p, text=t, value=i, variable=var,
-                                                                             command=changed),
-                         title, o.data.get("description", ""), lambda i=o.id: self._explain_layer(kind, i))
-        return var
-
-    def _multi(self, kind, options):
-        chosen = set(self.wizard.picks.get(kind, []))
-        variables = {}
-
-        def changed(ident):
-            ids = [o.id for o in options if variables[o.id].get()]
-            self.wizard.set_pick(kind, ids)
-            self._explain_layer(kind, ident)
-
-        for o in options:
-            variables[o.id] = tk.BooleanVar(master=self.root, value=o.id in chosen)
-            title = o.label + ("  (Recommended)" if o.data.get("recommended") else "")
-            self._option(self.content,
-                         lambda p, t, i=o.id: ttk.Checkbutton(p, text=t, variable=variables[i],
-                                                              command=lambda: changed(i)),
-                         title, o.data.get("description", ""), lambda i=o.id: self._explain_layer(kind, i))
-        return variables
+            def body(frame, back, o=option):
+                self._words(frame, o.description, back=back)
+                if o.effect and o.effect != o.description:
+                    self._words(frame, o.effect, back=back, gap=8, lead="In your project:")
+            self._card(option.label, body, f"{n + 1:02d}", lambda i=n: self.choose(i),
+                       lambda i=option.id: i in (self.draft or []), "Recommended" if option.recommended else "")
+        if self.page == "guide_details":
+            self._field("Language", "Optional. You can also decide later with your assistant.", "guide_language")
+        self.repaint()
 
     # ---- pages ----------------------------------------------------------
     def _page_welcome(self):
-        self._text(self.content, "Scaff It gets a project folder ready for working with AI coding assistants, "
-                   "such as Claude Code, Codex or Cursor. It explains each choice as you go, and at the end it "
-                   "shows you how to start your first session.", pady=(8, 4))
-        self._section("What would you like to do?")
-        for mode, (title, text) in MODE_TEXT.items():
-            self._option(self.content,
-                         lambda p, t, m=mode: ttk.Radiobutton(p, text=t, value=m, variable=self.mode,
-                                                              command=self._mode_changed),
-                         title, text, lambda t=title, x=text: self._explain(t, x))
-        self._section("Other tools", "Set up code checks, keep a changelog, or use every option in the text menu.")
-        ttk.Button(self.content, text="Open the text menu", command=self.open_text_menu).pack(anchor="w", pady=(6, 0))
-
-    def _mode_changed(self):
-        self.wizard = Wizard(self.mode.get(), self.catalog)
-        self.plan = None
+        p = self.px
+        self.gain = tk.Frame(self.left, background=PANEL)
+        for title, note in BENEFITS:
+            row = tk.Frame(self.gain, background=PANEL)
+            row.pack(fill="x", pady=(p(12), 0))
+            tk.Label(row, image=self.images["gold"], background=PANEL, bd=0).pack(
+                side="left", anchor="n", padx=(0, p(12)), pady=(p(7), 0))
+            words = tk.Frame(row, background=PANEL)
+            words.pack(side="left", fill="x", expand=True)
+            self._words(words, title, "title", TEXT)
+            self._words(words, note, leading=20)
+        self._fit_benefits(self.left.winfo_height())          # after the buttons, so they always keep their room
+        self._page_options()
+        self._words(self.right, "Need code checks, a changelog or every option?", gap=24)
+        self._links(self.right, [("Open the text menu", self.open_text_menu)], PANEL, 2)
 
     def _page_project(self):
         w = self.wizard
         if w.mode == "new":
-            self._field("Project name", w.name, lambda v: self._set("name", v),
-                        "For example: Recipe Finder. Letters, numbers and spaces work best.")
-            self._field("One-sentence description (optional)", w.description, lambda v: self._set("description", v),
-                        "What it is and who it is for, such as: An app that suggests recipes from what is in my fridge.")
-            self._folder_field("Where to create it", w.parent, lambda v: self._set("parent", v))
-            self.preview_label = self._text(self.content, "", "Muted.TLabel", pady=(10, 0))
+            self.first_field = self._field("Project name", "Letters, numbers and spaces work best.", "name", first=True)
+            self._field("One-sentence description", "Optional. What it is and who it is for.", "description")
+            self._field("Where to create it", "A new folder is made here.", "parent", browse=True)
+            self.preview = self._words(self.right, "", gap=16)
             self._update_preview()
-        else:
-            note = ("The folder that holds your project." if w.mode == "existing"
-                    else "A project folder that was set up with Scaff It (it has a .project.json file).")
-            self._folder_field("Project folder", w.project, lambda v: self._set("project", v), note)
-            if w.mode == "existing":
-                self._field("Project name (optional)", w.name, lambda v: self._set("name", v),
-                            "Leave empty to use the folder name.")
-                self._field("One-sentence description (optional)", w.description,
-                            lambda v: self._set("description", v), "What it is and who it is for.")
+            return
+        self.first_field = self._field("Project folder", "The folder that holds your project.", "project", True, True)
+        if w.mode == "existing":
+            self._field("Project name", "Optional. Leave empty to use the folder name.", "name")
+            self._field("One-sentence description", "Optional. What it is and who it is for.", "description")
 
-    def _set(self, attr, value):
-        setattr(self.wizard, attr, value)
-        if self.wizard.mode == "new" and attr in ("name", "parent"):
-            self._update_preview()
+    def _page_program(self):
+        self.first_field = self._field("Program name", "The full name, as its maker writes it.", "host_name", first=True)
+        self._field("Version", "Optional. Usually shown in the program's About screen.", "host_version")
 
-    def _update_preview(self):
-        folder = self.wizard.project_folder() if self.wizard.name.strip() else None
-        if getattr(self, "preview_label", None) is not None and self.preview_label.winfo_exists():
-            self.preview_label.configure(text=f"Your project folder will be: {folder}" if folder else
-                                         f"The folder name comes from the project name, such as {default_folder('My Project')}.")
+    def _page_technology(self):
+        self.first_field = self._field("Technology name", "Add the version if you know it, such as Unity 6 with C#.",
+                                       "tech_name", first=True)
 
-    def _field(self, label, value, on_change, note=""):
-        self._section(label, note)
-        var = tk.StringVar(master=self.root, value=value)
-        var.trace_add("write", lambda *a: on_change(var.get()))
-        entry = ttk.Entry(self.content, textvariable=var, width=60)
-        entry.pack(anchor="w", pady=(4, 0))
-        return entry
+    def _page_version_system(self):
+        self.first_field = self._field("Your version system", "A few words, such as: Rev A, Rev B, Rev C.",
+                                       "version_name", first=True)
 
-    def _folder_field(self, label, value, on_change, note=""):
-        self._section(label, note)
-        row = ttk.Frame(self.content)
-        row.pack(anchor="w", fill="x", pady=(4, 0))
-        var = tk.StringVar(master=self.root, value=value)
-        var.trace_add("write", lambda *a: on_change(var.get()))
-        ttk.Entry(row, textvariable=var, width=52).pack(side="left")
+    def _page_guide_words(self):
+        self.first_field = self._field("Your style", "A few words, such as: playful, short, for teenagers.", "guide_words",
+                                       first=True)
 
-        def browse():
+    def _page_branding(self):
+        self.first_field = self._field("Creator or company name", "Leave everything empty to skip this.", "brand_name",
+                                       first=True)
+        self._field("Copyright or credit line", "Optional. Left empty, it becomes © year and name.", "brand_credit")
+        self._field("Website or contact", "Optional. Use only details that may become public.", "brand_contact")
+        self._field("Brand colours", "Optional. Names or codes, such as dark green #16803C.", "brand_colours")
+        self._words(self.right, "Have a logo? Put the file in the project's branding folder after setup.", gap=24)
+
+    def _field(self, title, note, attr, browse=False, first=False):
+        p, var = self.px, tk.StringVar(master=self.root, value=getattr(self.wizard, attr))
+        var.trace_add("write", lambda *a: self._typed(attr, var.get()))
+        self._label(self.right, title, "title", TEXT).pack(anchor="w", pady=(0 if first else p(24), 0))
+        self._label(self.right, note, "body", MUTED).pack(anchor="w", pady=(p(2), p(8)))
+        row = tk.Frame(self.right, background=PANEL)
+        row.pack(fill="x")
+        entry = ttk.Entry(row, textvariable=var, style="Field.TEntry", font=self.f["help"])
+        entry.variable = var                                  # keep it alive with the field
+        entry.bind("<Return>", lambda e: self.go_next())
+
+        def pick():
             chosen = filedialog.askdirectory(parent=self.root, initialdir=var.get() or str(Path.home()),
-                                             title=label, mustexist=True)
+                                             title=title, mustexist=True)
             if chosen:
                 var.set(str(Path(chosen)))
+        if browse:
+            ttk.Button(row, text="Browse", style="Plain.TButton", command=pick).pack(side="right", padx=(p(8), 0))
+        entry.pack(side="left", fill="x", expand=True)
+        if browse:
+            entry.lower(row.winfo_children()[1])              # Tab reaches the field before its button
+        return entry
 
-        ttk.Button(row, text="Browse...", command=browse).pack(side="left", padx=8)
+    def _typed(self, attr, value):
+        setattr(self.wizard, attr, value)
+        self._update_preview()
+        self.paint_next()
 
-    def _page_making(self):
-        w = self.wizard
-        self._section("Kind of project")
-        current = (w.picks.get("category") or [""])[0]
-        self._single("category", w.options("category"), current)
-        if w.show_targets():
-            note = ("Required: choose the program it runs inside." if w.target_required()
-                    else "Only if your project runs inside one of these programs.")
-            self._section("Host program", note)
-            self._multi("target", w.options("target"))
-        self._section("Where people will use it", "Tick every place that applies. Not sure yet? Tick the one you use yourself.")
-        self._multi("platform", w.options("platform"))
+    def _update_preview(self):
+        if self.preview is not None:
+            folder = self.wizard.project_folder() if self.wizard.name.strip() else None
+            self.preview.change([("Your project folder will be:", self.f["strong"], TEXT),
+                                 (str(folder), self.f["body"], MUTED)] if folder else
+                                [(f"The folder name comes from the project name, such as {default_folder('My Project')}.",
+                                  self.f["body"], MUTED)])
 
-    def _page_building(self):
-        w = self.wizard
-        options = w.options("stack")
-        current = (w.picks.get("stack") or w.defaults("stack") or [""])[0]
-        if current and not w.picks.get("stack"):
-            w.set_pick("stack", [current])
-        self._section("Technology stack", "Only options that suit your earlier answers are shown.")
-        self._single("stack", options, current, "Undecided (recommended if you are not sure)",
-                     "Decide the languages and tools later, with your AI assistant's help. Nothing "
-                     "technology-specific is set up.")
-
-    def _page_ai(self):
-        self._section("AI coding tools", "Tick the ones you will use. Not sure? Tick the one you have installed; "
-                      "you can add more later with Scaff It's update.")
-        self._multi("ai", self.wizard.options("ai"))
-
-    def _page_extras(self):
-        w = self.wizard
-        w.set_pick("feature", [f for f in w.picks.get("feature", []) if f in {o.id for o in w.options("feature")}])
-        self._section("Extras", "Each one is optional.")
-        self._multi("feature", w.options("feature"))
-        toggle = ttk.Button(self.content, text=("Hide more options" if self.more else "More options..."),
-                            command=self._toggle_more)
-        toggle.pack(anchor="w", pady=(18, 0))
-        if not self.more:
-            return
-        self._section("How you will share it", "This only adds guidance; nothing is built or published.")
-        self._single("distribution", w.options("distribution"), (w.picks.get("distribution") or ["none"])[0])
-        if w.mode != "new":
-            return
-        self._section("Change history (Git)")
-        git = tk.BooleanVar(master=self.root, value=w.git)
-        first = tk.BooleanVar(master=self.root, value=w.first_commit)
-        self._option(self.content, lambda p, t: ttk.Checkbutton(
-                         p, text=t, variable=git, command=lambda: setattr(w, "git", git.get())),
-                     "Keep a change history with Git (recommended)",
-                     "Git saves a history of changes on your computer so you can go back if something breaks. "
-                     "If Git is not installed, this step is skipped.",
-                     lambda: self._explain(*self.glossary.get("git", ("Git", ""))))
-        self._option(self.content, lambda p, t: ttk.Checkbutton(
-                         p, text=t, variable=first, command=lambda: setattr(w, "first_commit", first.get())),
-                     "Save a first snapshot after creating the project",
-                     "Saves the new files as the first commit, only if the safety check finds no secrets.",
-                     lambda: self._explain(*self.glossary.get("commit", ("Commit", ""))))
-        self._section("How work is organised")
-        flow = tk.StringVar(master=self.root, value=w.workflow)
-        for name, text in guide.WORKFLOW_GUIDANCE.items():
-            title = name.replace("_", " ").capitalize() + ("  (Recommended)" if name == "simple" else "")
-            self._option(self.content, lambda p, t, n=name: ttk.Radiobutton(
-                             p, text=t, value=n, variable=flow, command=lambda: setattr(w, "workflow", flow.get())),
-                         title, text, lambda t=title, x=text: self._explain(t, x))
-
-    def _toggle_more(self):
-        self.more = not self.more
-        self.render()
+    def _row(self, title, value, lines=(), links=()):
+        """A review row: what was chosen, what it means and how to change it."""
+        def body(frame, back):
+            for n, (lead, text) in enumerate(lines):
+                self._words(frame, text.replace("`", ""), back=back, gap=8 if n else 0, lead=lead)
+            if links:
+                self._links(frame, [(label, lambda q=page: self.change(q)) for label, page in links], back)
+        return self._card(title, body, value=value)
 
     def _page_review(self):
-        plan = self.plan
-        if plan is None:
-            return
-        for problem in plan.problems:
-            self._text(self.content, problem, "Error.TLabel", pady=(8, 0))
-        if plan.rows:
-            self._section("What you chose, and what it means")
-            previous = None
-            for heading, label, meaning in plan.rows:
-                box = ttk.Frame(self.content)
-                box.pack(anchor="w", fill="x", pady=(12 if heading != previous else 4, 0))
-                if heading != previous:
-                    ttk.Label(box, text=heading.upper(), style="Muted.TLabel").pack(anchor="w")
-                previous = heading
-                ttk.Label(box, text=label, font=(FONT, 10, "bold")).pack(anchor="w")
-                ttk.Label(box, text=meaning.replace("`", ""), wraplength=self.wrap, justify="left").pack(anchor="w")
+        plan, w = self.plan, self.wizard
+        for n, problem in enumerate(plan.problems):
+            self._words(self.right, problem, "strong", WARN, gap=8 if n else 0)
+        if plan.problems:
+            tk.Frame(self.right, background=PANEL, height=self.px(8)).pack()
         if plan.notes:
-            self._section("Good to know")
-            for note in plan.notes:
-                self._text(self.content, "- " + note.replace("`", ""), pady=(2, 0))
+            self._row("Good to know", f"{len(plan.notes)} note{'s' if len(plan.notes) > 1 else ''}",
+                      [("", note.removeprefix("Note: ")) for note in plan.notes])
+        folder = w.project_folder()
+        self._row("Your project", w.name.strip() or folder.name, [("Folder:", str(folder))], [("Change", "project")])
+        for page in w.all_questions():
+            if page == "group":
+                self._answer_row("category", PAGES[page][0], [("Change", page)])
+            elif page in PARTS:
+                for part in PARTS[page]:
+                    words = NAMED.get(part) if w.unlisted(part) else None
+                    self._answer_row(part, guide.KIND_TITLES[part], [("Change", page)] + (
+                        [("Change what you typed", words)] if words else []))
+            elif page == "branding":
+                brand = w.brand()
+                lines = [("", "The name, credit line and contact go in docs/developer/branding.md, and the credit line in "
+                          "README.md.")] if brand else [("", "No name or credit is added. You can do this later.")]
+                self._row(PAGES[page][0], brand.get("name", "Not added"), lines, [("Change", page)])
+            elif page in ASKED and page != "category":
+                named = page in NAMED and w.unlisted(page)
+                self._answer_row(page, PAGES[page][0], [("Change", page)] + (
+                    [("Change what you typed", NAMED[page])] if named else []))
+        if self.mode != "update":
+            self._answer_row("distribution", PAGES["distribution"][0], [("Change", "distribution")])
+        if self.mode == "new":
+            rows = [(label, meaning) for heading, label, meaning in guide.choice_summary([], git=w.git, workflow=w.workflow)]
+            snapshot = [("First snapshot:", "saved after the project is created." if w.first_commit else "not saved.")]
+            self._row("Change history", rows[0][0], [("", rows[0][1])] + (snapshot if w.git else []),
+                      [("Change", "history")] + ([("Change first snapshot", "snapshot")] if w.git else []))
         if plan.ok:
-            what = {"new": "Files to create", "existing": "Files to add", "update": "Changes"}[self.mode.get()]
-            self._section(f"{what} ({len(plan.files)})", "Each file is explained in START-HERE.md and AGENTS.md "
-                          "once the project exists." if self.mode.get() != "update" else "")
-            text = plan.tree or "\n".join(plan.files)
-            if plan.kept and self.mode.get() == "existing":
-                text += "\n\nKept as they are:\n" + "\n".join(plan.kept)
-            box = tk.Text(self.content, height=min(18, text.count("\n") + 2), width=70, wrap="none",
-                          background=PANEL, foreground=INK, relief="flat", font=("Consolas", 9))
+            self._files_row(plan)
+        if plan.notes or self.mode == "update":
+            self.open = 0 if plan.notes else len(self.cards) - 1
+        self.repaint()
+
+    def _answer_row(self, page, title, links):
+        layers = [self.catalog[f"{page}:{i}"] for i in self.wizard.picks.get(page, [])
+                  if f"{page}:{i}" in self.catalog]
+        if layers:
+            names = [self.wizard.typed_label(page) or layer.label if layer.data.get("ask_name") else layer.label
+                     for layer in layers]
+            lines = [(name + ":" if len(layers) > 1 else "", guide.explanation(layer))
+                     for name, layer in zip(names, layers)]
+        else:
+            label, _, effect = NONE_TEXT.get(page, ("None", "", "Nothing is set up for this."))
+            names, lines = [label], [("", effect)]
+        self._row(title, ", ".join(names), lines, links)
+
+    def _files_row(self, plan):
+        text = plan.tree or "\n".join(plan.files)
+        if plan.kept and self.mode == "existing":
+            text += "\n\nKept as they are:\n" + "\n".join(plan.kept)
+
+        def body(frame, back):
+            box = tk.Text(frame, height=text.count("\n") + 1, width=20, wrap="char", background=back, foreground=MUTED,
+                          relief="flat", bd=0, highlightthickness=0, font=("Consolas", -self.px(13)), takefocus=0)
             box.insert("1.0", text)
             box.configure(state="disabled")
-            box.pack(anchor="w", pady=(6, 0))
+            box.pack(fill="x")
+        title = {"new": "Files to create", "existing": "Files to add", "update": "Changes"}[self.mode]
+        self._card(title, body, value=f"{len(plan.files)} file{'' if len(plan.files) == 1 else 's'}")
 
     def _page_done(self):
         outcome = self.outcome
-        for message in outcome.messages:
-            self._text(self.content, message, pady=(6, 0))
-        buttons = ttk.Frame(self.content)
-        buttons.pack(anchor="w", pady=(14, 0))
-        ttk.Button(buttons, text="Open project folder", command=lambda: self.open_path(outcome.root)).pack(side="left")
         start = outcome.root / "START-HERE.md"
-        if start.is_file():
-            ttk.Button(buttons, text="Open START-HERE.md", command=lambda: self.open_path(start)).pack(side="left", padx=8)
-        if self.mode.get() == "update":
+
+        def made(frame, back):
+            for n, message in enumerate(outcome.messages):
+                self._words(frame, message, back=back, gap=8 if n else 0)
+            links = [("Open project folder", lambda: self.open_path(outcome.root))]
+            if start.is_file():
+                links.append(("Open START-HERE.md", lambda: self.open_path(start)))
+            self._links(frame, links, back)
+
+        def tools(frame, back):
+            steps = outcome.first_session or [("Any AI assistant", guide.NO_AI_FIRST_SESSION)]
+            for n, (label, text) in enumerate(steps):
+                self._words(frame, text.replace("`", ""), back=back, gap=8 if n else 0, lead=label + ":")
+
+        def message(frame, back):
+            self._words(frame, "The assistant will interview you about your project and write the answers into the "
+                        "project documents.", back=back)
+            self._words(frame, guide.STARTER_PROMPT, colour=TEXT, back=back, gap=8)
+            self._links(frame, [("Copy message", self.copy_prompt)], back)
+
+        def answers(frame, back):
+            self._words(frame, "You can stop and continue later. Building starts once every TODO and TO CONFIRM in the "
+                        "documents START-HERE.md lists is answered. Ask for one small step at a time, and ask it to "
+                        "check its work.", back=back)
+        def switching(frame, back):
+            self._words(frame, "After every finished task the assistant saves a checkpoint. A handoff is only for "
+                        "changing to another assistant or a new session.", back=back)
+            for n, step in enumerate(guide.SWITCH_STEPS):
+                self._words(frame, step, back=back, gap=8, lead=f"{n + 1}.")
+            for words, name in ((guide.HANDOFF_PROMPT, "Copy first message"), (guide.RESUME_PROMPT, "Copy second message")):
+                self._words(frame, words, colour=TEXT, back=back, gap=12)
+                self._links(frame, [(name, lambda words=words: self.copy_prompt(words))], back)
+            self._words(frame, "Forgot? Send the second message anyway. The new assistant checks for a missed handoff and "
+                        "asks you before it continues.", back=back, gap=12)
+        verb = {"new": "Project folder created", "existing": "Files added", "update": "Project updated"}[self.mode]
+        self._card(verb, made, "\u2713", chosen=lambda: True)
+        if self.mode != "update":
+            for n, (title, body) in enumerate((("Open the project in your AI tool", tools),
+                                               ("Send the first message", message), ("Answer its questions", answers))):
+                self._card(title, body, f"{n + 1:02d}")
+        if (outcome.root / ".agent" / "session.py").is_file():
+            self._card("Switching assistants later?", switching, f"{len(self.cards):02d}")
+        self.open = 0
+        self.repaint()
+
+    # ---- About ----------------------------------------------------------
+    def _popup_open(self):
+        return self.popup is not None and self.popup.winfo_exists()
+
+    def show_about(self) -> None:
+        """Small window about the product. The setup window waits behind it and keeps every answer."""
+        if self._popup_open():
             return
-        self._section("Your first session with an AI assistant")
-        steps = outcome.first_session or [("Any AI assistant", guide.NO_AI_FIRST_SESSION)]
-        self._text(self.content, "1. Open the project in your AI tool:", pady=(6, 0))
-        for label, text in steps:
-            line = ttk.Label(self.content, text=f"{label}: {text.replace('`', '')}", style="Muted.TLabel",
-                             wraplength=self.wrap - self.px(24), justify="left")
-            line.pack(anchor="w", padx=(self.px(20), 0), pady=(2, 0))
-        self._text(self.content, "2. Send this message. The assistant will interview you about your project "
-                   "and write the answers into PROJECT_SPEC.md:", pady=(10, 0))
-        prompt = tk.Text(self.content, height=4, width=70, wrap="word", background=PANEL, foreground=INK,
-                         relief="flat", font=(FONT, 10))
-        prompt.insert("1.0", guide.STARTER_PROMPT)
-        prompt.configure(state="disabled")
-        prompt.pack(anchor="w", pady=(6, 0))
-        ttk.Button(self.content, text="Copy message", command=self.copy_prompt).pack(anchor="w", pady=(6, 0))
-        self._text(self.content, "3. Answer its questions. Building starts once PROJECT_SPEC.md has no TO CONFIRM "
-                   "left. Ask for one small step at a time, and ask it to check its work.", pady=(10, 0))
+        p, r, wide = self.px, self.root, self.px(400)
+        box = self.popup = tk.Toplevel(r, background=PANEL)
+        box.withdraw()
+        box.title("About Scaff It")
+        box.resizable(False, False)
+        body = tk.Frame(box, background=PANEL)
+        body.pack(padx=p(32), pady=p(28))
+        tk.Frame(body, background=PANEL, width=wide, height=1).pack()
+        self._words(body, "Why Scaff It was built", "heading", TEXT, leading=28)
+        self._words(body, ABOUT_WHY, gap=8)
+        self._words(body, "How it helps", "title", TEXT, gap=20)
+        for title, note in ABOUT_HELPS:
+            self._words(body, note, gap=8, lead=title)
+        tk.Frame(body, background=LINE, height=max(1, p(1))).pack(fill="x", pady=(p(20), p(16)))
+        foot = tk.Frame(body, background=PANEL)
+        foot.pack(fill="x")
+        words = tk.Frame(foot, background=PANEL)
+        words.pack(side="left")
+        self._label(words, CREDIT, "step", TEXT).pack(anchor="w")
+        self._label(words, LICENCE, "small", MUTED).pack(anchor="w", pady=(p(2), 0))
+
+        def close(event=None):
+            box.grab_release()
+            box.destroy()
+            self.about.focus_set()
+
+        shut = self.popup_close = ttk.Button(foot, text="Close", style="Plain.TButton", command=close)
+        shut.pack(side="right")
+        shut.bind("<Return>", close)
+        box.bind("<Escape>", close)
+        box.protocol("WM_DELETE_WINDOW", close)
+        for text in body.winfo_children():                    # settle the wrapped height before placing it
+            if isinstance(text, Paragraph):
+                text.flow(wide)
+        box.update_idletasks()
+        if not r.winfo_viewable():                            # hidden window (tests): nothing to place or focus
+            return
+        width, height = box.winfo_reqwidth(), box.winfo_reqheight()
+        x = r.winfo_rootx() + (r.winfo_width() - width) // 2
+        y = r.winfo_rooty() + (r.winfo_height() - height) // 2
+        box.geometry(f"+{max(0, min(x, r.winfo_screenwidth() - width))}"
+                     f"+{max(0, min(y, r.winfo_screenheight() - height - p(80)))}")
+        box.transient(r)
+        box.deiconify()
+        box.wait_visibility()
+        box.grab_set()
+        box.lift()
+        shut.focus_force()                                    # Windows can leave a new window without the keyboard
+
+        def settle():
+            if box.winfo_exists() and box.focus_displayof() is None:
+                shut.focus_force()
+        box.after(60, settle)
 
     # ---- actions --------------------------------------------------------
-    def copy_prompt(self):
+    def copy_prompt(self, words=guide.STARTER_PROMPT):
         self.root.clipboard_clear()
-        self.root.clipboard_append(guide.STARTER_PROMPT)
-        self.status.configure(text="Message copied. Paste it into your AI tool.")
+        self.root.clipboard_append(words)
+        self.say("Message copied. Paste it into your AI tool.", GREEN)
 
     def open_path(self, path):
         if hasattr(os, "startfile"):
             os.startfile(str(path))
         else:
-            self.status.configure(text=f"Open this in your file manager: {path}")
+            self.say(f"Open this in your file manager: {path}")
 
     def open_text_menu(self):
         """Start the full text menu in its own console window."""

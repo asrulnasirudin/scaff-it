@@ -1,0 +1,68 @@
+id = "music"
+kind = "category"
+label = "Music or audio"
+version = "1"
+profile_format = 1
+group = "visuals"
+recommends = ["stack:no_code", "versioning:simple"]
+description = "A song, album, score, podcast, audiobook or sound design."
+chosen = "Folders for lyrics or scripts, notation, recordings, stems, mixes and masters are ready, and `docs/developer/music-brief.md` covers the mood, length, release and backup. Sessions and sound files go in `local/`, which Git leaves out, so back them up separately."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/music-brief.md"]
+questions = [
+  "What is it for, who will listen, and how should it make them feel?",
+  "What are the style, tempo, key and length, or the format of each episode?",
+  "Who writes, performs, records and mixes it, and what have they agreed about credit and payment?",
+  "Which music or audio program and version will you use, and where is the backup of the recordings?",
+  "Where will it be released, and what does each place require?",
+]
+conventions = [
+  "Follow `docs/developer/music-brief.md`, and keep `docs/developer/track-list.md` current with the latest approved version of every track or episode.",
+  "Before recording or mixing starts, ask the owner to confirm that `local/` has a backup on another drive or service. Git does not save it.",
+  "Copy files out of `local/raw/` to work on them. Name files by track, part and version, such as `03_night-drive_vocals_v02.wav`.",
+  "Record every sample, loop, beat, sound effect, font, image and AI-generated part in `docs/developer/credits-rights.md` before using it.",
+  "Give every mix and master a new number, and never overwrite an approved one.",
+  "Describe references by qualities such as tempo, mood and instruments, and make something new from them.",
+  "Say which files you have really heard or measured. If you cannot listen, say so and ask the owner to judge the sound.",
+]
+donts = [
+  "Never change, rename, move or delete anything in `local/raw/`.",
+  "Never copy an existing melody, lyrics or recording, and never clone a voice without that person's permission.",
+  "Never invent credits, ownership shares, licences or permissions; the people involved agree on those.",
+  "Never release, upload or register anything without the owner's approval, and never open `local/agreements/`.",
+]
+qa = [
+  "A person has listened to every final master from start to end, on headphones and on speakers",
+  "No clicks, clipping, missing parts or cut-off endings",
+  "Loudness, file format, sample rate and artwork follow the rules of each place it is released",
+  "Titles, names, credits and lyrics are spelled correctly",
+  "Every sample is cleared, and everyone involved has agreed the credits and shares",
+]
+protected_paths = ["local/raw"]
+
+[roles]
+source = { path = "lyrics", origin = "scaffolded", purpose = "Lyrics, or the script of a podcast or audiobook." }
+tests = false
+assets = { path = "artwork", origin = "scaffolded", purpose = "Cover art and other images for the release." }
+local = { path = "local", origin = "scaffolded", purpose = "Local-only working material. Git-ignored; never committed." }
+
+[dirs]
+"notation" = "Chords, sheet music and MIDI."
+"references" = "Notes and links about reference tracks; no copies of other people's music."
+"local/sessions" = "Projects from the music or audio program (local only)."
+"local/raw" = "Original recordings (local only, never edited)."
+"local/samples" = "Loops and samples, each with a recorded licence (local only)."
+"local/stems" = "Separate parts, such as drums and vocals (local only)."
+"local/mixes" = "Numbered mixes (local only)."
+"local/masters" = "Final approved versions (local only)."
+"local/agreements" = "Signed agreements (local only; AI tools never read them)."
+
+[files]
+"docs/developer/music-brief.md" = "v2/cat-music-brief.md"
+"docs/developer/track-list.md" = "v2/cat-music-tracks.md"
+"docs/developer/credits-rights.md" = "v2/cat-music-credits.md"
+"local/README.md" = "v2/local-readme.md"
+
+[security]
+private = ["local/agreements"]
+watch = ["*.wav", "*.aif", "*.aiff", "*.flac", "*.als", "*.flp", "*.ptx", "*.logicx", "*.cpr"]

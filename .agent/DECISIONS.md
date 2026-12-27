@@ -1,5 +1,125 @@
 # Decisions
 
+## 2026-12-22: Screen changes without flicker
+
+- Tk paints each widget separately, so half-drawn screens showed for up to 0.3 seconds. On Windows, `Still` in look.py now holds a picture of the old screen in front until the new one is fully painted. Put `@steady` on any window method that rebuilds much of the screen.
+- Building hidden widgets first was not chosen, because Tk still paints them one by one when they appear.
+
+## 2026-12-22: Handoffs
+
+- Owner decision: a checkpoint after every finished task, a handoff only when switching assistant or session.
+- An assistant cannot know it is being replaced, so the incoming one checks. `.agent/session.py` compares file contents, not commits, because committing after a handoff is recommended.
+- The record is ignored by `.agent/.gitignore`, so it causes no merge conflicts, each worktree has its own, and existing projects need no change to their own `.gitignore`. Missed handoffs on another computer are not seen; the checkpoint's "Last worked on by" and "Handoff" lines travel with Git instead.
+- `save` and `handoff` refuse when files changed but the checkpoint did not. `check` only reads.
+
+## 2026-12-22: Quick setup and kinds of project
+
+- The first question follows how people describe their work (visuals, writing, applications), not the tools they use. A type may belong to more than one kind.
+- Quick setup is the same wizard with fewer questions, not a second path. Each type lists what cannot be guessed in `quick_asks`; the rest takes the usual suggestion and stays editable in the review.
+- Quick setup records "Not sure yet" for information about people, so the privacy documents are kept.
+- Where a place of use is needed but not asked, the computer running setup is used.
+- Mobile app is its own type, limited to phones with `offers`. The older app type still accepts Android, so existing projects and commands work.
+- iPhone and iPad is a place of use without a technology profile. Its rules say that building needs a Mac.
+
+## 2026-12-22: Privacy, terms and licences
+
+- Privacy law and user terms are separate choices: a law applies whether or not there are terms. Privacy is a setup question; terms are an extra.
+- "Not sure yet" is the default and adds the privacy documents, because people often collect more than they expect.
+- Templates name official regulators but state no exact legal rules or deadlines. Laws change, and published summaries disagree on details such as when a breach deadline starts.
+- Agents may never claim compliance. Every legal text is a draft until a qualified person approves it.
+- The data inventory must be filled in before building. The notice and terms are not, because they describe the finished product.
+
+## 2026-12-22: Branding, user guide and social media
+
+- Credits are optional and typed, so they are stored as text in `.project.json` (`branding`) and add a hidden profile, not a visible extra. Nothing is added without a name.
+- Logos are not copied during setup, because setup writes text files only. People put them in `branding/`.
+- The user guide is three questions with their own profile kinds (`guide`, `guide_when`, `guide_style`). The window asks the last two on one page. The suggested time is "when users would notice a change", because rewriting a guide after every fix costs time and AI usage.
+- The guide has one text source, `docs/user/guide.md`. Scaff It includes no PDF tool; agents ask before installing one.
+- The guide is offered only for things people operate. Creative, writing, teaching and social media work does not ask.
+- Social media agents never post, reply or handle passwords. A person approves each exact version.
+
+## 2026-12-22: Version numbers
+
+- Versioning is a setup question with its own profile kind (`src/layers/versioning/`), so a system can be added without code changes in setup.
+- The new number is written before the build, so the build contains it, and the old one is restored if the build fails. Raising it afterwards would leave every build showing the previous number.
+- A script does this, not written rules alone, because assistants miss places when they edit numbers by hand. `VERSION` is the source; `.agent/version-files.json` lists the other places.
+- A rebuild with nothing under Unreleased is refused, so numbers always stand for a change.
+- Projects that existed before the question keep the earlier wording until their owner chooses a system, and are never given a made-up first version.
+
+## 2026-12-22: Music or audio
+
+- One type covers music, podcasts and sound design, because the folders and risks are the same: large files, original recordings, and rights.
+- Sessions live in `local/` because many programs keep recordings inside the session folder.
+- Credits and shares are recorded only as agreed by the people involved; agents never suggest them as fact.
+
+## 2026-12-22: Video or film
+
+- Video has its own type because it needs many folders and careful handling of originals. The `creative` type keeps stories and other work.
+- Footage, sound and exports live in `local/`, outside Git, because the files are too large. The brief therefore requires a backup plan.
+- `local/raw` is a protected path and `local/releases` is private, so the optional guard blocks AI file tools there.
+
+## 2026-12-22: 3D, CAD and simulation
+
+- Three types, because their risks differ: rework and licences for 3D, unsafe or unusable parts for CAD, and misplaced trust for simulation.
+- Approval of CAD releases and simulation results stays with a qualified person. Agents show calculations and assumptions, and never call a design safe.
+- The rules name no CAD, 3D or simulation program. Scaff It does not open or check their files.
+
+## 2026-12-22: Broad kinds of project, graphics and UI/UX design
+
+- Setup asks for a broad kind first because one long list needed scrolling. A type joins a kind with `group` in its profile; a type without one (Game, Generic) stands alone and skips the second question.
+- Groups are only for menus. `.project.json` and `--category` still use the type, so older projects and commands keep working.
+- UI/UX design is separate from Web app: its result is an approved design, not finished software.
+- Licences are recorded by hand in a table. A script cannot tell whether a use is allowed.
+
+## 2026-12-22: Web apps and security hardening
+
+- Web app is separate from Website because accounts and saved data need different decisions and rules.
+- Basic rules join every software project automatically (hidden `auto_when` layers), so nobody has to know to ask for them. The plan, checklist and policy are an extra, recommended by project type through `recommends`.
+- Follow the OWASP Top 10:2025 in plain words, and link to it rather than copying it. Never claim a product is secure.
+- The workflow is called `security-audit` because Claude Code has its own `/security-review`. It only reports; the owner decides on fixes.
+- Dependabot settings come from `package_ecosystems` in the technology profiles. Nothing scans packages on the user's computer, because that needs downloads.
+
+## 2026-12-22: Improving and redesigning existing systems
+
+- These are goals, not kinds of product, so they are extras that combine with every project type.
+- Both share `current-system.md`: the assistant studies the system before planning, and marks findings CONFIRMED or ASSUMED.
+- A redesign starts with the rights to the original. Assistants must not get around access limits or copy what is not allowed.
+- Existing AGENTS.md and .gitignore files are still never edited, so the documents repeat the key safety rules.
+
+## 2026-12-22: Writing and research
+
+- Written rules alone do not stop invented references, so a script fails on any citation that is not recorded, complete and verified by a person. Drafts fail until sources are verified, by design.
+- Verification is a separate step that needs a terminal and stores a hash of the entry, so a later change to the source voids it. The record, the check and raw data are protected paths. This makes cheating hard, not impossible, and the documents say so.
+- The check stays offline and uses only the standard library. Looking up DOIs online was left out; the person opens the link instead.
+- Uncertain findings (numbers, typed references) are warnings, because they have false positives.
+
+## 2026-12-22: Build options that fit
+
+- Unlisted technologies reuse the typed-name approach (`ask_name`), so every project type can use any technology at a general level. Popular ones can get full profiles later.
+- `suits` hides poor matches in the menus only. `requires` would have stopped existing projects from updating.
+- Generic projects recommend Undecided (`suggest_undecided`); catch-all choices are listed last (`last`).
+
+## 2026-12-22: Extensions for programs that are not listed
+
+- One profile with a typed name (`ask_name`) instead of a profile per program: any host works at a general level, and listed programs keep their specific rules.
+- Scaff It cannot know the program, so `host-program.md` is must-fill and assistants must confirm features in official documentation or mark them UNVERIFIED. This is written policy; nothing can enforce it fully.
+- Typed names and versions go into AI instructions, so they are reduced to one short plain line without markup or template tokens.
+
+## 2026-12-22: Two-column setup window
+
+- One question per screen: question, help and buttons on the left, answer cards on the right. Next is grey until the question is answered, so nothing is chosen in advance and "none" or "undecided" is an explicit card. The recommended safety rules are therefore marked, not pre-ticked.
+- Ask in the order what, host program, where, how, AI tools, extras (later questions were added; `ASKED` in wizard.py has the current order). Sharing and change history keep their defaults and are changed from the review, which replaced More options.
+- Selection is green, not garnet, because red reads as an error. The window has its own neutral palette; the logo and text menu keep the brand palette.
+- Draw rounded shapes as images with tkinter alone (no new dependency). Keep their stretchable middles large: ttk tiles them, and small ones made the window take over 30 seconds to open.
+- Use Segoe UI. Inter Tight would have to be downloaded and bundled with its licence, which has not been approved.
+
+## 2026-12-22: Interview covers every must-fill document
+
+- Keep the interview in the user's AI tool rather than adding a form to Scaff It: an assistant can ask follow-up questions and suggest answers, and Scaff It stays offline.
+- Render the document list from the profiles' `must_fill`, so the interview, `AGENTS.md`, `START-HERE.md`, start-session and `check.py` always agree and a new category needs no extra wording.
+- Ask one question at a time everywhere, so beginners are not faced with a list.
+- Introductions of must-fill documents must not contain the literal markers, because `check.py` searches the whole file; a test enforces it.
+
 ## 2026-12-18: Guided setup window for beginners
 
 - Build the window with the bundled tkinter toolkit: offline, no new dependencies, already in the portable build. A browser page or web view was rejected (local server or extra runtime, and a confusing browser tab for beginners).

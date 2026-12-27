@@ -1,0 +1,15 @@
+id = "semantic"
+kind = "versioning"
+label = "Semantic Versioning (1.4.2)"
+version = "1"
+profile_format = 1
+default = true
+description = "Three numbers that show how big a change is: 1.4.2 to 1.4.3 for a fix, 1.5.0 for a new feature, and 2.0.0 when something people rely on changes. The usual choice for apps, tools and plugins."
+chosen = "Every successful build raises one of the three numbers, depending on what changed. `VERSION` holds the current one, and `docs/developer/versioning.md` explains the rules."
+conventions = ["Version numbers are MAJOR.MINOR.PATCH ([Semantic Versioning](https://semver.org/)): a fix raises PATCH, a new feature raises MINOR, and a change that breaks something people rely on raises MAJOR. Ask the owner before raising MAJOR, including to the first 1.0.0."]
+
+[versioning]
+start = "0.0.0"
+rules = "- **PATCH** (1.4.2 to 1.4.3): a fix; nothing new to learn.\n- **MINOR** (1.4.2 to 1.5.0): something new, and everything that worked still works.\n- **MAJOR** (1.4.2 to 2.0.0): something people rely on changed or went away. The owner decides.\n- Versions that start with 0 mean the product is still being shaped. The owner decides when it becomes 1.0.0."
+usage = "build minor \"BUILD COMMAND\""
+usage_help = "use `patch`, `minor` or `major`"

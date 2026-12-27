@@ -1,0 +1,14 @@
+id = "simple"
+kind = "versioning"
+label = "Simple numbers (1, 2, 3)"
+version = "1"
+profile_format = 1
+description = "One number that goes up each time. The easiest to follow, and a good match for designs, videos, music, documents and courses."
+chosen = "Every successful build or finished export gets the next number. `VERSION` holds the current one, and `docs/developer/versioning.md` explains the rules."
+conventions = ["Version numbers are whole numbers: 1, 2, 3. Each successful build or finished export gets the next one."]
+
+[versioning]
+start = "0"
+rules = "- Each successful build or finished export gets the next whole number.\n- Files that carry their own number, such as one poster in a series, keep it. This number is for the project as a whole."
+usage = "build \"BUILD COMMAND\""
+usage_help = "the next number is worked out for you"

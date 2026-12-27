@@ -1,0 +1,10 @@
+id = "changes"
+kind = "guide_when"
+label = "When users would notice a change"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+default = true
+description = "After a successful build, the guide is updated only if something people see or do has changed. Saves time and AI usage."
+chosen = "After a build that changes what people see or do, your AI assistant updates the guide. Otherwise it tells you the guide is still correct."
+conventions = ["After each successful build, update the user guide if something people see or do has changed. If not, leave it and tell the owner it is still correct."]

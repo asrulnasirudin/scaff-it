@@ -15,7 +15,8 @@ conventions = [
   "Follow the startup sequence in this file before changing anything.",
   "Keep this file short; put detail in linked documents.",
   "Record notable changes in root `CHANGELOG.md` under `## [Unreleased]`, using only relevant Added, Changed, Deprecated, Removed, Fixed, or Security sections. Keep entries concise and user-facing.",
-  "For each actual version release, move pending changes into `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD`, newest first; retain an empty Unreleased section. Follow Semantic Versioning, preserve earlier history, and skip release entries when nothing changed. Never invent releases, dates, or changes.",
+  "When you ask the owner to review something by hand, give the full path (or address) of the latest build or file to open and say how to open it. Make sure it includes your latest changes: rebuild first if needed, or say plainly that no current build exists.",
+  "Before recommending or making a commit that changes how something looks or behaves on screen, show the owner a preview (the running product or screenshots) and wait for their approval. For a large visual change, show a mockup before building it.",
 ]
 donts = [
   "Never read, print, copy or commit secrets (keys, tokens, passwords, `.env`, credentials).",
@@ -23,14 +24,14 @@ donts = [
   "Ask before deleting files, adding dependencies, installing anything, or changing the folder structure.",
   "Never edit a protected path (listed below) without explicit approval.",
   "Never commit or push unless `git.commit_policy` in `.project.json` allows it; recommend a checkpoint instead.",
-  "Don't start building until `PROJECT_SPEC.md` has no TODO or TO CONFIRM left.",
+  "Don't start building until no TODO or TO CONFIRM is left in these documents: @@MUSTFILL_MD@@.",
 ]
 qa = [
-  "`PROJECT_SPEC.md` has no TODO or TO CONFIRM left",
+  "No TODO or TO CONFIRM is left in @@MUSTFILL_MD@@",
   "Tests pass (see Commands in `AGENTS.md`)",
   "No secrets in tracked files",
   "User-visible changes are reflected in `docs/user/`",
-  "Notable changes are recorded in `CHANGELOG.md`; actual releases have dated Semantic Version entries",
+  "The owner has seen a preview of any visual changes and approved them",
 ]
 
 [roles]

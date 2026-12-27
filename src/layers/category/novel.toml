@@ -1,0 +1,53 @@
+id = "novel"
+kind = "category"
+label = "Novel or story"
+version = "1"
+profile_format = 1
+group = "stories"
+recommends = ["stack:no_code", "versioning:simple"]
+description = "A novel, short story, children's book, comic text or memoir."
+chosen = "Folders for the manuscript, characters, world and feedback are ready. `docs/developer/story-plan.md` covers the idea, readers, voice and plot, and `docs/developer/story-bible.md` keeps facts consistent between chapters."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/story-plan.md"]
+questions = [
+  "What is the story about in one or two sentences, and what should readers feel at the end?",
+  "Who are the readers, and how long should it be?",
+  "Whose point of view is it told from, in which tense, and how should the voice sound?",
+  "How much should the AI do: ideas, feedback, editing, or drafting text?",
+  "Will it go to a publisher, competition or shop, and what do they say about AI use?",
+]
+conventions = [
+  "Follow `docs/developer/story-plan.md`. The author decides the story and the voice; keep to the amount of AI help recorded there.",
+  "Read `docs/developer/story-bible.md` before writing or editing, and add new names, dates, places and facts to it straight after.",
+  "Keep one file for each chapter in `manuscript/`, named in order, such as `01-the-letter.md`. Suggest changes to an approved chapter separately and wait for the author's answer.",
+  "Give feedback with the exact place in the text, what the problem is and why. Say what works as well.",
+  "Record which parts the AI drafted in `docs/developer/story-plan.md`, so the author can answer questions about it honestly.",
+]
+donts = [
+  "Never rewrite, shorten or smooth over the author's text without being asked, and never delete a draft.",
+  "Never copy or closely imitate another writer's text, characters or world, or write in the style of a named living author without their permission.",
+  "Never invent reviews, quotations, awards or facts about real people, and tell the author when a character could be recognised as a real person.",
+  "Never send the manuscript to a publisher, shop, website or other service without the author's approval.",
+]
+qa = [
+  "Names, ages, dates, places and who knows what agree with the story bible",
+  "Every plot question raised is answered, or left open on purpose",
+  "The author has read the whole text from start to finish",
+  "Rules of the publisher, competition or shop about AI use, length and format are met",
+]
+
+[roles]
+source = { path = "manuscript", origin = "scaffolded", purpose = "The text, one file for each chapter." }
+tests = false
+assets = { path = "references", origin = "scaffolded", purpose = "Research notes and links, with sources." }
+
+[dirs]
+"characters" = "One file for each main character."
+"world" = "Places, history, rules and maps."
+"feedback" = "Comments from readers and editors, by draft."
+"exports" = "Finished copies for readers, editors or shops, each with its version."
+
+[files]
+"docs/developer/story-plan.md" = "v2/cat-novel-plan.md"
+"docs/developer/story-bible.md" = "v2/cat-novel-bible.md"
+"characters/00-template.md" = "v2/cat-story-character.md"

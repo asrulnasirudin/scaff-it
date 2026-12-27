@@ -1,0 +1,32 @@
+id = "other_program"
+kind = "target"
+label = "Other program"
+version = "1"
+profile_format = 1
+description = "Choose this when your project runs inside a program that is not listed here, such as Maya, Figma, AutoCAD or Visual Studio Code. You type its name and version next."
+chosen = "The program you named is recorded as the host, and `docs/developer/host-program.md` must be filled in so the AI assistant works from its official documentation instead of guessing."
+requires = ["category:extension"]
+ask_name = true
+last = true
+ask_version = true
+must_fill = ["docs/developer/host-program.md"]
+questions = [
+  "Does the host program support add-ons, and in which languages?",
+  "Where is the official developer documentation for your version of the host program?",
+  "How is an add-on installed, reloaded and tested in the host program?",
+  "Do the host program's licence or developer terms limit what an add-on may do or how it is shared?",
+]
+conventions = [
+  "Before using a host program feature, function, setting or file format, confirm it in the official documentation listed in `docs/developer/host-program.md` for the recorded version, and note there where you found it.",
+  "Build the smallest add-on that installs, loads and unloads first. Add features only after the owner has seen it work in the host program.",
+]
+donts = [
+  "Never guess or invent a host program API. If the official documentation or a test in the program itself does not confirm it, mark it UNVERIFIED in `docs/developer/host-program.md` and tell the owner before building on it.",
+]
+qa = [
+  "Installs, runs and unloads without errors in the recorded version of the host program",
+  "Nothing the add-on relies on is still marked UNVERIFIED in `docs/developer/host-program.md`",
+]
+
+[files]
+"docs/developer/host-program.md" = "v2/host-program.md"

@@ -1,0 +1,10 @@
+id = "friendly"
+kind = "guide_style"
+label = "Friendly"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+default = true
+description = "Warm and conversational, like a helpful colleague. Good for most apps and websites."
+chosen = "`AGENTS.md` asks for a warm, conversational guide with short sentences."
+conventions = ["Write the user guide in a friendly style: warm, conversational and encouraging. Say 'you', use short sentences, and explain a term the first time it appears."]

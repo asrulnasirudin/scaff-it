@@ -57,6 +57,8 @@ You and your AI assistants keep the project notes up to date and use them as you
 | Workflow | What you can do |
 | --- | --- |
 | Start organised | Create a project folder with places for your code, checks, guides, and requirements. |
+| Quick or full setup | Answer a few questions and review the suggested answers, or decide everything yourself. |
+| Start from your kind of project | Choose from apps, websites, games, design, video, music, writing, research, teaching, engineering, and more. Each gets its own folders and planning documents. |
 | Guided for beginners | A setup window explains every choice in plain words, shows what it does to your project, and ends with how to start your first AI session. Each project gets a `START-HERE.md`. |
 | Keep a shared plan | Give your AI assistants a common place to read the plan, decisions, progress, and next steps. |
 | Choose your tools | Answer guided questions about your project and AI assistants, or leave supported choices undecided. |
@@ -116,6 +118,7 @@ portable Windows package verification.
 
 | Command | Purpose |
 | --- | --- |
+| `python src/setup_window.py` | Open the setup window. |
 | `python src/project_scaffolder.py` | Open the complete guided menu. |
 | `python src/new_project.py --help` | Show command-line options and examples. |
 | `python -m ruff check .` | Check Python code with Ruff. |

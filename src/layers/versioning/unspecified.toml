@@ -1,0 +1,11 @@
+# Projects set up before the versioning question existed, or without an answer to it.
+id = "unspecified"
+kind = "versioning"
+label = "Semantic Versioning"
+version = "1"
+profile_format = 1
+hidden = true
+conventions = [
+  "For each actual version release, move pending changes into `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD`, newest first; retain an empty Unreleased section. Follow Semantic Versioning, preserve earlier history, and skip release entries when nothing changed. Never invent releases, dates, or changes.",
+]
+qa = ["Notable changes are recorded in `CHANGELOG.md`; actual releases have dated Semantic Version entries"]

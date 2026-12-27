@@ -1,0 +1,72 @@
+id = "video"
+kind = "category"
+label = "Video or film"
+version = "1"
+profile_format = 1
+group = "visuals"
+recommends = ["stack:no_code", "versioning:simple"]
+description = "A filmed, edited or animated video, such as a short film, advert, interview, lesson, documentary or social media clip."
+chosen = "Folders for script, storyboard, graphics, footage and sound are ready, and `docs/developer/video-brief.md` covers the message, length, platforms and backup. Footage, sound and exports go in `local/`, which Git leaves out, so back them up separately."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/video-brief.md"]
+questions = [
+  "What should people know, feel or do after watching, and who are they?",
+  "Where will it be shown, how long should it be, and in which shapes (wide, square, vertical)?",
+  "What footage and sound already exist, and what must still be recorded or made?",
+  "Which editing program and version will you use, and where is the backup of the footage?",
+  "Who appears or is heard in it, and have they given permission?",
+]
+conventions = [
+  "Follow `docs/developer/video-brief.md`. Agree on the script and storyboard before filming or editing.",
+  "Keep `docs/developer/shot-list.md` current: every shot, its scene, its kind (A-roll or B-roll), its file and whether it is usable.",
+  "Before editing starts, ask the owner to confirm that `local/raw/` has a backup on another drive or service. Git does not save it.",
+  "Copy files out of `local/raw/` to work on them. Name files by scene, shot and take, such as `s02_sh03_t01.mov`.",
+  "Record all music, sound effects, stock clips, fonts, images and AI-generated material in `docs/developer/asset-licences.md` before using it.",
+  "Number every export in `local/exports/`, such as `launch-film_v03_1080x1920.mp4`, and never overwrite an approved one.",
+  "Say which footage, sound or export you have really opened. If you cannot watch or listen, say so and ask the owner to check.",
+]
+donts = [
+  "Never change, rename, move or delete anything in `local/raw/`.",
+  "Never clone a voice, or change a real person's face, words or actions, without that person's permission. Never cut an interview so that it changes what someone meant.",
+  "Never use music, clips or images without a licence for the platforms in the brief, or publish or upload a video without the owner's approval.",
+  "Never open `local/releases/`; it holds permission forms with personal details.",
+]
+qa = [
+  "A person has watched the whole final export, with sound, from start to end",
+  "Names, titles, dates and subtitles are spelled correctly and match what is said",
+  "Speech is clear over music, and loudness follows the rules of each platform",
+  "Length, shape, resolution, frame rate and format match the brief for each platform",
+  "Every licence is recorded, and everyone who can be recognised has given permission",
+]
+protected_paths = ["local/raw"]
+
+[roles]
+source = { path = "project", origin = "scaffolded", purpose = "Editing project files." }
+tests = false
+assets = { path = "graphics", origin = "scaffolded", purpose = "Titles, lower thirds, logos and thumbnails." }
+local = { path = "local", origin = "scaffolded", purpose = "Local-only working material. Git-ignored; never committed." }
+
+[dirs]
+"script" = "Script and voice-over text, one file per version."
+"storyboard" = "Frames and scene order."
+"references" = "Examples of style, pacing and sound."
+"subtitles" = "Captions and translations."
+"local/raw/a-roll" = "Main footage: presenter, interviews, main action (local only, never edited)."
+"local/raw/b-roll" = "Supporting footage (local only, never edited)."
+"local/raw/audio" = "Original sound recordings (local only, never edited)."
+"local/audio/voice-over" = "Recorded or cleaned voice-over (local only)."
+"local/audio/music" = "Music tracks (local only)."
+"local/audio/sfx" = "Sound effects (local only)."
+"local/proxies" = "Smaller copies for smooth editing; can be made again (local only)."
+"local/exports" = "Drafts and final versions (local only)."
+"local/releases" = "Signed permission forms (local only; AI tools never read them)."
+
+[files]
+"docs/developer/video-brief.md" = "v2/cat-video-brief.md"
+"docs/developer/shot-list.md" = "v2/cat-video-shots.md"
+"docs/developer/asset-licences.md" = "v2/cat-asset-licences.md"
+"local/README.md" = "v2/local-readme.md"
+
+[security]
+private = ["local/releases"]
+watch = ["*.mov", "*.mp4", "*.mxf", "*.mkv", "*.braw", "*.r3d", "*.wav", "*.aif", "*.aiff"]

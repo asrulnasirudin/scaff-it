@@ -1,0 +1,11 @@
+# GitHub proposes package updates as pull requests, once this repository is on GitHub.
+# Also turn on Dependabot alerts in the repository's security settings.
+# Built with something else? Add a block for it; the possible names are listed at
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference
+version: 2
+updates:
+@@DEPENDENCY_UPDATES@@
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

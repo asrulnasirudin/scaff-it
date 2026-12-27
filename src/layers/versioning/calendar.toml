@@ -1,0 +1,14 @@
+id = "calendar"
+kind = "versioning"
+label = "Calendar versions (2026.12.1)"
+version = "1"
+profile_format = 1
+description = "Year, month and a count for that month, so everyone can see how recent a version is. Good for websites, reports and anything updated often."
+chosen = "Every successful build is numbered by year, month and a count for that month. `VERSION` holds the current one, and `docs/developer/versioning.md` explains the rules."
+conventions = ["Version numbers are YEAR.MONTH.COUNT, such as 2026.12.1. COUNT goes up by one with every successful build and starts again at 1 each month."]
+
+[versioning]
+start = "0.0.0"
+rules = "- **YEAR.MONTH** is when the version was built, without a leading zero.\n- **COUNT** goes up with every successful build and starts again at 1 each month."
+usage = "build \"BUILD COMMAND\""
+usage_help = "the number comes from today's date"

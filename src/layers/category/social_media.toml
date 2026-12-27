@@ -1,0 +1,69 @@
+id = "social_media"
+kind = "category"
+label = "Social media content"
+version = "1"
+profile_format = 1
+group = ["visuals", "stories"]
+recommends = ["platform:web", "stack:no_code", "versioning:none"]
+description = "Plan, write, design and manage posts for one or more social media accounts, including campaigns and monthly results."
+chosen = "Folders for posts, campaigns, templates and reports are ready. `docs/developer/content-strategy.md` covers goals, audience and voice, and `docs/developer/content-calendar.md` shows what goes out, where and when. Photos and video go in `local/`, which Git leaves out, so back them up separately."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/content-strategy.md"]
+questions = [
+  "What should social media achieve, for whom, and how will you know it works?",
+  "Which platforms and accounts will you use, and how often can you really post?",
+  "What do you want to be known for, how should you sound, and what must you never say?",
+  "Who writes, approves, posts and answers comments?",
+  "Will there be adverts, sponsors, competitions, or pictures of real people?",
+]
+conventions = [
+  "Follow `docs/developer/content-strategy.md`, and keep `docs/developer/content-calendar.md` current: every post, its platform, date, status and who approved it.",
+  "Give every post its own folder, `posts/YYYY-MM-DD_short-name/`, copied from `posts/00-template/`. Adapt the text and picture shape to each platform.",
+  "Check each platform's current limits and rules in its official help pages before relying on them; they change often.",
+  "Show the owner the final text and pictures together, as people will see them, and wait for approval. Approval covers that version only.",
+  "Record all music, pictures, clips, fonts and AI-generated material in `docs/developer/asset-licences.md` before using it. Business accounts often need different music rights from personal ones.",
+  "Name the source and date of every fact and number in a post, and of every figure in `reports/`.",
+]
+donts = [
+  "Never post, schedule, reply, message, follow or delete anything on an account without the owner's approval for that exact action.",
+  "Never ask for, store or type account passwords or login codes.",
+  "Never invent reviews, results, statistics, quotations or customers, and never use fake accounts, bought followers or automatic comments.",
+  "Never hide that a post is an advert, sponsored or a gift, and label AI-made pictures, voices and video where the platform or law requires it.",
+  "Never use someone's picture, name, private message or comment without their permission. Never open `local/releases/`; it holds permission forms.",
+]
+qa = [
+  "The owner has approved the exact text and pictures of every post marked ready",
+  "Names, dates, prices, links, tags and spelling are correct",
+  "Adverts and AI-made material are labelled where required, and every licence is recorded",
+  "Pictures have descriptions, and videos have captions",
+  "Figures in reports come from the platforms' own numbers, with the date they were read",
+]
+protected_paths = ["local/raw"]
+
+[roles]
+source = { path = "posts", origin = "scaffolded", purpose = "One folder for each post: text, picture notes and status." }
+tests = false
+assets = { path = "templates", origin = "scaffolded", purpose = "Reusable layouts, captions and tag lists." }
+local = { path = "local", origin = "scaffolded", purpose = "Local-only working material. Git-ignored; never committed." }
+
+[dirs]
+"campaigns" = "Launches, promotions and series: goal, dates and posts."
+"community" = "How to answer comments and messages, with common answers."
+"reports" = "Monthly results and what was learned."
+"references" = "Examples and ideas, with links."
+"local/raw" = "Original photos, video and sound (local only, never edited)."
+"local/exports" = "Finished pictures and videos (local only)."
+"local/releases" = "Signed permission forms (local only; AI tools never read them)."
+
+[files]
+"docs/developer/content-strategy.md" = "v2/cat-social-strategy.md"
+"docs/developer/content-calendar.md" = "v2/cat-social-calendar.md"
+"docs/developer/asset-licences.md" = "v2/cat-asset-licences.md"
+"posts/00-template/post.md" = "v2/cat-social-post.md"
+"community/reply-guide.md" = "v2/cat-social-replies.md"
+"reports/00-template.md" = "v2/cat-social-report.md"
+"local/README.md" = "v2/local-readme.md"
+
+[security]
+private = ["local/releases"]
+watch = ["*.mov", "*.mp4", "*.wav", "*.psd", "*.psb"]

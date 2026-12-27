@@ -1,0 +1,11 @@
+id = "own"
+kind = "guide_style"
+label = "My own style"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+last = true
+ask_name = true
+description = "Describe the tone and style in your own words, such as: playful, short, for teenagers."
+chosen = "`AGENTS.md` asks for a guide in the style you described."
+conventions = ["Write the user guide in the style the owner described: @@GUIDE_STYLE@@."]

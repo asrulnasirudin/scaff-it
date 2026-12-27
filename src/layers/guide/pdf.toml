@@ -1,0 +1,9 @@
+id = "pdf"
+kind = "guide"
+label = "PDF"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:simulation|category:cad|category:generic"]
+description = "A guide people can print, email or read offline. Your AI assistant may need an extra tool to make it, and asks before installing one."
+chosen = "Your AI assistant writes the guide in `docs/user/guide.md` and makes `docs/user/guide.pdf` from it."
+conventions = ["Make `docs/user/guide.pdf` from `docs/user/guide.md`. Use a tool that is already there if you can, and ask before installing one. Open the PDF and check every page for cut-off text, empty pages and missing pictures."]

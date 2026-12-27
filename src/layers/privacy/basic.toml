@@ -1,0 +1,8 @@
+id = "basic"
+kind = "privacy"
+label = "Yes, basic details"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:generic"]
+description = "Such as names, emails, phone numbers, addresses, photos, location, orders or visitor statistics."
+chosen = "Your AI assistant helps you fill in `docs/developer/data-inventory.md`, a list of what you collect and why. There is also a checklist for PDPA and similar laws, and a draft privacy notice."

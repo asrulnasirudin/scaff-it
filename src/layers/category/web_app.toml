@@ -1,0 +1,36 @@
+id = "web_app"
+kind = "category"
+label = "Web app"
+version = "1"
+profile_format = 1
+group = "apps"
+recommends = ["platform:web", "feature:security_hardening"]
+description = "A tool people use in a web browser, often with accounts and saved data, such as a booking system, online shop, dashboard or customer portal."
+chosen = "`docs/developer/web-app.md` covers the data, accounts, screens and hosting to decide before building, and `AGENTS.md` has security rules for web apps."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/web-app.md"]
+questions = [
+  "What are the 3 most important things people do in the app?",
+  "Who can sign in, and what may each kind of user see and change?",
+  "What data is saved, and which of it is personal, financial or confidential?",
+  "Where will it run, what may it cost each month, and who looks after it once it is live?",
+]
+conventions = [
+  "Decide the data, accounts and hosting in `docs/developer/web-app.md` before writing code, and update it when they change.",
+  "Keep screens, business rules and data access separate, so each can be tested alone. Business rules and permission checks run on the server.",
+  "Change the database only through versioned migration files, and try each one on a copy first.",
+  "Use separate settings and data for development, testing and the live app.",
+]
+donts = ["Never use real customer data for development or tests; use made-up data."]
+qa = [
+  "The main tasks work from start to finish, on a phone-width screen and with the keyboard",
+  "Each kind of user can see and change only what `docs/developer/web-app.md` allows",
+  "Empty, loading and error states are handled on every screen",
+  "A backup has been restored successfully",
+]
+
+[roles]
+assets = { path = "assets", origin = "scaffolded", purpose = "Images, icons and fonts used by the app." }
+
+[files]
+"docs/developer/web-app.md" = "v2/cat-web-app.md"

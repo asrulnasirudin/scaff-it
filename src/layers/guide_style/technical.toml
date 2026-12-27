@@ -1,0 +1,9 @@
+id = "technical"
+kind = "guide_style"
+label = "Technical"
+version = "1"
+profile_format = 1
+requires = ["guide:pdf|guide:web|guide:both"]
+description = "Exact and complete, with settings, limits and commands. For people who already know the subject."
+chosen = "`AGENTS.md` asks for an exact and brief guide with settings, limits, commands and examples."
+conventions = ["Write the user guide in a technical style: exact and brief, with settings, limits, commands and examples, and no explanation of basic terms."]

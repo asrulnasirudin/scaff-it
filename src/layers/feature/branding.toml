@@ -1,0 +1,15 @@
+id = "branding"
+kind = "feature"
+label = "Credits and branding"
+version = "1"
+profile_format = 1
+hidden = true
+conventions = ["Use the name, credit line, contact, colours and logo in `docs/developer/branding.md` wherever the product or its documents show them, such as the README, an About screen, the user guide and exports."]
+donts = ["Never invent, redraw or change a name, logo, credit or contact detail. If something is missing, ask the owner."]
+qa = ["Names, credits, contact details and logos match `docs/developer/branding.md`"]
+
+[dirs]
+"branding" = "Logos and other brand files, supplied by the owner."
+
+[files]
+"docs/developer/branding.md" = "v2/branding.md"

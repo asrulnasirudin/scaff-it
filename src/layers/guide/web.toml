@@ -1,0 +1,9 @@
+id = "web"
+kind = "guide"
+label = "Web page"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:simulation|category:cad|category:generic"]
+description = "A guide people open in a web browser. It needs no internet connection and is easy to put on a website later."
+chosen = "Your AI assistant writes the guide in `docs/user/guide.md` and makes `docs/user/guide.html` from it."
+conventions = ["Make `docs/user/guide.html` from `docs/user/guide.md`: one page that opens without an internet connection and loads nothing from other websites. Check it at phone and computer width. Do not publish it without the owner's approval."]

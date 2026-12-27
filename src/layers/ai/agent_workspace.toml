@@ -6,10 +6,11 @@ profile_format = 1
 hidden = true
 
 conventions = [
-  "Update `.agent/CHECKPOINT.md` at every clean checkpoint, not mid-task.",
+  "A task is done only when its checkpoint is written: run the checkpoint workflow after every finished, checked task, never mid-change.",
+  "Run the handoff workflow only when the owner is about to switch to another assistant or session, even if the task is unfinished. Do not run it after every task. Offer it when the owner says they are stopping or switching.",
   "Record why a significant decision was made in `.agent/DECISIONS.md`.",
   "Put detail in `.agent/context/` and link to it from here.",
-  "Ready-made workflows live in `.agents/skills/` (start-session, checkpoint, handoff, spec-interview); use them instead of improvising these steps.",
+  "Ready-made workflows live in `.agents/skills/` (start-session, checkpoint, handoff, spec-interview, security-audit); use them instead of improvising these steps.",
 ]
 donts = [
   "Never put secrets or private personal data into `.agent/MEMORY.md`; never paste chat transcripts into it.",
@@ -32,6 +33,8 @@ ai = { path = ".agent", origin = "scaffolded", purpose = "AI orchestration: memo
 ".agent/check.py" = "v2/agent-check.py.tpl"
 ".agent/verify.py" = "v2/agent-verify.py.tpl"
 ".agent/safety_check.py" = "v2/agent-safety-check.py"
+".agent/session.py" = "v2/agent-session.py"
+".agent/.gitignore" = "v2/agent-gitignore"
 ".agent/context/README.md" = "v2/agent-context.md"
 ".agent/phases/README.md" = "v2/agent-phases.md"
 ".agent/reviews/README.md" = "v2/agent-reviews.md"
@@ -39,3 +42,4 @@ ai = { path = ".agent", origin = "scaffolded", purpose = "AI orchestration: memo
 ".agents/skills/checkpoint/SKILL.md" = "v2/skill-checkpoint.md"
 ".agents/skills/handoff/SKILL.md" = "v2/skill-handoff.md"
 ".agents/skills/spec-interview/SKILL.md" = "v2/skill-spec-interview.md"
+".agents/skills/security-audit/SKILL.md" = "v2/skill-security-audit.md"

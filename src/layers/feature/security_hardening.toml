@@ -1,0 +1,29 @@
+id = "security_hardening"
+kind = "feature"
+label = "Security hardening"
+version = "1"
+profile_format = 1
+description = "For anything other people will use, above all with sign-in, payments or personal data. Adds a security plan based on OWASP guidance, a checklist for before and after launch, a way to report problems, and update alerts for GitHub."
+chosen = "`docs/developer/security.md` must be filled in before building, `docs/developer/launch-checklist.md` covers going live and what to do in a breach, `SECURITY.md` says how to report a problem, and `.github/dependabot.yml` asks GitHub to propose package updates."
+requires = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:generic"]
+must_fill = ["docs/developer/security.md", "SECURITY.md"]
+questions = ["Will an independent security test be done before launch? It is strongly advised for payments, health data or a lot of personal data."]
+conventions = [
+  "Follow `docs/developer/security.md`. Update it when a change adds sign-in, permissions, personal data, payments, uploads, a public address or an outside service.",
+  "Have the security checked before each release and after changes to those parts (use the `security-audit` workflow if the project has it), preferably by a different AI tool from the one that wrote the code.",
+]
+donts = ["Never call the product secure or hack-proof. Say what was checked, how, and what was not."]
+qa = [
+  "No Critical or High finding is open in the latest security audit",
+  "`docs/developer/launch-checklist.md` is complete before going live",
+  "GitHub's Dependabot alerts are turned on, and no known serious weakness is open",
+]
+recommendations = [
+  "Security hardening lowers the risk; it cannot make a product hack-proof. Get an independent test before launching anything that handles payments, health data or a lot of personal data.",
+]
+
+[files]
+"docs/developer/security.md" = "v2/security-plan.md"
+"docs/developer/launch-checklist.md" = "v2/launch-checklist.md"
+"SECURITY.md" = "v2/security-policy.md"
+".github/dependabot.yml" = "v2/dependabot.yml"

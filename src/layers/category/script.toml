@@ -1,0 +1,52 @@
+id = "script"
+kind = "category"
+label = "Script or screenplay"
+version = "1"
+profile_format = 1
+group = "stories"
+recommends = ["stack:no_code", "versioning:simple"]
+description = "A script for a film, series, stage play, advert, video, podcast, audio drama or game dialogue."
+chosen = "Folders for the script, characters, references and feedback are ready. `docs/developer/script-plan.md` covers the idea, length, format and rights, and `docs/developer/scene-list.md` tracks every scene."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/script-plan.md"]
+questions = [
+  "What is it for (film, series, stage, advert, podcast, game), and how long should it run?",
+  "What is the story or message in one or two sentences?",
+  "Which script format or program does the producer or team expect?",
+  "Is it original, or based on a book, a true story or someone else's work? Who has given permission?",
+  "How much should the AI do: ideas, feedback, editing, or drafting text?",
+]
+conventions = [
+  "Follow `docs/developer/script-plan.md`, and keep `docs/developer/scene-list.md` matching the script.",
+  "Use one script format throughout. Write only what can be seen or heard; put notes about meaning in the scene list.",
+  "Give each character their own way of speaking, as described in `characters/`.",
+  "Save every draft under a new number in `script/`. Once the writer locks a draft, keep its scene numbers and list each later change.",
+  "Label running time as an estimate until the script has been read aloud and timed.",
+]
+donts = [
+  "Never overwrite a draft, or change a locked one without the writer's approval.",
+  "Never copy or closely imitate another writer's script, characters or dialogue, and never adapt someone's work without recorded permission.",
+  "Never put invented words in a real person's mouth without telling the writer; it may need permission or legal advice.",
+  "Never send the script to anyone, or upload it anywhere, without the writer's approval.",
+]
+qa = [
+  "The script has been read aloud, timed, and fits the planned length",
+  "Every scene moves the story or message forward, and scene numbers match the scene list",
+  "Names, facts, places and times agree from scene to scene",
+  "Permission is recorded for adapted work, songs, brands and real people",
+]
+
+[roles]
+source = { path = "script", origin = "scaffolded", purpose = "Numbered drafts of the script." }
+tests = false
+assets = { path = "references", origin = "scaffolded", purpose = "Research and examples, with sources." }
+
+[dirs]
+"characters" = "One file for each main character."
+"feedback" = "Comments from readers, actors and producers, by draft."
+"exports" = "Finished copies to send out, each with its version."
+
+[files]
+"docs/developer/script-plan.md" = "v2/cat-script-plan.md"
+"docs/developer/scene-list.md" = "v2/cat-script-scenes.md"
+"characters/00-template.md" = "v2/cat-story-character.md"

@@ -34,6 +34,9 @@ On the 120-unit master drawing, the square runs from (79,84) to (92,97) with a 4
 
 Use ink text on gold buttons, and cream text on garnet or burgundy buttons. Gold is an accent on light backgrounds; use ink or burgundy for readable body text. The interactive text menu uses cream on ink, gold headings, garnet action labels, and burgundy section labels. Redirected output and NO_COLOR stay plain. Use the light logo on cream, and the reversed logo on ink. Colour alone must not convey status.
 
+## Setup window
+The setup window uses neutral surfaces so the answers stand out: window #EBECF0, panel #FFFFFF, cards #FAFAFC, text #18161D, and secondary text #5F5D68. Green #15803D marks chosen answers and the ready Next button, always with a tick or an outline. Do not use garnet for selection, because red reads as an error; keep it for the small square and links. Gold marks the benefits. Messages about missing answers use amber-brown #8A4B00. Colours and sizes live in `src/scaffolder/tooling/look.py`.
+
 ## Interface contrast
 Cream on ink: 15.60:1. Cream on burgundy: 9.67:1. Cream on garnet: 6.01:1. Gold on ink: 6.32:1. Use ink text on gold; cream on gold is unsuitable for ordinary text. Colour must accompany readable labels rather than replace them.
 

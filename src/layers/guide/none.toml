@@ -1,0 +1,10 @@
+id = "none"
+kind = "guide"
+label = "No user guide"
+version = "1"
+profile_format = 1
+suits = ["category:app|category:mobile_app|category:web_app|category:website|category:extension|category:game|category:tool|category:simulation|category:cad|category:generic"]
+default = true
+last = true
+description = "Leave it out for now. You can ask your AI assistant to write one at any time."
+chosen = "No user guide is planned. Notes for users can still go in `docs/user/`."

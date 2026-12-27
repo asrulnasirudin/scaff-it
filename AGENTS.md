@@ -45,6 +45,8 @@ Never install dependencies or run installers without approval.
 - Keep a thin command-line layer over importable logic so the logic can be tested alone.
 - No hard-coded drive letters or backslash paths; build paths with the language's path API.
 - Type-hint public functions; keep modules small and importable without side effects.
+- When you ask the owner to review something by hand, give the full path (or address) of the latest build or file to open and say how to open it. Make sure it includes your latest changes: rebuild first if needed, or say plainly that no current build exists.
+- Before recommending or making a commit that changes how something looks or behaves on screen, show the owner a preview (the running product or screenshots) and wait for their approval. For a large visual change, show a mockup before building it.
 - Update `.agent/CHECKPOINT.md` at every clean checkpoint, not mid-task.
 - Record why a significant decision was made in `.agent/DECISIONS.md`.
 - Put detail in `.agent/context/` and link to it from here.

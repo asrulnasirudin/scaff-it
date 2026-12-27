@@ -1,0 +1,17 @@
+# Source list. One block per source; see README.md in this folder.
+# Copy the example, remove the "# " and replace every value. Never fill in a value you have not seen.
+#
+# [[source]]
+# id = "surname-2024"
+# title = "Exact title"
+# authors = "Surname, A.; Surname, B."
+# year = 2024
+# published_in = "Journal, publisher or website"
+# doi = "10.xxxx/xxxxx"
+# url = "https://..."
+# file = "local/source-files/surname-2024.pdf"
+# quote = ["The exact words that support the claim."]
+# where = "p. 12"
+# note = "Anything a reader should know, such as: only the abstract was available."
+#
+# Needed: id, title, authors, year, quote, where, and at least one of doi, url or file.

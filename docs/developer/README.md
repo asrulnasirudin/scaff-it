@@ -9,19 +9,38 @@ See [publication guidance](PUBLICATION.md) for shared project documents and loca
 - src/setup_window.py opens the guided setup window; the portable Scaff It.exe opens it when
   double-clicked (`--menu` for the text menu, any other flag for the command line).
 - Setup Existing Project.cmd is an alternate entry point.
-- src/new_project.py exposes the direct command-line interface.
+- src/new_project.py exposes the direct command-line interface (`--quick` for Quick setup).
 - src/scaffolder/ contains intake, profile loading, resolution, rendering, path safety, creation/recovery, existing-project adoption, Git, and lint adapters.
 - src/layers/ contains TOML profiles; src/templates/v2/ contains document templates.
 - tests/ contains standard-library unittest cases. .agent/ holds concise maintenance context.
 
 Beginner guidance is profile data. Every visible layer has `description` (what it is,
 when to choose it) and `chosen` (what it does to the project); AI layers add
-`first_session` (how to open the project in that tool); `recommended = true` pre-selects
-an extra in the window and lists it in START-HERE.md when skipped. Plain-language terms
+`first_session` (how to open the project in that tool); `recommended = true` marks
+an extra in the window (it is never chosen in advance) and lists it in START-HERE.md when skipped. Plain-language terms
 live in src/layers/glossary.toml. src/scaffolder/guide.py turns these into the review
-summary and START-HERE.md. The window is src/scaffolder/tooling/window.py (widgets only)
-over wizard.py (page logic, tested without a display), which reuses resolve, apply,
+summary and START-HERE.md. The window is src/scaffolder/tooling/window.py (screens and wording)
+and look.py (colours, sizes, fonts and rounded shapes, drawn with tkinter alone) over
+wizard.py (question order and answers, tested without a display), which reuses resolve, apply,
 adoption and update, so the preview-before-write and keep-edited-files rules are shared.
+
+Tk paints each widget separately. Put `@steady` (look.py) on any window method that rebuilds
+much of the screen: on Windows it holds a picture of the old screen in front until the new
+one is painted, so no half-drawn screen shows.
+
+Profile keys that steer the questions (validated in src/scaffolder/layers.py):
+
+| Key | Effect |
+| --- | --- |
+| `group` | The broad kinds of project a category is listed under; the kinds are in guide.py. |
+| `quick_asks` | Questions Quick setup must still ask for this category. |
+| `offers` | Limits a kind of choice to these options, such as phones for a mobile app. |
+| `suits` | Hides an option that fits poorly. Unlike `requires`, it never rejects a project. |
+| `suggest_undecided` | Recommends leaving the technology undecided. |
+| `ask_name` | Asks the person to type a name, for choices that are not listed. |
+| `last` | Lists the option after the others. |
+| `system` | The operating system a platform matches, used to suggest this computer. |
+| `package_ecosystems` | Package types to put in the Dependabot settings. |
 
 A layer with `auto_when = ["kind:id", ...]` joins automatically, as an implied layer, once
 every listed layer is selected. The AI guard adapters use it to combine the optional

@@ -1,0 +1,50 @@
+id = "cad"
+kind = "category"
+label = "CAD or product design"
+version = "1"
+profile_format = 1
+group = "engineering"
+recommends = ["stack:no_code", "versioning:simple"]
+description = "Parts, products, enclosures or fixtures with exact dimensions, to be 3D printed, machined or made another way."
+chosen = "`docs/developer/design-requirements.md` sets units, tolerances, materials and loads before drawing, and `docs/developer/release-record.md` requires a qualified person's approval before anything is made."
+conflicts = ["target:*"]
+must_fill = ["docs/developer/design-requirements.md"]
+questions = [
+  "What must the part or product do, and what does it connect to?",
+  "Which dimensions are critical, and how were they measured?",
+  "How will it be made, from which material, and how many?",
+  "Could anyone be hurt or anything be damaged if it fails? Who is qualified to approve it?",
+]
+conventions = [
+  "Follow `docs/developer/design-requirements.md`. State the unit with every dimension, and use one unit system for the whole project.",
+  "Mark every dimension, load and material value MEASURED, FROM SOURCE (name it) or ASSUMED. Critical values may not stay ASSUMED.",
+  "Drive sizes from named parameters, and change the editable model in `models/`, never an exported file.",
+  "After every export, open the file again and measure at least one known dimension. STL files do not record their units, so write the unit in the file name or beside it.",
+  "Give each version that leaves the project a revision, and record it in `docs/developer/release-record.md`.",
+  "Make a test piece or first sample before making more.",
+]
+donts = [
+  "Never invent a dimension, tolerance, material strength, load, standard or test result. If it is missing, ask.",
+  "Never say a design is safe, strong enough or meets a standard. Show the calculation and its assumptions; a qualified person decides.",
+  "Never approve a release or fill in an approval yourself, and never send files to be made without the owner's approval.",
+]
+qa = [
+  "Critical dimensions were measured in the exported file and match the requirements",
+  "Parts fit together at the smallest and largest sizes the tolerances allow",
+  "Wall thickness, holes, corners and access suit how it will be made",
+  "No critical value is still marked ASSUMED",
+  "A named, qualified person has approved this revision in `docs/developer/release-record.md`",
+]
+
+[roles]
+source = { path = "models", origin = "scaffolded", purpose = "Editable CAD models, the master for every export." }
+tests = false
+assets = { path = "references", origin = "scaffolded", purpose = "Measurements, datasheets, photos and supplied parts." }
+
+[dirs]
+"drawings" = "Drawings with dimensions, tolerances and revision."
+"exports" = "Files for making or sharing, one folder per revision."
+
+[files]
+"docs/developer/design-requirements.md" = "v2/cat-cad-requirements.md"
+"docs/developer/release-record.md" = "v2/cat-cad-release.md"

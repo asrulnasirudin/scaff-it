@@ -256,9 +256,10 @@ class MoreProfiles(unittest.TestCase):
 
 
 class PreviewMenu(Tmp):
-    # One "n" per optional extra; with an AI tool chosen, every extra is offered.
-    EXTRAS = "n\n" * len([l for l in CATALOG.values() if l.kind == "feature" and not l.hidden])
-    ANSWERS = "SampleApp\n{out}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\n" + EXTRAS + "y\n\nn\n"
+    # One "n" per optional extra; with an AI tool chosen, every extra for new projects is offered.
+    EXTRAS = "n\n" * len([l for l in CATALOG.values() if l.kind == "feature" and not l.hidden
+                            and "state:existing" not in l.data.get("requires", [])])
+    ANSWERS = "SampleApp\n{out}\nA media library\napp\nwindows\nelectron\ncodex\ninstaller\n\n\n\n" + EXTRAS + "\ny\n\nn\n"
 
     def run_menu(self, tail):
         return cli_run([], self.ANSWERS.format(out=self.tmp) + tail)

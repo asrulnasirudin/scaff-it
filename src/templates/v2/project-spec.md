@@ -1,7 +1,7 @@
 # @@NAME@@: project specification
 
 Created @@DATE@@. This is the source of truth for **what** we are building.
-Entries marked **TO CONFIRM** were not established during setup; the owner fills them in. Nothing here is a decision unless it says so.
+Entries still to be confirmed (marked in capitals) were not established during setup; the owner fills them in, for example by letting an AI assistant interview them. Nothing here is a decision unless it says so.
 
 ## 1. Project identity
 - Name: @@NAME@@ (`@@SLUG@@`)
