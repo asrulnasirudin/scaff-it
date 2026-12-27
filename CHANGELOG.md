@@ -86,6 +86,8 @@ All notable changes are documented here. The format follows
 ### Security
 
 - Exclude temporary AI notes, transcripts, checkpoint snapshots, machine-specific assistant settings, and test reports from version control while retaining shared project guidance and product templates.
+- Setup no longer says that no commit was made when it goes on to save a first snapshot.
+- In the setup window's review, **Cancel** is always available and puts every answer back, suggested answers are marked when you change them, long answers are shown in full, the guide's language is listed, and clicking a link no longer scrolls the page.
 
 ## [0.1.0] - 2026-11-04
 

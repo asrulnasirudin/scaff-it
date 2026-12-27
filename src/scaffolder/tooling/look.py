@@ -151,21 +151,19 @@ class Paragraph(tk.Canvas):
         self.configure(height=len(rows) * self.leading + max(0, round(tail / 2) + 1))   # room for g, j and y
 
 
-class Fitted(tk.Label):
-    """One-line label that ends in an ellipsis when it does not fit."""
+class Wrapped(tk.Label):
+    """Label that continues on the next line when it does not fit."""
 
     def __init__(self, parent, text, font, colour, background):
         super().__init__(parent, text=text, font=font, foreground=colour, background=background, bd=0, padx=0,
-                         pady=0, anchor="w")
-        self.whole, self.face = text, font
+                         pady=0, anchor="w", justify="left")
+        self.wrap = 0
         self.bind("<Configure>", lambda e: self.fit(e.width))
 
     def fit(self, width: int) -> None:
-        text = self.whole
-        while len(text) > 1 and self.face.measure(text) > width:
-            text = text[:-2].rstrip(" ,") + "\u2026"
-        if text != self.cget("text"):
-            self.configure(text=text)
+        if width != self.wrap and width > 1:
+            self.wrap = width
+            self.configure(wraplength=width)
 
 
 class Still:

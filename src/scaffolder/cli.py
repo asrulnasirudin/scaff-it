@@ -338,7 +338,7 @@ def main(argv=None):
 
     has_agent = ".agent/safety_check.py" in res.files
     if choices.git:
-        ok, msg = gitops.init(res.root)
+        ok, msg = gitops.init(res.root, commit_follows=choices.first_commit)
         print(msg)
         if ok:
             safe = _report_safety(res.root)

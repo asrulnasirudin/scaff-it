@@ -3,6 +3,7 @@
 The window only collects answers; planning, writing and checking reuse the same functions as the
 text menu (resolve, classify_target, apply, adoption, update), so the safety behaviour is shared.
 """
+import copy
 import io
 import stat
 from argparse import Namespace
@@ -75,6 +76,14 @@ class Wizard:
         for kind in ("distribution", *OPTIONAL, "feature"):
             self.picks[kind] = self.defaults(kind)
 
+    # ---- undoing a change ----------------------------------------------
+    def remember(self) -> dict:
+        """A copy of every answer, for restore()."""
+        return copy.deepcopy({k: v for k, v in vars(self).items() if k not in ("catalog", "_intake")})
+
+    def restore(self, answers: dict) -> None:
+        vars(self).update(copy.deepcopy(answers))
+
     # ---- options ------------------------------------------------------
     def _earlier(self, kind):
         return {k: v for k, v in self.picks.items() if ORDER.index(k) < ORDER.index(kind)}
@@ -143,6 +152,10 @@ class Wizard:
                  "guide_style": (self.guide_words,)}.get(
             kind, (self.tech_name,))
         return " ".join(filter(None, map(clean_label, typed)))
+
+    def language(self) -> str:
+        """The language typed for the user guide, when there is a guide."""
+        return clean_text(self.guide_language) if self.picks.get("guide_style") else ""
 
     def suggest_undecided(self) -> bool:
         """Whether leaving the technology open is the best answer for this kind of project."""
@@ -279,7 +292,7 @@ class Wizard:
         host, tech, own, style = (self.unlisted(kind) for kind in NAMED)
         typed = {"names": {ref: name for ref, name in ((host, self.host_name), (tech, self.tech_name),
                                                        (own, self.version_name), (style, self.guide_words)) if ref},
-                 "brand": self.brand(), "guide_language": self.guide_language if self.picks.get("guide_style") else "",
+                 "brand": self.brand(), "guide_language": self.language(),
                  "versions": {host: self.host_version} if host else {}}
         if self.mode == "existing":
             folder = self.project_folder()
@@ -368,7 +381,7 @@ class Wizard:
         return []
 
     def _git(self, res):
-        ok, message = gitops.init(res.root)
+        ok, message = gitops.init(res.root, commit_follows=res.choices.first_commit)
         messages = [message]
         if not ok:
             return messages
