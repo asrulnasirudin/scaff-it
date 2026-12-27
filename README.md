@@ -25,7 +25,7 @@
   <a href="#documentation">Documentation</a>
 </p>
 
-<p align="center"><strong>Windows · Works locally · Initial public release 0.1.0</strong></p>
+<p align="center"><strong>Windows · Works locally · Current release 0.2.0</strong></p>
 
 ---
 
@@ -180,9 +180,9 @@ For security reports, follow [SECURITY.md](SECURITY.md).
 
 ## Status and terms
 
-**Current public download: 0.1.0, unsigned portable Windows x64 app.** The repository
-includes newer branding and terminal colours under [Unreleased](CHANGELOG.md#unreleased);
-these source changes do not replace the existing download.
+**Current public download: 0.2.0, unsigned portable Windows x64 app.** Source changes
+made after a release are listed under [Unreleased](CHANGELOG.md#unreleased); they do not
+replace the existing download.
 
 Clean Windows profile/VM and real link/junction acceptance remain open. See
 [security scope](docs/developer/SECURITY_AUDIT.md) and the
