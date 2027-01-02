@@ -6,11 +6,12 @@ profile_format = 1
 hidden = true
 
 conventions = [
+  "Carry out every feature, fix or other change with the build-task workflow: inspect first, make the smallest change that works, try the real result, and report what you ran and what you did not check.",
   "A task is done only when its checkpoint is written: run the checkpoint workflow after every finished, checked task, never mid-change.",
   "Run the handoff workflow only when the owner is about to switch to another assistant or session, even if the task is unfinished. Do not run it after every task. Offer it when the owner says they are stopping or switching.",
   "Record why a significant decision was made in `.agent/DECISIONS.md`.",
   "Put detail in `.agent/context/` and link to it from here.",
-  "Ready-made workflows live in `.agents/skills/` (start-session, checkpoint, handoff, spec-interview, security-audit); use them instead of improvising these steps.",
+  "Ready-made workflows live in `.agents/skills/` (start-session, build-task, checkpoint, handoff, spec-interview, security-audit); use them instead of improvising these steps.",
 ]
 donts = [
   "Never put secrets or private personal data into `.agent/MEMORY.md`; never paste chat transcripts into it.",
@@ -39,6 +40,7 @@ ai = { path = ".agent", origin = "scaffolded", purpose = "AI orchestration: memo
 ".agent/phases/README.md" = "v2/agent-phases.md"
 ".agent/reviews/README.md" = "v2/agent-reviews.md"
 ".agents/skills/start-session/SKILL.md" = "v2/skill-start-session.md"
+".agents/skills/build-task/SKILL.md" = "v2/skill-build-task.md"
 ".agents/skills/checkpoint/SKILL.md" = "v2/skill-checkpoint.md"
 ".agents/skills/handoff/SKILL.md" = "v2/skill-handoff.md"
 ".agents/skills/spec-interview/SKILL.md" = "v2/skill-spec-interview.md"

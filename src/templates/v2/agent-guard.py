@@ -26,7 +26,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-GUARDED = [".agent/guard.py", ".githooks", ".claude/settings.json", ".codex", ".cursorignore",
+GUARDED = [".agent/guard.py", ".agent/lint_hook.py", ".githooks", ".claude/settings.json", ".codex", ".cursorignore",
            ".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", ".github/CODEOWNERS"]
 DOWNLOAD = r"\b(?:curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b"
 # Shells run whatever they receive; python/node only when reading a script from stdin

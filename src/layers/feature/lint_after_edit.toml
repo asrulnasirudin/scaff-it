@@ -1,0 +1,20 @@
+id = "lint_after_edit"
+kind = "feature"
+label = "Code checks after every AI edit"
+version = "1"
+profile_format = 1
+description = "Claude Code and Codex check each code file right after changing it and get any problems back to fix. Uses Python on this computer, with Ruff for Python code or ESLint for JavaScript and TypeScript; nothing is installed or fixed for you. ESLint runs this project's own settings file, which is code, after each edit, so choose this only for projects you trust."
+chosen = "Claude Code and Codex run `.agent/lint_hook.py` after changing a code file, so they see mistakes straight away. It starts working once Ruff or ESLint is installed; other AI tools only get a written rule."
+requires = ["ai:*", "stack:python|stack:node_typescript"]
+conventions = [
+  "After changing a code file, check it with `python .agent/lint_hook.py check PATH` and fix the problems your change caused. Claude Code and Codex do this automatically when their hooks are active.",
+]
+donts = [
+  "Never silence a code check with a disable comment or looser lint settings without the owner's approval; fix the code.",
+]
+qa = [
+  "`python .agent/lint_hook.py check PATH` on a source file reports OK or lists problems, not SKIP (the check after each edit is active)",
+]
+
+[files]
+".agent/lint_hook.py" = "v2/agent-lint-hook.py"

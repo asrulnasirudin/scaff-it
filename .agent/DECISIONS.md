@@ -1,5 +1,20 @@
 # Decisions
 
+## 2027-01-02: The build-task workflow
+
+- Owner decision: a standard workflow in every project with an AI tool, not an optional extra. It is only instructions, so it runs and installs nothing.
+- It fills the gap between start-session and checkpoint. The full steps stay in the workflow so `AGENTS.md` grows by one line.
+- Self-repair is limited to problems the change caused, stops after three attempts, and never widens what needs approval. Small fixes use fewer steps.
+- No "role" step: `AGENTS.md` already describes the project, and a clear objective and a definition of done matter more.
+
+## 2027-01-02: Code checks after every AI edit
+
+- Ultracite was considered and not added: it covers only JavaScript/TypeScript, overlaps the generated `AGENTS.md` and hooks, and is strict for beginners. Its idea of checking after each edit was borrowed, using the Ruff and ESLint setup projects already get.
+- It is a separate, opt-in extra rather than part of the safety rules, because ESLint configuration is code and would run after each edit.
+- Report only, never fix: automatic fixes can remove an import the assistant is about to use.
+- Missing, slow or broken linters let the work continue. ESLint is started through node, never `npx` (it may download) or the `.cmd` file (cmd.exe interprets characters in file names).
+- Codex replaces the edit's result with the hook's message, so the message starts by saying the edit was saved.
+
 ## 2026-12-22: Screen changes without flicker
 
 - Tk paints each widget separately, so half-drawn screens showed for up to 0.3 seconds. On Windows, `Still` in look.py now holds a picture of the old screen in front until the new one is fully painted. Put `@steady` on any window method that rebuilds much of the screen.

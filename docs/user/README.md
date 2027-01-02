@@ -230,9 +230,10 @@ The preview shows these files before creation. Installation is optional as descr
 
 Choose one or more AI tools: Claude Code, Codex, Antigravity, GitHub Copilot, Cursor or Windsurf. Every choice shares the same `AGENTS.md` instructions and `.agent/` project notes; each tool also gets files in the place it looks for them.
 
-**Ready-made workflows.** Five workflows live in `.agents/skills/`, with a copy in each selected tool's own folder (`.claude/skills/`, `.github/prompts/`, `.cursor/commands/`, `.windsurf/workflows/`). Codex and Antigravity read `.agents/skills/` directly.
+**Ready-made workflows.** Six workflows live in `.agents/skills/`, with a copy in each selected tool's own folder (`.claude/skills/`, `.github/prompts/`, `.cursor/commands/`, `.windsurf/workflows/`). Codex and Antigravity read `.agents/skills/` directly.
 
 - **start-session**: read the project notes, check Git and who worked last, and summarize where things stand.
+- **build-task**: carry out one feature, fix or other change from start to finish. The assistant agrees what "done" means, studies what exists, makes the smallest change that works, tries the real result as a user would, fixes its own mistakes, cleans up, and reports what it ran and what it did not check. After three failed attempts at the same problem it stops and asks you. Small fixes use a shorter version.
 - **checkpoint**: after every finished task, run the checks and bring the checkpoint, decisions and plan up to date.
 - **handoff**: only when you switch to another assistant or session, prepare everything it needs. Ask for it before you switch; an assistant cannot tell that you are about to. `START-HERE.md` has the steps and messages to copy.
 - **security-audit**: look for security weaknesses in the code and settings and save the findings in `.agent/reviews/`, without changing anything. Use a different AI tool from the one that wrote the code if you can.
@@ -255,7 +256,7 @@ The optional extra **Enforced AI safety rules** is offered when you choose at le
   - secret files (such as `.env` and `*.pem`, but not `.env.example`)
   - private data about people, such as the participant data, consent forms and recordings from the user testing extra
   - commands that download code and run it straight away (`curl ... | sh` and similar)
-  - changes under protected paths, and changes to the guard rails themselves, AI tool hook settings, MCP server settings and `CODEOWNERS`
+  - changes under protected paths, and changes to the guard rails themselves, the code-check hook, AI tool hook settings, MCP server settings and `CODEOWNERS`
 
   Try it with `python .agent/guard.py check .env`.
 - **Claude Code** runs the guard through `.claude/settings.json`, which also asks you before `git push`, history rewrites, branch deletion, deleting files or uncommitted work (`rm -rf`, `git clean`, `git restore`), and installing packages.
@@ -272,6 +273,24 @@ With **GitHub checks on every change**, Scaff It also adds `.github/CODEOWNERS` 
 **Opening someone else's project:** hooks and settings in `.claude/`, `.codex/`, `.githooks/` and `.mcp.json` can run commands on your computer. Read them before you trust a project you did not create.
 
 The checks need Python on your computer and run only scripts inside the project. They are guard rails, not a sandbox: a determined shell command can still reach a file, so the commit check remains the final safeguard.
+
+## Code checks after every AI edit
+
+The optional extra **Code checks after every AI edit** is offered when you choose an AI tool and either Python or Node.js + TypeScript. After Claude Code or Codex changes a code file, `.agent/lint_hook.py` checks that file and gives any problems back to the assistant, so mistakes are fixed while it is still working on them.
+
+- **Python** files are checked with Ruff from `.venv-lint`, `.venv` or your computer.
+- **JavaScript and TypeScript** files are checked with the ESLint installed in the project's `node_modules`.
+- It reports problems and never changes your code. It installs and downloads nothing.
+- Secret files, private data folders and files outside the project are skipped.
+- If the linter is missing, slow or broken, the edit is simply not checked and the assistant carries on.
+
+It starts working once Ruff or ESLint is installed. To see whether it is active, run `python .agent/lint_hook.py check PATH` on one of your code files: OK or a list of problems means it works, and SKIP says why it does not.
+
+Codex uses the hook only after you mark the project as trusted and review the hook. Other AI tools get a written rule in `AGENTS.md` instead.
+
+**ESLint settings are code.** ESLint runs `eslint.config.mjs`, so with this extra that file runs after each JavaScript or TypeScript edit, including when an assistant has just changed it. Choose the extra only for projects you trust. Ruff settings cannot run code. With **Enforced AI safety rules**, assistants cannot edit the hook script or the hook settings.
+
+To add it to an existing project, name every extra you want to keep as well, for example `--update "C:/Projects/MyProject" --features agent_guardrails,lint_after_edit`.
 
 ## Updating a project
 

@@ -44,7 +44,8 @@ Profile keys that steer the questions (validated in src/scaffolder/layers.py):
 
 A layer with `auto_when = ["kind:id", ...]` joins automatically, as an implied layer, once
 every listed layer is selected. The AI guard adapters use it to combine the optional
-guard extra with each selected AI tool without technology names in the core.
+guard extra with each selected AI tool without technology names in the core. The
+`claude_code_lint` and `codex_lint` adapters do the same for the `lint_after_edit` extra.
 
 `--update` (src/scaffolder/update.py) re-renders a project from its descriptor with the
 original creation date, then compares LF-normalised hashes with the recorded

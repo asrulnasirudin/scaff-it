@@ -1,0 +1,11 @@
+id = "claude_code_lint"
+kind = "ai"
+label = "Claude Code checks after edits"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:lint_after_edit", "ai:claude_code"]
+
+[[json_merge.".claude/settings.json".hooks.PostToolUse]]
+matcher = "Edit|MultiEdit|Write"
+hooks = [{ type = "command", command = 'for py in python3 python py; do "$py" -c "" 2>/dev/null && exec "$py" "$CLAUDE_PROJECT_DIR/.agent/lint_hook.py" hook; done; exit 0', timeout = 60 }]
