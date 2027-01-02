@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
 ### Added
 
 - **Code checks after every AI edit**, an optional extra for Python and Node.js + TypeScript projects. Claude Code and Codex check each code file right after changing it, with Ruff or the project's own ESLint, and get the problems back to fix. It changes no code, installs nothing, and skips secret files and private folders. `--update --features` adds it to existing projects.
