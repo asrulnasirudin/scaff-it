@@ -1,0 +1,14 @@
+id = "codex_lint"
+kind = "ai"
+label = "Codex checks after edits"
+version = "1"
+profile_format = 1
+hidden = true
+auto_when = ["feature:lint_after_edit", "ai:codex"]
+recommendations = [
+  "Codex runs the code checks after edits (`.codex/hooks.json`) only after you mark the project as trusted in Codex and review the hook.",
+]
+
+[[json_merge.".codex/hooks.json".hooks.PostToolUse]]
+matcher = "^apply_patch$"
+hooks = [{ type = "command", command = 'python "$(git rev-parse --show-toplevel)/.agent/lint_hook.py" hook', timeout = 60, statusMessage = "Checking edited code" }]

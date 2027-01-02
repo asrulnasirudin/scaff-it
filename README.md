@@ -77,6 +77,7 @@ You and your AI assistants keep the project notes up to date and use them as you
 | Add code checks by choice | Set up Python or JavaScript code checks, with separate approval before downloading tools. |
 | Use ready-made AI workflows | Start a session, record a checkpoint, hand over to another AI, or complete the specification with one command in Claude Code, Codex, Antigravity, GitHub Copilot, Cursor, or Windsurf. |
 | Run every check at once | Use one command for code checks, tests, readiness, and the secret scan, with optional GitHub checks on every change. |
+| Check code after every AI edit | Optionally have Claude Code and Codex check each Python, JavaScript, or TypeScript file they change and fix the problems found. |
 | Enforce AI safety rules | Optionally make supported AI tools check the project's rules before reading files, changing files, or running commands, and block commits containing secrets. |
 | Keep projects current | Update a project Scaff It created: add newer files and refresh the ones you have not edited. |
 | Keep local change history | Optionally start Git for a new project. Saving a first commit is a separate choice. |

@@ -18,7 +18,7 @@ from scaffolder.resolve import Choices, ResolveError, resolve  # noqa: E402
 
 CATALOG = load_catalog()
 NEW = ROOT / "new_project.py"
-SKILLS = ("start-session", "checkpoint", "handoff", "spec-interview", "security-audit")
+SKILLS = ("start-session", "build-task", "checkpoint", "handoff", "spec-interview", "security-audit")
 
 
 def choices(ai=("codex",), features=(), stack=()):
@@ -43,6 +43,38 @@ class Tmp(unittest.TestCase):
         res = resolve(choices(**kw), CATALOG, self.tmp)
         apply(res)
         return res.root
+
+
+class BuildTask(Tmp):
+    def test_every_ai_tool_gets_the_same_workflow(self):
+        res = resolve(choices(ai=["claude_code", "codex", "antigravity", "github_copilot", "cursor", "windsurf"]), CATALOG, self.tmp)
+        shared = res.files[".agents/skills/build-task/SKILL.md"]
+        for path in (".claude/skills/build-task/SKILL.md", ".github/prompts/build-task.prompt.md",
+                     ".cursor/commands/build-task.md", ".windsurf/workflows/build-task.md"):
+            self.assertEqual(res.files[path], shared)
+        self.assertIn("build-task workflow", res.files["AGENTS.md"])
+
+    def test_it_limits_repairs_and_keeps_approval_rules(self):
+        skill = resolve(choices(), CATALOG, self.tmp).files[".agents/skills/build-task/SKILL.md"]
+        for rule in ("does not widen it", "After three failed attempts", "Never make a check pass by weakening",
+                     "Keep files you did not create", "what was **not** checked", "checkpoint workflow"):
+            self.assertIn(rule, skill)
+
+    def test_projects_without_an_ai_tool_do_not_mention_it(self):
+        res = resolve(choices(ai=()), CATALOG, self.tmp)
+        self.assertFalse([path for path, text in res.files.items() if "build-task" in path + text])
+
+    def test_update_adds_it_to_an_earlier_project(self):
+        project = self.create()
+        rel = ".agents/skills/build-task/SKILL.md"
+        (project / rel).unlink()
+        d = json.loads((project / ".project.json").read_text(encoding="utf-8"))
+        d["scaffold"]["managed_files"] = [m for m in d["scaffold"]["managed_files"] if m["path"] != rel]
+        (project / ".project.json").write_text(json.dumps(d), encoding="utf-8")
+        result = update.plan(project)
+        self.assertIn(rel, result.add)
+        update.apply(result)
+        self.assertTrue((project / rel).is_file())
 
 
 class VerifyCommand(Tmp):

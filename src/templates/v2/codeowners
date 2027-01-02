@@ -7,6 +7,7 @@
 #
 # /AGENTS.md          @OWNER
 # /.agent/guard.py    @OWNER
+# /.agent/lint_hook.py @OWNER
 # /.agent/safety_check.py @OWNER
 # /.githooks/         @OWNER
 # /.claude/           @OWNER

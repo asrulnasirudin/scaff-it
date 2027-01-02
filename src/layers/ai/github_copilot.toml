@@ -11,6 +11,7 @@ implies = ["ai:agent_workspace"]
 [files]
 ".github/copilot-instructions.md" = "v2/pointer-copilot.md"
 ".github/prompts/start-session.prompt.md" = "v2/skill-start-session.md"
+".github/prompts/build-task.prompt.md" = "v2/skill-build-task.md"
 ".github/prompts/checkpoint.prompt.md" = "v2/skill-checkpoint.md"
 ".github/prompts/handoff.prompt.md" = "v2/skill-handoff.md"
 ".github/prompts/spec-interview.prompt.md" = "v2/skill-spec-interview.md"

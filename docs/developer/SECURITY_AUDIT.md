@@ -31,6 +31,12 @@ Download-and-run detection covers common forms (`curl ... | sh`, `sh -c "$(curl 
 paths are matched by folder, so copies outside those folders are not protected. Prompt-
 injection guidance in generated projects is written policy; no tool can enforce it fully.
 
+The optional `lint_after_edit` extra runs a linter after each AI edit. ESLint
+configuration is code, so an assistant that can edit `eslint.config.*` can have it
+run without a separate command approval. The extra is opt-in and says so. Ruff
+settings are data. The hook starts only the project's own ESLint and virtual
+environments, or programs installed outside the project, and never downloads.
+
 Heuristic scanning cannot prove the absence of every encoded, split, unknown-format,
 or semantically private value. Review future diffs before publishing. Existing
 ESLint configuration executes code; run tooling only in projects you trust.
