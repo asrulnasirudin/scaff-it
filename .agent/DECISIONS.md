@@ -1,5 +1,11 @@
 # Decisions
 
+## 2027-01-02: Codex hooks find the project without Git
+
+- Codex gives hooks no project path. `git rev-parse --show-toplevel` failed without Git, which blocked every edit, and named the wrong folder inside another repository. The commands now look upwards from the working folder for the script.
+- One Python command works in both PowerShell (Windows) and sh, so it may contain no `$`, backticks or inner double quotes. `python -I` stops project files from replacing Python's own modules.
+- A missing guard still blocks; a missing lint hook does not.
+
 ## 2027-01-02: The build-task workflow
 
 - Owner decision: a standard workflow in every project with an AI tool, not an optional extra. It is only instructions, so it runs and installs nothing.

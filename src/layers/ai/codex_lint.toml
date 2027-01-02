@@ -9,6 +9,8 @@ recommendations = [
   "Codex runs the code checks after edits (`.codex/hooks.json`) only after you mark the project as trusted in Codex and review the hook.",
 ]
 
+# The command looks upwards for the script: Git may not be in use, and -I keeps project files from
+# standing in for Python's own modules.
 [[json_merge.".codex/hooks.json".hooks.PostToolUse]]
 matcher = "^apply_patch$"
-hooks = [{ type = "command", command = 'python "$(git rev-parse --show-toplevel)/.agent/lint_hook.py" hook', timeout = 60, statusMessage = "Checking edited code" }]
+hooks = [{ type = "command", command = '''python -I -c "import pathlib,runpy,sys;d=pathlib.Path.cwd();p=[x/'.agent/lint_hook.py' for x in (d,*d.parents) if (x/'.agent/lint_hook.py').is_file()];sys.argv[1:]=['hook'];p and runpy.run_path(str(p[0]),run_name='__main__')"''', timeout = 60, statusMessage = "Checking edited code" }]
