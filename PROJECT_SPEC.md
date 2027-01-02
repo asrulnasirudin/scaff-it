@@ -1,6 +1,6 @@
 # Scaff It: project specification
 
-Current public baseline: 2026-12-27. Release: 0.2.0.
+Current public baseline: 2027-01-02. Release: 0.3.0.
 
 ## Identity and purpose
 
@@ -86,4 +86,4 @@ Scaffolder code, profiles, templates, tests, and documentation use MIT, copyrigh
 2026 Kriio Works. Retain third-party notices in distributions. Generated applications
 need their own licensing decisions. Maintain notable changes under Unreleased and
 use dated Semantic Version entries for actual releases. Normal commit/push policy
-remains ask; the owner authorized the initial public repository and the 0.1.0 and 0.2.0 downloads.
+remains ask; the owner authorized the initial public repository and the 0.1.0, 0.2.0 and 0.3.0 downloads.

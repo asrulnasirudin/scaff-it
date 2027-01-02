@@ -1,13 +1,13 @@
 # Checkpoint
 
-## Current source - 2026-12-27
+## Current source - 2027-01-02
 
 - main includes the CI whitespace fix, Enforced AI safety rules, the AI workflow kit with --update, the dogfood update and AI project security (pull request #4, 2026-12-15).
 - main also includes (pull request #5, 2026-12-18) the guided setup window (src/scaffolder/tooling/window.py over wizard.py), now the portable app's default with the text menu as fallback; START-HERE.md in every project; profile keys chosen, first_session and recommended; src/layers/glossary.toml. See DECISIONS.md (2026-12-18).
 - Validation: the full suite passed with the existing Windows link-permission skip; the window was driven page by page with screenshots on a scaled Windows display and created a project. Keyboard-only use was checked on 2026-12-22. The packaged setup window was clicked through on 2026-12-27 and the problems found were fixed. Not yet checked: screen readers.
 
-- 2027-01-02 (unreleased): build-task workflow (skill-build-task.md, copied by every AI tool layer; tests in tests/test_workflow_kit.py). See DECISIONS.md.
-- 2027-01-02 (unreleased): extra `lint_after_edit` (agent-lint-hook.py, claude_code_lint and codex_lint layers, guard and CODEOWNERS entries, tests/test_lint_hook.py). Tried on 2027-01-02: Claude Code 2.1.358 (real program, scripted model) and a live Codex 0.180 session both returned the lint problems to the assistant. This found and fixed Codex hooks failing in projects without Git. See DECISIONS.md.
+- 2027-01-02 (released in 0.3.0): build-task workflow (skill-build-task.md, copied by every AI tool layer; tests in tests/test_workflow_kit.py). See DECISIONS.md.
+- 2027-01-02 (released in 0.3.0): extra `lint_after_edit` (agent-lint-hook.py, claude_code_lint and codex_lint layers, guard and CODEOWNERS entries, tests/test_lint_hook.py). Tried on 2027-01-02: Claude Code 2.1.358 (real program, scripted model) and a live Codex 0.180 session both returned the lint problems to the assistant. This found and fixed Codex hooks failing in projects without Git. See DECISIONS.md.
 - 2026-12-22 (released in 0.2.0): the spec-interview workflow and starter message cover every must-fill document, the open questions and the README description; the text menu and command line print the starter message. See DECISIONS.md.
 - 2026-12-22 (released in 0.2.0): the setup window was redesigned as two columns (window.py, new look.py, question order in wizard.py). All tests, Ruff, readiness and safety checks passed; every screen was driven on Python 3.11 with Tk 8.6 and Python 3.14 with Tk 9, with keyboard use and 100-200% scaling. The packaged setup window was clicked through on 2026-12-27 and the problems found were fixed. Not yet checked: screen readers. See DECISIONS.md.
 - 2026-12-22 (released in 0.2.0): START-HERE.md explains switching assistants (guide.py switching_markdown); generated and own AGENTS.md ask agents for the latest build path in manual reviews and a preview of visual changes before a commit. Tests, readiness and safety checks passed. Team mode is only a proposal; nothing is implemented.
@@ -26,7 +26,7 @@
 - 2026-12-22 (released in 0.2.0): Quick setup (Wizard.quick, `--quick`), new kinds of project (guide.GROUPS), types novel, script and mobile_app, platform ios; profile keys offers, quick_asks and system; tests/test_quick_setup.py. See DECISIONS.md.
 - 2026-12-22 (released in 0.2.0): handoffs (agent-session.py, agent-gitignore, workflow templates, guide.SWITCHING, last screen of window.py; tests/test_handoff.py). See DECISIONS.md.
 - 2026-12-22 (released in 0.2.0): screens change without flicker (`Still` and `@steady` in look.py). Recordings of a full run showed no half-drawn frames on Python 3.11 with Tk 8.6 and Python 3.14 with Tk 9. All 25 test files, Ruff, readiness and safety checks passed. User guide, spec, developer guide and README were brought up to date. See DECISIONS.md.
-- Public baseline: Scaff It 0.2.0. Published Windows downloads remain unchanged by source updates.
+- Public baseline: Scaff It 0.3.0. Published Windows downloads remain unchanged by source updates.
 - Selected identity: folder with flowing S and a small square rounded only at bottom-right. Gold tab; cream #F0E8D0, gold #B09050, garnet #A02838, burgundy #6A1828, ink #200808. See docs/developer/BRANDING.md.
 - Source launcher and CLI use the shared palette in supported interactive terminals. Logs, NO_COLOR, dumb terminals, and unsupported consoles stay plain. Windows folder dialogs retain system styling.
 - Keep shared AI guidance and product templates public. Temporary drafts, transcripts, old checkpoints, local settings, exports, and generated reports remain ignored. See docs/developer/PUBLICATION.md.

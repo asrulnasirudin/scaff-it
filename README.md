@@ -25,7 +25,7 @@
   <a href="#documentation">Documentation</a>
 </p>
 
-<p align="center"><strong>Windows · No installation needed · Works locally · Current release 0.2.0</strong></p>
+<p align="center"><strong>Windows · No installation needed · Works locally · Current release 0.3.0</strong></p>
 
 ---
 
@@ -191,7 +191,7 @@ For security reports, follow [SECURITY.md](SECURITY.md).
 
 ## Status and terms
 
-**Current public download: 0.2.0, unsigned portable Windows x64 app.** Source changes
+**Current public download: 0.3.0, unsigned portable Windows x64 app.** Source changes
 made after a release are listed under [Unreleased](CHANGELOG.md#unreleased); they do not
 replace the existing download.
 
