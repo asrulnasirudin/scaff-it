@@ -56,7 +56,7 @@ class Selection(Tmp):
             hooks = json.loads(res.files[path])["hooks"]
             self.assertEqual(list(hooks), ["PostToolUse"])
             self.assertEqual(hooks["PostToolUse"][0]["matcher"], matcher)
-            self.assertIn('.agent/lint_hook.py" hook', hooks["PostToolUse"][0]["hooks"][0]["command"])
+            self.assertIn('.agent/lint_hook.py', hooks["PostToolUse"][0]["hooks"][0]["command"])
 
     def test_works_together_with_the_safety_rules(self):
         res = resolve(choices(features=(FEATURE, "agent_guardrails")), CATALOG, self.tmp)

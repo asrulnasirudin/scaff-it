@@ -2,6 +2,7 @@
 import ast
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -88,7 +89,8 @@ class AdapterSelection(Tmp):
         codex = json.loads(res.files[".codex/hooks.json"])
         for settings in (claude, codex):
             command = settings["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
-            self.assertIn(".agent/guard.py\" hook", command)
+            self.assertIn(".agent/guard.py", command)
+            self.assertNotIn("git ", command)
         self.assertIn("Bash(git push:*)", claude["permissions"]["ask"])
         self.assertIn('pattern = ["git", "push"], decision = "prompt"', res.files[".codex/rules/default.rules"])
 
@@ -105,6 +107,64 @@ class AdapterSelection(Tmp):
                                     'auto_when = "feature:agent_guardrails"\n', encoding="utf-8")
         with self.assertRaises(LayerError):
             _load_one(bad / "x.toml", "ai")
+
+
+def shells():
+    """Shells Codex may run hooks with: PowerShell on Windows, sh elsewhere (Git Bash stands in for it)."""
+    if os.name != "nt":
+        return [[shutil.which("sh"), "-c"]]
+    git = shutil.which("git")
+    bash = [folder / "bin" / "bash.exe" for folder in Path(git).resolve().parents] if git else []
+    return [["powershell.exe", "-NoProfile", "-Command"]] + [[str(b), "-c"] for b in bash if b.is_file()][:1]
+
+
+class CodexCommands(Tmp):
+    """Codex gives hooks no project path, so the commands must find it, also without Git."""
+
+    def setUp(self):
+        super().setUp()
+        picked = choices(["codex"], ("agent_guardrails", "lint_after_edit"))
+        picked.picks["stack"] = ["python"]
+        res = resolve(picked, CATALOG, self.tmp)
+        apply(res)
+        self.project = res.root
+        hooks = json.loads(res.files[".codex/hooks.json"])["hooks"]
+        self.guard, self.lint = (hooks[name][0]["hooks"][0]["command"] for name in ("PreToolUse", "PostToolUse"))
+
+    def send(self, shell, command, path, cwd):
+        event = {"tool_name": "apply_patch", "cwd": str(cwd),
+                 "tool_input": {"command": f"*** Begin Patch\n*** Add File: {path}\n+x\n*** End Patch"}}
+        env = {**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]}
+        return subprocess.run([*shell, command], input=json.dumps(event), cwd=cwd, env=env,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    def check(self, cwd):
+        for shell in shells():
+            with self.subTest(shell=shell[0]):
+                r = self.send(shell, self.guard, "notes.txt", cwd)
+                self.assertEqual((r.returncode, r.stderr), (0, ""))
+                r = self.send(shell, self.guard, ".env", cwd)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn("Blocked by the project guard", r.stderr)
+                r = self.send(shell, self.lint, "notes.txt", cwd)
+                self.assertEqual((r.returncode, r.stderr), (0, ""))
+
+    def test_without_git_and_with_misleading_module_names(self):
+        (self.project / "runpy.py").write_text("raise SystemExit('project file used')\n", encoding="utf-8")
+        self.check(self.project)
+
+    def test_from_a_subfolder_inside_another_repository(self):
+        (self.tmp / ".git").mkdir()
+        self.check(self.project / "src")
+
+    def test_missing_scripts(self):
+        for name in ("guard.py", "lint_hook.py"):
+            (self.project / ".agent" / name).unlink()
+        shell = shells()[0]
+        r = self.send(shell, self.guard, "notes.txt", self.project)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("is missing", r.stderr)
+        self.assertEqual(self.send(shell, self.lint, "notes.txt", self.project).returncode, 0)
 
 
 class GuardDecisions(Tmp):
